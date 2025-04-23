@@ -2,9 +2,9 @@ class ApiClient
   attr_reader :base_url, :timeout, :api_key
   
   def initialize(base_url: nil, timeout: nil, api_key: nil)
-    @base_url = base_url || Rails.configuration.inbestia_api_url
-    @timeout = timeout || Rails.configuration.inbestia_api_timeout
-    @api_key = api_key || Rails.configuration.inbestia_api_key
+    @base_url = base_url || Rails.application.config.inbestia_api_url
+    @timeout = timeout || Rails.application.config.inbestia_api_timeout
+    @api_key = api_key || Rails.application.config.inbestia_api_key
   end
   
   def get_provider_status
@@ -209,7 +209,7 @@ class ApiClient
   end
   
   def use_mock_data?
-    Rails.env.development? || Rails.env.test? || Rails.configuration.respond_to?(:use_mock_api) && Rails.configuration.use_mock_api
+    !!Rails.application.config.use_mock_api
   end
   
   def extract_error_message(response_body)
