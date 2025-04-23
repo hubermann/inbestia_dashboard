@@ -1,60 +1,3 @@
-#### Solucionar problemas con Tailwind CSS
-
-```bash
-# Dentro del contenedor, reinstalar dependencias si hay problemas con Tailwind
-docker-compose exec rails yarn install
-
-# Compilar CSS con comando de depuración para ver más información
-docker-compose exec rails yarn build:css --verbose
-
-# Regenerar completamente los assets
-docker-compose exec rails rm -rf node_modules yarn.lock
-docker-compose exec rails yarn install
-docker-compose exec rails yarn build:css
-```
-
-## Trabajando con Docker
-
-### Comandos Docker útiles
-
-#### Iniciar los contenedores
-```bash
-docker-compose up -d
-```
-
-#### Compilar CSS después de cambios en Tailwind
-```bash
-docker-compose exec rails yarn build:css
-```
-
-#### Ejecutar comandos Rails dentro del contenedor
-```bash
-docker-compose exec rails rails console
-docker-compose exec rails rails db:migrate
-```
-
-#### Ver logs de la aplicación
-```bash
-docker-compose logs -f rails
-```
-
-#### Detener los contenedores
-```bash
-# Detener sin eliminar los contenedores
-docker-compose stop
-
-# Detener y eliminar los contenedores (preserva los volúmenes)
-docker-compose down
-
-# Detener, eliminar contenedores y volúmenes (elimina todos los datos)
-docker-compose down -v
-```
-
-#### Reiniciar después de cambios
-```bash
-docker-compose restart rails
-```
-
 # inBestia Dashboard
 
 Panel de administración y monitoreo para el sistema multi-proveedor inBestia.
@@ -67,12 +10,13 @@ inBestia Dashboard es una aplicación web construida con Ruby on Rails que propo
 
 Este dashboard está en fase de desarrollo activo:
 
-- **Datos simulados**: Actualmente, el dashboard utiliza datos simulados (mocks) para desarrollo. La integración con la API real está pendiente.
-- **API Client**: La clase `ApiClient` está preparada para la conexión con inBestia API, pero ahora devuelve datos de ejemplo para pruebas y desarrollo.
+- **Autenticación API**: El dashboard utiliza autenticación por API key para conectarse con el backend de inBestia.
+- **Datos simulados**: Para desarrollo, es posible usar datos simulados (mocks) activando la opción `USE_MOCK_API=true` en el archivo `.env`.
+- **API Client**: La clase `ApiClient` está preparada para comunicarse con inBestia API utilizando la API key configurada.
 - **Vistas y controladores**: La estructura principal está implementada, pero algunas secciones pueden requerir mejoras o correcciones.
 
 ### Para desarrollo futuro:
-- Implementar la conexión real con la API de inBestia
+- Implementar más funcionalidades de conexión real con la API de inBestia
 - Completar la funcionalidad de todas las secciones
 - Añadir tests exhaustivos
 
@@ -220,16 +164,35 @@ bin/dev
 
 El proyecto utiliza variables de entorno para configurar la conexión con la API de inBestia:
 
-- `INBESTIA_API_URL`: URL base de la API de inBestia (por defecto: configurada en `config/environments/*.rb`)
+- `INBESTIA_API_URL`: URL base de la API de inBestia (por defecto: `http://localhost:8080/api/v1`)
 - `INBESTIA_API_TIMEOUT`: Tiempo máximo de espera para llamadas a la API (en segundos)
+- `INBESTIA_API_KEY`: Clave de API utilizada para autenticación con la API de inBestia
 
-Para desarrollo local, estas variables pueden definirse en el archivo `.env`.
+Para desarrollo local, estas variables pueden definirse en el archivo `.env`:
+
+```bash
+# Ejemplo de configuración en .env
+INBESTIA_API_URL=http://localhost:8080/api/v1
+INBESTIA_API_TIMEOUT=30
+INBESTIA_API_KEY=tu_api_key_de_inbestia
+```
+
+> **Importante**: La API key debe coincidir con la configurada en el backend de inBestia. Si no configuras la API key, no podrás conectarte correctamente al backend.
 
 ### Solución de problemas comunes
 
-#### Errores comunes y soluciones
+#### Errores de conexión con la API
 
-##### Errores de "Uninitialized constant" en controladores
+Si experimentas problemas de conexión con la API de inBestia:
+
+1. Verifica que la API key en tu archivo `.env` sea correcta y coincida con la configurada en el backend
+2. Comprueba que la URL de la API sea correcta (`INBESTIA_API_URL`)
+3. Asegúrate que el servidor backend de inBestia esté en ejecución
+4. Si estás en entorno de desarrollo, puedes activar `USE_MOCK_API=true` para usar datos simulados
+
+Para depurar problemas de autenticación, puedes revisar los logs del servidor Rails y también los logs del backend de inBestia.
+
+#### Errores de "Uninitialized constant" en controladores
 
 Si encuentras errores como `uninitialized constant SystemsController`:
 
@@ -239,7 +202,7 @@ Si encuentras errores como `uninitialized constant SystemsController`:
    resource :system, controller: 'system', only: [:show]
    ```
 
-##### Errores de "undefined local variable or method" para rutas
+#### Errores de "undefined local variable or method" para rutas
 
 Si encuentras errores como `undefined local variable or method 'comparison_data_quality_index_path'`:
 
@@ -272,6 +235,63 @@ yarn add chartkick chart.js
 ```
 
 2. Verifica que los activos se incluyan correctamente en el layout
+
+## Trabajando con Docker
+
+### Comandos Docker útiles
+
+#### Iniciar los contenedores
+```bash
+docker-compose up -d
+```
+
+#### Compilar CSS después de cambios en Tailwind
+```bash
+docker-compose exec rails yarn build:css
+```
+
+#### Ejecutar comandos Rails dentro del contenedor
+```bash
+docker-compose exec rails rails console
+docker-compose exec rails rails db:migrate
+```
+
+#### Ver logs de la aplicación
+```bash
+docker-compose logs -f rails
+```
+
+#### Detener los contenedores
+```bash
+# Detener sin eliminar los contenedores
+docker-compose stop
+
+# Detener y eliminar los contenedores (preserva los volúmenes)
+docker-compose down
+
+# Detener, eliminar contenedores y volúmenes (elimina todos los datos)
+docker-compose down -v
+```
+
+#### Reiniciar después de cambios
+```bash
+docker-compose restart rails
+```
+
+#### Solucionar problemas con Tailwind CSS
+
+```bash
+# Dentro del contenedor, reinstalar dependencias si hay problemas con Tailwind
+docker-compose exec rails yarn install
+
+# Compilar CSS con comando de depuración para ver más información
+docker-compose exec rails yarn build:css --verbose
+
+# Regenerar completamente los assets
+docker-compose exec rails rm -rf node_modules yarn.lock
+docker-compose exec rails yarn install
+docker-compose exec rails yarn build:css
+```
 
 ## Contribuir
 
