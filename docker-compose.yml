@@ -1,4 +1,3 @@
-version: '3'
 services:
   rails:
     image: ruby:3.2.2-slim
@@ -9,6 +8,7 @@ services:
       rm -f tmp/pids/server.pid &&
       bundle install &&
       yarn install &&
+      yarn build:css &&
       bin/rails db:prepare &&
       bin/rails server -b 0.0.0.0"
     volumes:

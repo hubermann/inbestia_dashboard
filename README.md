@@ -1,3 +1,60 @@
+#### Solucionar problemas con Tailwind CSS
+
+```bash
+# Dentro del contenedor, reinstalar dependencias si hay problemas con Tailwind
+docker-compose exec rails yarn install
+
+# Compilar CSS con comando de depuración para ver más información
+docker-compose exec rails yarn build:css --verbose
+
+# Regenerar completamente los assets
+docker-compose exec rails rm -rf node_modules yarn.lock
+docker-compose exec rails yarn install
+docker-compose exec rails yarn build:css
+```
+
+## Trabajando con Docker
+
+### Comandos Docker útiles
+
+#### Iniciar los contenedores
+```bash
+docker-compose up -d
+```
+
+#### Compilar CSS después de cambios en Tailwind
+```bash
+docker-compose exec rails yarn build:css
+```
+
+#### Ejecutar comandos Rails dentro del contenedor
+```bash
+docker-compose exec rails rails console
+docker-compose exec rails rails db:migrate
+```
+
+#### Ver logs de la aplicación
+```bash
+docker-compose logs -f rails
+```
+
+#### Detener los contenedores
+```bash
+# Detener sin eliminar los contenedores
+docker-compose stop
+
+# Detener y eliminar los contenedores (preserva los volúmenes)
+docker-compose down
+
+# Detener, eliminar contenedores y volúmenes (elimina todos los datos)
+docker-compose down -v
+```
+
+#### Reiniciar después de cambios
+```bash
+docker-compose restart rails
+```
+
 # inBestia Dashboard
 
 Panel de administración y monitoreo para el sistema multi-proveedor inBestia.
