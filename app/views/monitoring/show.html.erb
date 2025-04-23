@@ -1,0 +1,147 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold mb-8">System Monitoring</h1>
+  
+  <!-- Real-time Monitoring Card -->
+  <div class="border rounded-lg shadow p-6 bg-white mb-8">
+    <h2 class="text-xl font-semibold mb-4">Real-time System Monitoring</h2>
+    <p class="text-gray-600 mb-4">
+      Monitor system performance, API activity, and data processing in real-time.
+    </p>
+    <div class="flex items-center mb-6">
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 mr-2">
+        <svg class="-ml-0.5 mr-1.5 h-2 w-2 text-green-400" fill="currentColor" viewBox="0 0 8 8">
+          <circle cx="4" cy="4" r="3" />
+        </svg>
+        Live
+      </span>
+      <p class="text-sm text-gray-500">Data updates every 10 seconds</p>
+    </div>
+    <%= link_to "Open Real-time Monitor", realtime_monitoring_index_path, class: "bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded" %>
+  </div>
+  
+  <!-- System Metrics Current Status -->
+  <div class="mb-8">
+    <h2 class="text-2xl font-semibold mb-4">Current System Metrics</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <% if @system_metrics.present? %>
+        <div class="border rounded-lg shadow p-4 bg-white">
+          <h3 class="text-base font-medium text-gray-500 mb-1">CPU Usage</h3>
+          <p class="text-2xl font-semibold"><%= (@system_metrics['cpu_usage'] * 100).to_i %>%</p>
+          <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+            <div class="<%= @system_metrics['cpu_usage'] > 0.8 ? 'bg-red-600' : (@system_metrics['cpu_usage'] > 0.6 ? 'bg-yellow-500' : 'bg-green-600') %> h-2.5 rounded-full" style="width: <%= (@system_metrics['cpu_usage'] * 100).to_i %>%"></div>
+          </div>
+        </div>
+        
+        <div class="border rounded-lg shadow p-4 bg-white">
+          <h3 class="text-base font-medium text-gray-500 mb-1">Memory Usage</h3>
+          <p class="text-2xl font-semibold"><%= (@system_metrics['memory_usage'] * 100).to_i %>%</p>
+          <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+            <div class="<%= @system_metrics['memory_usage'] > 0.8 ? 'bg-red-600' : (@system_metrics['memory_usage'] > 0.6 ? 'bg-yellow-500' : 'bg-green-600') %> h-2.5 rounded-full" style="width: <%= (@system_metrics['memory_usage'] * 100).to_i %>%"></div>
+          </div>
+        </div>
+        
+        <div class="border rounded-lg shadow p-4 bg-white">
+          <h3 class="text-base font-medium text-gray-500 mb-1">DB Connections</h3>
+          <p class="text-2xl font-semibold"><%= @system_metrics['database_connections'] %></p>
+          <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= (@system_metrics['database_connections'] * 5).to_i %>%"></div>
+          </div>
+        </div>
+        
+        <div class="border rounded-lg shadow p-4 bg-white">
+          <h3 class="text-base font-medium text-gray-500 mb-1">Active Requests</h3>
+          <p class="text-2xl font-semibold"><%= @system_metrics['active_requests'] %></p>
+          <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= (@system_metrics['active_requests'] * 10).to_i %>%"></div>
+          </div>
+        </div>
+      <% else %>
+        <div class="col-span-4 border rounded-lg shadow p-4 bg-white">
+          <p class="text-center text-gray-500">System metrics data not available</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Activity Log Placeholder -->
+  <div class="mb-8">
+    <h2 class="text-2xl font-semibold mb-4">Recent Activity</h2>
+    <div class="border rounded-lg shadow bg-white overflow-hidden">
+      <div class="p-4 border-b">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-medium">System Activity Log</h3>
+          <button class="text-sm text-blue-500 hover:text-blue-700">Refresh</button>
+        </div>
+      </div>
+      <div class="p-0">
+        <ul class="divide-y divide-gray-200">
+          <!-- Placeholder activity items -->
+          <li class="p-4 hover:bg-gray-50">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-green-100 text-green-500">
+                  <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-900">Data reconciliation completed</p>
+                <p class="text-sm text-gray-500">5 minutes ago</p>
+                <p class="mt-1 text-sm text-gray-500">Successfully reconciled 1,240 records for AAPL daily data.</p>
+              </div>
+            </div>
+          </li>
+          <li class="p-4 hover:bg-gray-50">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-yellow-100 text-yellow-500">
+                  <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </span>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-900">Rate limit warning</p>
+                <p class="text-sm text-gray-500">15 minutes ago</p>
+                <p class="mt-1 text-sm text-gray-500">Yahoo Finance API rate limit threshold reached (85% used).</p>
+              </div>
+            </div>
+          </li>
+          <li class="p-4 hover:bg-gray-50">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-red-100 text-red-500">
+                  <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-900">Provider error</p>
+                <p class="text-sm text-gray-500">30 minutes ago</p>
+                <p class="mt-1 text-sm text-gray-500">Polygon.io API connection failed. System automatically switched to fallback provider.</p>
+              </div>
+            </div>
+          </li>
+          <li class="p-4 hover:bg-gray-50">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 text-blue-500">
+                  <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+              </div>
+              <div class="ml-4">
+                <p class="text-sm font-medium text-gray-900">System update</p>
+                <p class="text-sm text-gray-500">1 hour ago</p>
+                <p class="mt-1 text-sm text-gray-500">Cache invalidation triggered for MSFT, GOOG, AMZN data.</p>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

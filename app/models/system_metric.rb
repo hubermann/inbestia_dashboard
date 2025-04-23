@@ -1,0 +1,2 @@
+class SystemMetric < ApplicationRecord
+end

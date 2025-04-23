@@ -1,0 +1,57 @@
+Rails.application.routes.draw do
+  # Root route to dashboard
+  root "dashboard#index"
+  
+  # Health check route
+  get "up" => "rails/health#show", as: :rails_health_check
+  
+  # Dashboard route
+  get "/dashboard", to: "dashboard#index"
+  
+  # System health and monitoring
+  resource :system, only: [:show] do
+    collection do
+      get :health
+      get :api_limits
+      get :latency
+    end
+  end
+  
+  # Data quality analysis
+  resource :data_quality, only: [:show] do
+    collection do
+      get :comparison
+      get :outliers
+    end
+  end
+  
+  # Real-time monitoring
+  resource :monitoring, only: [:show] do
+    collection do
+      get :realtime
+    end
+  end
+  
+  # Financial analysis
+  resource :financial, only: [:show] do
+    collection do
+      get :scores
+      get :comparison
+    end
+  end
+  
+  # Admin namespace
+  namespace :admin do
+    resources :sync, only: [:index, :create]
+    resources :cache, only: [:index, :create, :destroy]
+    resources :reconciliation, only: [:index, :edit, :update]
+  end
+  
+  # Analytics
+  resource :analytics, only: [:show] do
+    collection do
+      get :provider_reliability
+      get :historical_performance
+    end
+  end
+end

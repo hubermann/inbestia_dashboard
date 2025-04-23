@@ -1,0 +1,36 @@
+version: '3'
+services:
+  rails:
+    image: ruby:3.2.2-slim
+    command: >
+      bash -c "apt-get update -qq &&
+      apt-get install -y build-essential libpq-dev nodejs npm git curl &&
+      npm install -g yarn &&
+      rm -f tmp/pids/server.pid &&
+      bundle install &&
+      yarn install &&
+      bin/rails db:prepare &&
+      bin/rails server -b 0.0.0.0"
+    volumes:
+      - .:/app
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/inbestia_dashboard_development
+    depends_on:
+      - db
+
+  db:
+    image: timescale/timescaledb:latest-pg14
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=inbestia_dashboard_development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+volumes:
+  postgres_data:

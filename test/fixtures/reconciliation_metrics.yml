@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  symbol: MyString
+  timeframe: MyString
+  total_records: 1
+  inconsistencies: 1
+  execution_time_ms: 1
+  completed_at: 2025-04-23 17:59:11
+  status: 1
+
+two:
+  symbol: MyString
+  timeframe: MyString
+  total_records: 1
+  inconsistencies: 1
+  execution_time_ms: 1
+  completed_at: 2025-04-23 17:59:11
+  status: 1

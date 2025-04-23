@@ -1,0 +1,141 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold mb-8">Analytics & Historical Data</h1>
+  
+  <!-- Analytics Options -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div class="border rounded-lg shadow p-6 bg-white">
+      <h2 class="text-xl font-semibold mb-4">Provider Reliability Analysis</h2>
+      <p class="text-gray-600 mb-4">
+        Analyze the historical reliability and accuracy of different data providers.
+      </p>
+      <p class="text-gray-600 mb-6">
+        Compare success rates, response times, and data quality metrics across providers
+        over time to identify trends and potential issues.
+      </p>
+      <%= link_to "View Provider Reliability", provider_reliability_analytics_index_path, class: "bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded" %>
+    </div>
+    
+    <div class="border rounded-lg shadow p-6 bg-white">
+      <h2 class="text-xl font-semibold mb-4">Historical Performance</h2>
+      <p class="text-gray-600 mb-4">
+        Track how the system has performed over time across different metrics.
+      </p>
+      <p class="text-gray-600 mb-6">
+        Analyze trends in system performance, data reconciliation effectiveness,
+        and scoring accuracy to identify areas for improvement.
+      </p>
+      <%= link_to "View Historical Performance", historical_performance_analytics_index_path, class: "bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded" %>
+    </div>
+  </div>
+  
+  <!-- Monthly Data Volume Placeholder Chart -->
+  <div class="mb-8">
+    <h2 class="text-2xl font-semibold mb-4">Monthly Data Processing Volume</h2>
+    <div class="border rounded-lg shadow p-6 bg-white">
+      <div class="h-64 flex items-center justify-center bg-gray-100 rounded">
+        <p class="text-gray-500">Monthly data volume chart will be displayed here</p>
+      </div>
+      <div class="mt-4 text-center">
+        <p class="text-sm text-gray-500">Total records processed in the last 30 days: <span class="font-semibold">2,456,789</span></p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- System Usage Statistics Table -->
+  <div class="mb-8">
+    <h2 class="text-2xl font-semibold mb-4">System Usage Statistics</h2>
+    <div class="border rounded-lg shadow bg-white overflow-hidden">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Metric</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last 24 Hours</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last 7 Days</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last 30 Days</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trend</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <!-- Placeholder data -->
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">API Requests</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">15,847</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">97,623</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">412,456</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <span class="text-green-500">▲ 2.4%</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Data Points Processed</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">342,156</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2,145,789</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">8,973,245</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <span class="text-green-500">▲ 5.7%</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Cache Hit Rate</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">87.5%</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">85.2%</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">82.8%</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <span class="text-green-500">▲ 1.3%</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Average Response Time</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">125ms</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">138ms</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">142ms</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <span class="text-green-500">▼ 6.2%</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Provider Errors</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">37</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">215</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">892</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <span class="text-red-500">▲ 12.8%</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- Top Assets by Query Volume -->
+  <div class="mb-8">
+    <h2 class="text-2xl font-semibold mb-4">Top Requested Assets</h2>
+    <div class="border rounded-lg shadow p-6 bg-white">
+      <div class="h-64 flex items-center justify-center bg-gray-100 rounded">
+        <p class="text-gray-500">Top assets chart will be displayed here</p>
+      </div>
+      <div class="mt-4 grid grid-cols-5 gap-2 text-center">
+        <div class="p-2 border rounded">
+          <div class="text-lg font-semibold">AAPL</div>
+          <div class="text-sm text-gray-500">15.4%</div>
+        </div>
+        <div class="p-2 border rounded">
+          <div class="text-lg font-semibold">TSLA</div>
+          <div class="text-sm text-gray-500">12.8%</div>
+        </div>
+        <div class="p-2 border rounded">
+          <div class="text-lg font-semibold">MSFT</div>
+          <div class="text-sm text-gray-500">9.3%</div>
+        </div>
+        <div class="p-2 border rounded">
+          <div class="text-lg font-semibold">BTC-USD</div>
+          <div class="text-sm text-gray-500">7.6%</div>
+        </div>
+        <div class="p-2 border rounded">
+          <div class="text-lg font-semibold">AMZN</div>
+          <div class="text-sm text-gray-500">6.2%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

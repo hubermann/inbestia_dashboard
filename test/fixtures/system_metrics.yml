@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  cpu_usage: 1.5
+  memory_usage: 1.5
+  database_connections: 1
+  cache_hit_ratio: 1.5
+  active_requests: 1
+  recorded_at: 2025-04-23 17:59:04
+
+two:
+  cpu_usage: 1.5
+  memory_usage: 1.5
+  database_connections: 1
+  cache_hit_ratio: 1.5
+  active_requests: 1
+  recorded_at: 2025-04-23 17:59:04

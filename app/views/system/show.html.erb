@@ -1,0 +1,99 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold mb-8">System Health & Status</h1>
+  
+  <!-- Provider Status Section -->
+  <div class="mb-8">
+    <h2 class="text-2xl font-semibold mb-4">Provider Status</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <% @providers.each do |provider| %>
+        <div class="border rounded-lg shadow p-4 bg-white">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-medium"><%= provider['name'] %></h3>
+            <span class="px-3 py-1 rounded-full text-sm font-semibold <%= provider['available'] ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+              <%= provider['available'] ? 'Online' : 'Offline' %>
+            </span>
+          </div>
+          
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-sm font-medium">API Rate Limit</span>
+                <span class="text-sm font-medium"><%= provider['rate_limit_remaining'] %> remaining</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= (provider['rate_limit_remaining'].to_f / 500 * 100).to_i %>%"></div>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">Resets in <%= ((Time.at(provider['rate_limit_reset']) - Time.now) / 60).to_i %> minutes</p>
+            </div>
+            
+            <div>
+              <p class="text-sm">Response Time: <span class="font-semibold"><%= provider['response_time_ms'] %> ms</span></p>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- System Metrics Section -->
+  <div class="mb-8">
+    <h2 class="text-2xl font-semibold mb-4">System Metrics</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <% if @system_metrics.present? %>
+        <div class="border rounded-lg shadow p-4 bg-white">
+          <h3 class="text-base font-medium text-gray-500 mb-1">CPU Usage</h3>
+          <p class="text-2xl font-semibold"><%= (@system_metrics['cpu_usage'] * 100).to_i %>%</p>
+          <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= (@system_metrics['cpu_usage'] * 100).to_i %>%"></div>
+          </div>
+        </div>
+        
+        <div class="border rounded-lg shadow p-4 bg-white">
+          <h3 class="text-base font-medium text-gray-500 mb-1">Memory Usage</h3>
+          <p class="text-2xl font-semibold"><%= (@system_metrics['memory_usage'] * 100).to_i %>%</p>
+          <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= (@system_metrics['memory_usage'] * 100).to_i %>%"></div>
+          </div>
+        </div>
+        
+        <div class="border rounded-lg shadow p-4 bg-white">
+          <h3 class="text-base font-medium text-gray-500 mb-1">DB Connections</h3>
+          <p class="text-2xl font-semibold"><%= @system_metrics['database_connections'] %></p>
+        </div>
+        
+        <div class="border rounded-lg shadow p-4 bg-white">
+          <h3 class="text-base font-medium text-gray-500 mb-1">Cache Hit Ratio</h3>
+          <p class="text-2xl font-semibold"><%= (@system_metrics['cache_hit_ratio'] * 100).to_i %>%</p>
+          <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+            <div class="bg-green-600 h-2.5 rounded-full" style="width: <%= (@system_metrics['cache_hit_ratio'] * 100).to_i %>%"></div>
+          </div>
+        </div>
+      <% else %>
+        <div class="col-span-4 border rounded-lg shadow p-4 bg-white">
+          <p class="text-center text-gray-500">System metrics data not available</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Links to Detailed Reports -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="border rounded-lg shadow p-4 bg-white">
+      <h3 class="text-xl font-medium mb-2">API Limits</h3>
+      <p class="text-gray-600 mb-4">Detailed tracking of API usage and rate limits</p>
+      <%= link_to "View API Limits", api_limits_system_index_path, class: "bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded" %>
+    </div>
+    
+    <div class="border rounded-lg shadow p-4 bg-white">
+      <h3 class="text-xl font-medium mb-2">System Health</h3>
+      <p class="text-gray-600 mb-4">Comprehensive system health metrics</p>
+      <%= link_to "View Health Details", health_system_index_path, class: "bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded" %>
+    </div>
+    
+    <div class="border rounded-lg shadow p-4 bg-white">
+      <h3 class="text-xl font-medium mb-2">Latency Analysis</h3>
+      <p class="text-gray-600 mb-4">Response time analysis for all providers</p>
+      <%= link_to "View Latency Details", latency_system_index_path, class: "bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded" %>
+    </div>
+  </div>
+</div>

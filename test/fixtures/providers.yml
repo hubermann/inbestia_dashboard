@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  provider_type: 1
+  status: 1
+  active: false
+  configuration: 
+  rate_limit_remaining: 1
+  rate_limit_reset_at: 2025-04-23 17:58:58
+  response_time_ms: 1
+  last_checked_at: 2025-04-23 17:58:58
+
+two:
+  name: MyString
+  provider_type: 1
+  status: 1
+  active: false
+  configuration: 
+  rate_limit_remaining: 1
+  rate_limit_reset_at: 2025-04-23 17:58:58
+  response_time_ms: 1
+  last_checked_at: 2025-04-23 17:58:58

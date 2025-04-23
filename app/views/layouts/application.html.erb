@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>inBestia Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
+  
+  <!-- Chartkick ya está incluido en application.js, no necesitamos incluirlo separadamente -->
+  <%# javascript_include_tag "chartkick", "data-turbo-track": "reload" %>
+  <%# javascript_include_tag "Chart.bundle", "data-turbo-track": "reload" %>
+</head>
+
+<body class="bg-gray-100">
+  <header class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex">
+          <div class="flex-shrink-0 flex items-center">
+            <span class="text-xl font-bold text-blue-600">inBestia</span>
+            <span class="ml-2 text-xl font-semibold text-gray-700">Dashboard</span>
+          </div>
+          <nav class="ml-8 flex space-x-4">
+            <%= link_to "Dashboard", root_path, class: "px-3 py-2 rounded-md text-sm font-medium text-gray-900 hover:bg-gray-100" %>
+            <%= link_to "System", system_path, class: "px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100" %>
+            <%= link_to "Data Quality", data_quality_path, class: "px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100" %>
+            <%= link_to "Monitoring", monitoring_path, class: "px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100" %>
+            <%= link_to "Financial", financial_path, class: "px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100" %>
+            <%= link_to "Analytics", analytics_path, class: "px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100" %>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+      <%= yield %>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,2 @@
+class ReconciliationMetric < ApplicationRecord
+end

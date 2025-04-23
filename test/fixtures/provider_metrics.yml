@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  provider: one
+  request_count: 1
+  success_rate: 1.5
+  average_response_time: 1.5
+  recorded_at: 2025-04-23 17:59:17
+
+two:
+  provider: two
+  request_count: 1
+  success_rate: 1.5
+  average_response_time: 1.5
+  recorded_at: 2025-04-23 17:59:17
