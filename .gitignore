@@ -1,0 +1,60 @@
+# === Ruby / Rails ===
+*.rbc
+*.sassc
+*.pid
+*.log
+*.sqlite3
+*.sqlite3-journal
+*.swp
+*.swo
+*.DS_Store
+.byebug_history
+config/master.key
+config/credentials.yml.enc
+
+# Rails default
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+/public/assets
+/public/packs
+/public/packs-test
+/node_modules
+
+# === Node / JS / Tailwind ===
+node_modules/
+yarn-error.log
+npm-debug.log*
+package-lock.json
+.pnpm-debug.log
+.pnp.*
+.postcssrc
+tailwind-output.css
+/app/assets/builds/
+
+# === VSCode ===
+.vscode/
+
+# === MacOS ===
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# === Docker ===
+*.env
+.env.*
+.envrc
+docker-compose.override.yml
+
+# === Coverage / Tests ===
+coverage/
+spec/examples.txt
+
+# === Assets / Cache ===
+.byebug_history
+*.tmp
+tmp/
+tmp/cache/assets/sprockets/*
