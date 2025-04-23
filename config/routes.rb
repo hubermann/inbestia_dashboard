@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   get "/dashboard", to: "dashboard#index"
   
   # System health and monitoring
-  resource :system, only: [:show] do
+  resource :system, controller: 'system', only: [:show] do
     collection do
       get :health
       get :api_limits
@@ -18,7 +18,7 @@ Rails.application.routes.draw do
   end
   
   # Data quality analysis
-  resource :data_quality, only: [:show] do
+  resource :data_quality, controller: 'data_quality', only: [:show] do
     collection do
       get :comparison
       get :outliers
@@ -26,14 +26,14 @@ Rails.application.routes.draw do
   end
   
   # Real-time monitoring
-  resource :monitoring, only: [:show] do
+  resource :monitoring, controller: 'monitoring', only: [:show] do
     collection do
       get :realtime
     end
   end
   
   # Financial analysis
-  resource :financial, only: [:show] do
+  resource :financial, controller: 'financial', only: [:show] do
     collection do
       get :scores
       get :comparison
@@ -48,7 +48,7 @@ Rails.application.routes.draw do
   end
   
   # Analytics
-  resource :analytics, only: [:show] do
+  resource :analytics, controller: 'analytics', only: [:show] do
     collection do
       get :provider_reliability
       get :historical_performance
