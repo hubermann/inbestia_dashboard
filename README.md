@@ -63,6 +63,19 @@ Panel de administración y monitoreo para el sistema multi-proveedor inBestia.
 
 inBestia Dashboard es una aplicación web construida con Ruby on Rails que proporciona una interfaz visual para monitorear y administrar el sistema multi-proveedor de inBestia. El dashboard permite visualizar métricas, estado de los proveedores, calidad de datos, y ofrece herramientas de análisis financiero y administración del sistema.
 
+## Estado Actual del Desarrollo
+
+Este dashboard está en fase de desarrollo activo:
+
+- **Datos simulados**: Actualmente, el dashboard utiliza datos simulados (mocks) para desarrollo. La integración con la API real está pendiente.
+- **API Client**: La clase `ApiClient` está preparada para la conexión con inBestia API, pero ahora devuelve datos de ejemplo para pruebas y desarrollo.
+- **Vistas y controladores**: La estructura principal está implementada, pero algunas secciones pueden requerir mejoras o correcciones.
+
+### Para desarrollo futuro:
+- Implementar la conexión real con la API de inBestia
+- Completar la funcionalidad de todas las secciones
+- Añadir tests exhaustivos
+
 ## Requisitos previos
 
 - Ruby 3.2.2
@@ -132,6 +145,35 @@ docker-compose exec app rails db:create db:migrate db:seed
 - `db/` - Migraciones y seeds
 - `lib/` - Bibliotecas y tareas personalizadas
 
+## Convenciones de Rutas y Controladores
+
+Este proyecto utiliza un patrón específico para sus rutas y controladores:
+
+### Recursos Singulares
+
+- La aplicación utiliza principalmente recursos singulares (`resource`) en vez de plurales (`resources`).
+- Los controladores están nombrados en singular (por ejemplo: `SystemController`, no `SystemsController`).
+- En las rutas, se especifica explícitamente el controlador usando `controller: 'nombre_singular'`.
+
+```ruby
+# Ejemplo de definición de rutas en este proyecto
+resource :system, controller: 'system', only: [:show] do
+  collection do
+    get :health
+    get :api_limits
+  end
+end
+```
+
+### Helpers de Rutas
+
+Al trabajar con este proyecto, es importante usar los helpers de ruta correctos:
+
+- Para acciones de colección en recursos singulares: `accion_recurso_path` (sin "_index")
+  Ejemplo: `comparison_data_quality_path`, no `comparison_data_quality_index_path`
+
+- Para más información sobre las rutas disponibles, ejecuta `rails routes` en la consola.
+
 ## Principales características
 
 ### Dashboard principal
@@ -174,7 +216,35 @@ Para modo watch durante desarrollo:
 bin/dev
 ```
 
+### Variables de Entorno
+
+El proyecto utiliza variables de entorno para configurar la conexión con la API de inBestia:
+
+- `INBESTIA_API_URL`: URL base de la API de inBestia (por defecto: configurada en `config/environments/*.rb`)
+- `INBESTIA_API_TIMEOUT`: Tiempo máximo de espera para llamadas a la API (en segundos)
+
+Para desarrollo local, estas variables pueden definirse en el archivo `.env`.
+
 ### Solución de problemas comunes
+
+#### Errores comunes y soluciones
+
+##### Errores de "Uninitialized constant" en controladores
+
+Si encuentras errores como `uninitialized constant SystemsController`:
+
+1. Verifica que el controlador esté definido en singular (`SystemController`)
+2. Asegúrate de que la ruta especifique explícitamente el controlador:
+   ```ruby
+   resource :system, controller: 'system', only: [:show]
+   ```
+
+##### Errores de "undefined local variable or method" para rutas
+
+Si encuentras errores como `undefined local variable or method 'comparison_data_quality_index_path'`:
+
+1. Para recursos singulares, usa el formato `accion_recurso_path` (sin "index")
+2. Ejemplo: cambia `comparison_data_quality_index_path` a `comparison_data_quality_path`
 
 #### Problemas con Tailwind CSS
 
