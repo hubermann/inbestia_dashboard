@@ -33,6 +33,11 @@
             <%= link_to "Analytics", analytics_path, class: current_page?(analytics_path) ? "px-3 py-2 rounded-md text-sm font-medium text-blue-600 bg-blue-50" : "px-3 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-100" %>
           </nav>
         </div>
+        <div class="flex items-center">
+          <%= link_to debug_path, class: "px-3 py-1 rounded-md text-xs font-medium text-gray-500 hover:text-gray-700 border border-gray-300 hover:bg-gray-50" do %>
+            Debug <span class="ml-1 px-1.5 py-0.5 rounded-full text-xs bg-<%= Rails.application.config.use_mock_api ? 'yellow' : 'green' %>-100 text-<%= Rails.application.config.use_mock_api ? 'yellow' : 'green' %>-800"><%= Rails.application.config.use_mock_api ? 'MOCK' : 'REAL' %></span>
+          <% end %>
+        </div>
       </div>
     </div>
   </header>

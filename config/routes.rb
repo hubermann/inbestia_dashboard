@@ -54,4 +54,7 @@ Rails.application.routes.draw do
       get :historical_performance
     end
   end
+  
+  # Debug page
+  get "/debug", to: "debug#index"
 end

@@ -9,7 +9,10 @@ class ApiClient
   
   def get_provider_status
     # Usa datos simulados en desarrollo o cuando existe el parámetro de configuración
-    if use_mock_data?
+    mock = use_mock_data?
+    Rails.logger.info("ApiClient: Usando datos #{mock ? 'SIMULADOS' : 'REALES'} para provider_status")
+    
+    if mock
       mock_provider_status
     else
       response = get('/api/v1/providers/status')
@@ -20,7 +23,10 @@ class ApiClient
   end
   
   def get_system_metrics
-    if use_mock_data?
+    mock = use_mock_data?
+    Rails.logger.info("ApiClient: Usando datos #{mock ? 'SIMULADOS' : 'REALES'} para system_metrics")
+    
+    if mock
       mock_system_metrics
     else
       response = get('/api/v1/metrics/system')
@@ -104,10 +110,15 @@ class ApiClient
     return mock_response_for(path, params) if use_mock_data?
     
     begin
+      Rails.logger.info("ApiClient: Realizando solicitud GET a #{base_url}#{path}")
+      Rails.logger.info("ApiClient: Con parámetros: #{params.inspect}")
+      Rails.logger.info("ApiClient: API Key utilizada: #{api_key ? '******' + api_key[-6..-1] : 'ninguna'}")
+      
       connection = create_connection
       response = connection.get(path, params)
       
       if response.success?
+        Rails.logger.info("ApiClient: Respuesta exitosa (status #{response.status})")
         JSON.parse(response.body)
       else
         error_message = "API request failed: #{response.status} - #{response.body}"
@@ -209,7 +220,9 @@ class ApiClient
   end
   
   def use_mock_data?
-    !!Rails.application.config.use_mock_api
+    use_mock = !!Rails.application.config.use_mock_api
+    Rails.logger.debug("ApiClient: Use mock data? #{use_mock} (configuración: #{Rails.application.config.use_mock_api})")
+    use_mock
   end
   
   def extract_error_message(response_body)
