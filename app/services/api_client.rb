@@ -5,7 +5,14 @@ class ApiClient
     @base_url = base_url || Rails.application.config.inbestia_api_url
     @timeout = timeout || Rails.application.config.inbestia_api_timeout
     @api_key = api_key || Rails.application.config.inbestia_api_key
+    
+    # Información de inicialización
+    Rails.logger.info("ApiClient: Inicializado con URL base: #{@base_url}")
+    Rails.logger.info("ApiClient: Timeout configurado: #{@timeout} segundos")
+    Rails.logger.info("ApiClient: API key configurada: #{@api_key ? 'Sí' : 'No'}")
   end
+
+  # Métodos específicos para diferentes endpoints
   
   def get_provider_status
     # Usa datos simulados en desarrollo o cuando existe el parámetro de configuración
@@ -15,7 +22,8 @@ class ApiClient
     if mock
       mock_provider_status
     else
-      response = get('/providers/status')
+      # Aseguramos usar el path correcto sin /api/v1 porque ya está en la base_url
+      response = get('providers/status')
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve provider status' }
@@ -29,7 +37,8 @@ class ApiClient
     if mock
       mock_system_metrics
     else
-      response = get('/metrics/system')
+      # Aseguramos usar el path correcto sin /api/v1 porque ya está en la base_url
+      response = get('metrics/system')
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve system metrics' }
@@ -40,7 +49,8 @@ class ApiClient
     if use_mock_data?
       mock_reconciliation_metrics
     else
-      response = get('/metrics/reconciliation')
+      # Aseguramos usar el path correcto sin /api/v1 porque ya está en la base_url
+      response = get('metrics/reconciliation')
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve reconciliation metrics' }
@@ -51,7 +61,8 @@ class ApiClient
     if use_mock_data?
       mock_data_quality_metrics
     else
-      response = get('/metrics/data_quality')
+      # Aseguramos usar el path correcto sin /api/v1 porque ya está en la base_url
+      response = get('metrics/data_quality')
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve data quality metrics' }
@@ -68,7 +79,8 @@ class ApiClient
         end_date: end_date,
         timeframe: timeframe
       }
-      response = get('/data_quality/comparison', params)
+      # Aseguramos usar el path correcto sin /api/v1 porque ya está en la base_url
+      response = get('data_quality/comparison', params)
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve provider comparison data' }
@@ -85,7 +97,8 @@ class ApiClient
       params[:end_date] = end_date if end_date
       params[:timeframe] = timeframe if timeframe
       
-      response = get('/data_quality/outliers', params)
+      # Aseguramos usar el path correcto sin /api/v1 porque ya está en la base_url
+      response = get('data_quality/outliers', params)
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve outliers data' }
@@ -97,7 +110,8 @@ class ApiClient
       mock_financial_scores(top_n)
     else
       params = { limit: top_n }
-      response = get('/financial/scores', params)
+      # Aseguramos usar el path correcto sin /api/v1 porque ya está en la base_url
+      response = get('financial/scores', params)
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve financial scores' }
@@ -115,35 +129,89 @@ class ApiClient
         'server_time' => Time.now.iso8601
       }
     else
-      response = get('/info')
+      # Aseguramos usar el path correcto sin /api/v1 porque ya está en la base_url
+      response = get('info')
       return response if response
       
       { success: false, error: 'Failed to retrieve API info' }
     end
   end
   
-  private
+  # Métodos HTTP básicos
   
   def get(path, params = {})
     return mock_response_for(path, params) if use_mock_data?
     
     begin
-      Rails.logger.info("ApiClient: Realizando solicitud GET a #{base_url}#{path}")
-      Rails.logger.info("ApiClient: Con parámetros: #{params.inspect}")
-      Rails.logger.info("ApiClient: API Key utilizada: #{api_key ? '******' + api_key[-6..-1] : 'ninguna'}")
+      # Extraemos las partes de la URL base para evitar duplicaciones de path
+      uri = URI.parse(base_url)
+      base_only = "#{uri.scheme}://#{uri.host}:#{uri.port}"
       
-      connection = create_connection
-      Rails.logger.info("ApiClient: Headers de la solicitud: #{connection.headers.inspect}")
-      response = connection.get(path, params)
+      # Aseguramos que el path incluya /api/v1 correctamente
+      if path.start_with?('/api/v1')
+        clean_path = path
+      elsif path.start_with?('/')
+        clean_path = "/api/v1#{path}"
+      else
+        clean_path = "/api/v1/#{path}"
+      end
       
-      # Imprimir todos los detalles de la respuesta
-      Rails.logger.info("ApiClient: Respuesta status: #{response.status}")
-      Rails.logger.info("ApiClient: Respuesta headers: #{response.headers.inspect}")
-      Rails.logger.info("ApiClient: Respuesta body: #{response.body}")
+      # Loguear la URL exacta que usaremos
+      full_url = "#{base_only}#{clean_path}"
+      Rails.logger.info("ApiClient: URL COMPLETA A USAR: #{full_url}")
+      
+      # Separamos la URL para un mejor diagnóstico
+      Rails.logger.info("ApiClient: --- DIAGNÓSTICO DE PETICIÓN ---")
+      Rails.logger.info("ApiClient: URL original: #{base_url}#{path}")
+      Rails.logger.info("ApiClient: URL corregida: #{full_url}")
+      Rails.logger.info("ApiClient: Esquema: #{uri.scheme}")
+      Rails.logger.info("ApiClient: Host: #{uri.host}")
+      Rails.logger.info("ApiClient: Puerto: #{uri.port}")
+      Rails.logger.info("ApiClient: Path: #{clean_path}")
+      Rails.logger.info("ApiClient: Parámetros: #{params.inspect}")
+      
+      # Crear la conexión usando solo la base sin path
+      connection = create_connection(base_only)
+      Rails.logger.info("ApiClient: Headers de la solicitud:")
+      connection.headers.each do |k, v|
+        # Ocultar el valor real de la clave API
+        header_value = k.downcase == 'authorization' ? "Bearer ****" : v
+        Rails.logger.info("ApiClient:   #{k}: #{header_value}")
+      end
+      
+      # Ejecutar la petición con el path completo
+      Rails.logger.info("ApiClient: Ejecutando petición GET...")
+      response = connection.get(clean_path, params)
+      
+      # Información detallada sobre la respuesta
+      Rails.logger.info("ApiClient: --- DIAGNÓSTICO DE RESPUESTA ---")
+      Rails.logger.info("ApiClient: Código de estado: #{response.status}")
+      Rails.logger.info("ApiClient: Cabeceras de respuesta:")
+      response.headers.each do |k, v|
+        Rails.logger.info("ApiClient:   #{k}: #{v}")
+      end
+      
+      # Para respuestas 404, añadir más información
+      if response.status == 404
+        Rails.logger.error("ApiClient: ERROR 404 - RECURSO NO ENCONTRADO")
+        Rails.logger.error("ApiClient: URL solicitada: #{full_url}")
+        Rails.logger.error("ApiClient: Contenido de respuesta: #{response.body}")
+        Rails.logger.error("ApiClient: --- SUGERENCIAS DE SOLUCIÓN ---")
+        Rails.logger.error("ApiClient: 1. Verificar si la URL base es correcta")
+        Rails.logger.error("ApiClient: 2. Probar acceder a la API desde fuera del contenedor")
+        Rails.logger.error("ApiClient: 3. Verificar que la API esté en ejecución en el host/puerto especificado")
+        Rails.logger.error("ApiClient: 4. Revisar si se requiere algún prefijo adicional en la ruta")
+      end
       
       if response.success?
-        Rails.logger.info("ApiClient: Respuesta exitosa (status #{response.status})")
-        JSON.parse(response.body)
+        Rails.logger.info("ApiClient: Respuesta exitosa")
+        begin
+          JSON.parse(response.body)
+        rescue JSON::ParserError => e
+          Rails.logger.error("ApiClient: Respuesta no es JSON válido: #{e.message}")
+          Rails.logger.error("ApiClient: Contenido recibido: #{response.body}")
+          raise ApiResponseError, "Respuesta no es JSON válido: #{e.message}"
+        end
       else
         error_message = "API request failed: #{response.status} - #{response.body}"
         Rails.logger.error(error_message)
@@ -163,14 +231,33 @@ class ApiClient
       raise ApiConnectionError, error_message
     end
   end
+
+  private
   
   def post(path, body = {})
     return mock_response_for(path, body) if use_mock_data?
     
     begin
-      connection = create_connection
+      # Extraemos las partes de la URL base para evitar duplicaciones de path
+      uri = URI.parse(base_url)
+      base_only = "#{uri.scheme}://#{uri.host}:#{uri.port}"
+      
+      # Aseguramos que el path incluya /api/v1 correctamente
+      if path.start_with?('/api/v1')
+        clean_path = path
+      elsif path.start_with?('/')
+        clean_path = "/api/v1#{path}"
+      else
+        clean_path = "/api/v1/#{path}"
+      end
+      
+      # Loguear la URL exacta que usaremos
+      full_url = "#{base_only}#{clean_path}"
+      Rails.logger.info("ApiClient: URL COMPLETA POST: #{full_url}")
+      
+      connection = create_connection(base_only)
       response = connection.post do |req|
-        req.url path
+        req.url clean_path
         req.headers['Content-Type'] = 'application/json'
         req.body = body.to_json
       end
@@ -201,9 +288,26 @@ class ApiClient
     return mock_response_for(path, body) if use_mock_data?
     
     begin
-      connection = create_connection
+      # Extraemos las partes de la URL base para evitar duplicaciones de path
+      uri = URI.parse(base_url)
+      base_only = "#{uri.scheme}://#{uri.host}:#{uri.port}"
+      
+      # Aseguramos que el path incluya /api/v1 correctamente
+      if path.start_with?('/api/v1')
+        clean_path = path
+      elsif path.start_with?('/')
+        clean_path = "/api/v1#{path}"
+      else
+        clean_path = "/api/v1/#{path}"
+      end
+      
+      # Loguear la URL exacta que usaremos
+      full_url = "#{base_only}#{clean_path}"
+      Rails.logger.info("ApiClient: URL COMPLETA PATCH: #{full_url}")
+      
+      connection = create_connection(base_only)
       response = connection.patch do |req|
-        req.url path
+        req.url clean_path
         req.headers['Content-Type'] = 'application/json'
         req.body = body.to_json
       end
@@ -230,16 +334,31 @@ class ApiClient
     end
   end
   
-  def create_connection
-    Faraday.new(url: base_url) do |faraday|
+  # Actualizado para aceptar una URL base opcional
+  def create_connection(url = nil)
+    connection_url = url || base_url
+    
+    # Asegurarnos de usar solo la parte base de la URL (host:puerto)
+    uri = URI.parse(connection_url)
+    base_only = "#{uri.scheme}://#{uri.host}:#{uri.port}"
+    
+    Rails.logger.info("ApiClient: CONSTRUYENDO CONEXIÓN A: #{base_only}")
+    
+    Faraday.new(url: base_only) do |faraday|
       faraday.headers['Content-Type'] = 'application/json'
       
       # Formato de autenticación estándar
-      faraday.headers['Authorization'] = "Bearer #{api_key}" if api_key.present?
+      if api_key.present?
+        auth_header = "Bearer #{api_key}"
+        faraday.headers['Authorization'] = auth_header
+        Rails.logger.info("ApiClient: AUTH HEADER: #{auth_header.gsub(api_key, '*****')}")
+      else
+        Rails.logger.warn("ApiClient: NO API KEY PROVIDED!")
+      end
       
       faraday.headers['User-Agent'] = 'inBestia-Dashboard/1.0'
       faraday.request :url_encoded
-      faraday.response :logger, Rails.logger, { headers: true, bodies: false } if Rails.env.development?
+      faraday.response :logger, Rails.logger, { headers: true, bodies: true } if Rails.env.development?
       faraday.adapter Faraday.default_adapter
       faraday.options.timeout = timeout
       faraday.options.open_timeout = 5 # 5 segundos para la conexión inicial
@@ -261,22 +380,23 @@ class ApiClient
     end
   end
   
+  # Métodos para datos simulados (mocks)
+  
   def mock_response_for(path, params)
     # Para manejar datos simulados cuando use_mock_data? es true
-    # Este método sería implementado en una versión más completa
-    # Por ahora simplemente redirige a los métodos mock existentes
+    Rails.logger.info("ApiClient: Usando respuesta simulada para: #{path}")
     
     return mock_provider_status[:data] if path.include?('providers/status')
     return mock_system_metrics[:data] if path.include?('metrics/system')
     return mock_reconciliation_metrics[:data] if path.include?('metrics/reconciliation')
     return mock_data_quality_metrics[:data] if path.include?('metrics/data_quality')
+    return mock_financial_scores(params[:limit] || 10)[:data] if path.include?('financial/scores')
     
     # Para otras rutas, devolver un error
     raise ApiResponseError, "No hay datos de ejemplo disponibles para la ruta: #{path}"
   end
   
   # Métodos para datos de ejemplo en desarrollo/prueba
-  # Estos métodos generan datos simulados para usar durante el desarrollo
   
   def mock_provider_status
     {
@@ -436,95 +556,41 @@ class ApiClient
   end
   
   def mock_provider_comparison(symbol, timeframe)
-    # Generar datos de ejemplo para comparación entre proveedores
-    start_date = Date.today - 30.days
-    end_date = Date.today
-    
-    data_points = []
-    current_date = start_date
-    
-    # Para generar datos más realistas, usamos un punto base que evoluciona
-    base_price = case symbol
-                 when 'AAPL' then 175.0
-                 when 'MSFT' then 350.0
-                 when 'GOOG' then 140.0
-                 when 'AMZN' then 130.0
-                 when 'TSLA' then 220.0
-                 else 100.0
-                 end
-    
-    # Simular evolución diaria del precio
-    while current_date <= end_date
-      # Saltar fines de semana
-      if current_date.wday == 0 || current_date.wday == 6
-        current_date = current_date + 1.day
-        next
-      end
-      
-      date_str = current_date.strftime('%Y-%m-%d')
-      
-      # Simular variación aleatoria pero realista para cada proveedor
-      alpha_variation = rand(-2.0..2.0)
-      yahoo_variation = rand(-1.5..1.5)
-      polygon_variation = rand(-1.0..1.0)
-      
-      # A veces simular un outlier
-      if rand < 0.1 # 10% de probabilidad de outlier
-        case rand(3)
-        when 0
-          alpha_variation = rand(5.0..10.0) * (rand < 0.5 ? 1 : -1)
-        when 1
-          yahoo_variation = rand(5.0..10.0) * (rand < 0.5 ? 1 : -1)
-        when 2
-          polygon_variation = rand(5.0..10.0) * (rand < 0.5 ? 1 : -1)
-        end
-      end
-      
-      # Calcular precios para cada proveedor
-      alpha_price = base_price + alpha_variation
-      yahoo_price = base_price + yahoo_variation
-      polygon_price = base_price + polygon_variation
-      
-      # Crear precio reconciliado (promedio o mediana)
-      prices = [alpha_price, yahoo_price, polygon_price].sort
-      reconciled_price = prices[1] # mediana
-      
-      data_points << {
-        'date' => date_str,
-        'providers' => {
-          'alpha_vantage' => {
-            'close' => alpha_price.round(2),
-            'volume' => rand(1000000..10000000),
-            'is_outlier' => alpha_variation.abs > 5.0
-          },
-          'yahoo_finance' => {
-            'close' => yahoo_price.round(2),
-            'volume' => rand(1000000..10000000),
-            'is_outlier' => yahoo_variation.abs > 5.0
-          },
-          'polygon' => {
-            'close' => polygon_price.round(2),
-            'volume' => rand(1000000..10000000),
-            'is_outlier' => polygon_variation.abs > 5.0
-          }
-        },
-        'reconciled' => {
-          'close' => reconciled_price.round(2),
-          'volume' => rand(1000000..10000000)
-        }
-      }
-      
-      # Actualizar precio base para el siguiente día (tendencia suave)
-      base_price = reconciled_price + (rand(-1.0..1.0))
-      current_date = current_date + 1.day
-    end
-    
     {
       success: true,
       data: {
         'symbol' => symbol,
         'timeframe' => timeframe,
-        'data_points' => data_points
+        'data_points' => [
+          # Simulación de datos de comparación entre proveedores
+          {
+            'date' => (Date.today - 5.days).strftime('%Y-%m-%d'),
+            'providers' => {
+              'alpha_vantage' => { 'close' => 175.23, 'volume' => 8500000, 'is_outlier' => false },
+              'yahoo_finance' => { 'close' => 175.20, 'volume' => 8490000, 'is_outlier' => false },
+              'polygon' => { 'close' => 175.25, 'volume' => 8510000, 'is_outlier' => false }
+            },
+            'reconciled' => { 'close' => 175.23, 'volume' => 8500000 }
+          },
+          {
+            'date' => (Date.today - 4.days).strftime('%Y-%m-%d'),
+            'providers' => {
+              'alpha_vantage' => { 'close' => 176.45, 'volume' => 9100000, 'is_outlier' => false },
+              'yahoo_finance' => { 'close' => 176.40, 'volume' => 9000000, 'is_outlier' => false },
+              'polygon' => { 'close' => 176.50, 'volume' => 9200000, 'is_outlier' => false }
+            },
+            'reconciled' => { 'close' => 176.45, 'volume' => 9100000 }
+          },
+          {
+            'date' => (Date.today - 3.days).strftime('%Y-%m-%d'),
+            'providers' => {
+              'alpha_vantage' => { 'close' => 178.30, 'volume' => 10200000, 'is_outlier' => false },
+              'yahoo_finance' => { 'close' => 178.25, 'volume' => 10100000, 'is_outlier' => false },
+              'polygon' => { 'close' => 178.35, 'volume' => 10300000, 'is_outlier' => false }
+            },
+            'reconciled' => { 'close' => 178.30, 'volume' => 10200000 }
+          }
+        ]
       }
     }
   end
@@ -535,8 +601,8 @@ class ApiClient
     outliers = []
     
     symbols.each do |sym|
-      # Generar entre 1 y 5 outliers por símbolo
-      num_outliers = rand(1..5)
+      # Generar entre 1 y 3 outliers por símbolo
+      num_outliers = rand(1..3)
       
       num_outliers.times do
         # Fecha aleatoria en los últimos 30 días

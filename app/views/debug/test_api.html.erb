@@ -1,0 +1,30 @@
+<h1>API Test Results</h1>
+
+<h2>Connection Information</h2>
+<pre><%= @connection_info.inspect %></pre>
+
+<h2>Test Results</h2>
+<% if @success %>
+  <div style="color: green">
+    <p>SUCCESS!</p>
+    <pre><%= JSON.pretty_generate(@result) %></pre>
+  </div>
+<% else %>
+  <div style="color: red">
+    <p>ERROR</p>
+    <pre><%= @error.inspect %></pre>
+  </div>
+<% end %>
+
+<h2>Try Another Endpoint</h2>
+<form action="/debug/test_api" method="get">
+  <input type="text" name="endpoint" value="<%= @endpoint %>" />
+  <button type="submit">Test</button>
+</form>
+
+<p>Common endpoints to try:</p>
+<ul>
+  <li><a href="/debug/test_api?endpoint=info">info</a></li>
+  <li><a href="/debug/test_api?endpoint=providers/status">providers/status</a></li>
+  <li><a href="/debug/test_api?endpoint=metrics/system">metrics/system</a></li>
+</ul>

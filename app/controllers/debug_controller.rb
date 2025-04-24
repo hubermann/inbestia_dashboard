@@ -10,24 +10,64 @@ class DebugController < ApplicationController
     
     @api_client = ApiClient.new
     
-    # Verificar la conexión con la API (solo si no está usando datos simulados)
+    # Verificar la conexión con la API
     @connection_test = {}
-    unless Rails.application.config.use_mock_api
-      begin
-        # Intentar obtener información sobre la API - modificamos para usar un método público
+
+    begin
+      # Intentar obtener información sobre la API
+      if Rails.application.config.use_mock_api
+        # Si estamos en modo simulado, mostrar mensaje informativo
+        @connection_test = {
+          success: true,
+          message: "Usando datos simulados (mock). La API no será contactada.",
+          mock: true
+        }
+      else
+        # Intentar conexión real
         response = @api_client.get_info
         @connection_test = {
           success: true,
           message: "Conexión exitosa con la API",
           response: response
         }
-      rescue => e
-        @connection_test = {
-          success: false,
-          message: "Error al conectar con la API: #{e.message}",
-          error: e.class.name
-        }
       end
+    rescue => e
+      @connection_test = {
+        success: false,
+        message: "Error al conectar con la API: #{e.message}",
+        error: e.class.name
+      }
     end
+  end
+
+  def test_api
+    @endpoint = params[:endpoint] || 'info'
+    @api_client = ApiClient.new
+    
+    # Obtener información de conexión
+    @connection_info = {
+      base_url: @api_client.base_url,
+      timeout: @api_client.timeout,
+      api_key: @api_client.api_key ? "****#{@api_client.api_key[-4..-1]}" : 'none'
+    }
+    
+    begin
+      # Asegurarse de que el path tenga el formato correcto
+      path = @endpoint.start_with?('/') ? @endpoint : "/#{@endpoint}"
+      
+      @result = @api_client.get(path)
+      @success = true
+    rescue => e
+      @success = false
+      @error = {
+        message: e.message,
+        class: e.class.name,
+        backtrace: e.backtrace[0..5]
+      }
+    end
+    
+    # También mostrar el comando curl equivalente
+    api_key_part = @api_client.api_key ? "-H \"Authorization: Bearer #{@api_client.api_key}\"" : ""
+    @curl_command = "curl -v #{api_key_part} #{@api_client.base_url}/#{@endpoint}"
   end
 end

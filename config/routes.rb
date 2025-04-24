@@ -4,6 +4,8 @@ Rails.application.routes.draw do
   
   # Health check route
   get "up" => "rails/health#show", as: :rails_health_check
+
+  get "/debug/test_api", to: "debug#test_api"
   
   # Dashboard route
   get "/dashboard", to: "dashboard#index"

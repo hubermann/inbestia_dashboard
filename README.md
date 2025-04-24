@@ -73,8 +73,55 @@ docker-compose up --build
 
 2. En otra terminal, configurar la base de datos:
 ```bash
-docker-compose exec app rails db:create db:migrate db:seed
+docker-compose exec rails rails db:create db:migrate db:seed
 ```
+
+## Conexión con la API de inBestia
+
+### Configuración correcta
+
+La conexión con la API de inBestia requiere una configuración específica para funcionar correctamente:
+
+1. **URL de la API**: La URL base debe configurarse **sin** incluir `/api/v1` al final:
+   ```
+   # Correcto
+   INBESTIA_API_URL=http://192.168.65.254:8080
+   
+   # Incorrecto
+   INBESTIA_API_URL=http://192.168.65.254:8080/api/v1
+   ```
+   
+   El cliente API añade automáticamente `/api/v1` a las peticiones.
+
+2. **API Key**: Es necesario configurar la API key correcta:
+   ```
+   INBESTIA_API_KEY=inbestia2025key
+   ```
+
+3. **Modo simulado**: Para pruebas sin conexión a la API:
+   ```
+   USE_MOCK_API=true  # Usar datos simulados
+   USE_MOCK_API=false # Conectarse a la API real
+   ```
+
+### Resolución de problemas de conexión
+
+Si experimentas errores 404 al conectar con la API:
+
+1. **Verifica la URL base**: Asegúrate de que INBESTIA_API_URL esté configurado sin `/api/v1`.
+
+2. **Comprueba la conectividad**: Ejecuta este comando desde el contenedor:
+   ```bash
+   docker-compose exec rails curl -v http://192.168.65.254:8080/api/v1/info
+   ```
+
+3. **Revisa los logs**: Los logs de Rails muestran detalles de la URL exacta usada para cada petición.
+
+4. **Reinicia después de cambios**: Si haces cambios en la configuración:
+   ```bash
+   docker-compose down
+   docker-compose up -d
+   ```
 
 ## Estructura del proyecto
 
@@ -83,11 +130,12 @@ docker-compose exec app rails db:create db:migrate db:seed
   - `controllers/` - Controladores de la aplicación
   - `models/` - Modelos de datos
   - `views/` - Vistas y templates
-  - `services/` - Servicios para lógica de negocio
+  - `services/` - Servicios para lógica de negocio (incluye ApiClient)
   - `components/` - ViewComponents
 - `config/` - Configuraciones de la aplicación
 - `db/` - Migraciones y seeds
 - `lib/` - Bibliotecas y tareas personalizadas
+- `scripts/` - Scripts de utilidad para diagnóstico
 
 ## Convenciones de Rutas y Controladores
 
@@ -160,81 +208,18 @@ Para modo watch durante desarrollo:
 bin/dev
 ```
 
-### Variables de Entorno
+### Scripts de diagnóstico
 
-El proyecto utiliza variables de entorno para configurar la conexión con la API de inBestia:
-
-- `INBESTIA_API_URL`: URL base de la API de inBestia (por defecto: `http://localhost:8080/api/v1`)
-- `INBESTIA_API_TIMEOUT`: Tiempo máximo de espera para llamadas a la API (en segundos)
-- `INBESTIA_API_KEY`: Clave de API utilizada para autenticación con la API de inBestia
-
-Para desarrollo local, estas variables pueden definirse en el archivo `.env`:
+El proyecto incluye scripts útiles para diagnosticar problemas:
 
 ```bash
-# Ejemplo de configuración en .env
-INBESTIA_API_URL=http://localhost:8080/api/v1
-INBESTIA_API_TIMEOUT=30
-INBESTIA_API_KEY=tu_api_key_de_inbestia
+# Probar conectividad con la API
+docker-compose exec rails ruby /app/scripts/test_connectivity.rb
+
+# Probar endpoints específicos
+docker-compose exec rails bash /app/scripts/test_specific_endpoint.sh info
+docker-compose exec rails bash /app/scripts/test_specific_endpoint.sh metrics/reconciliation
 ```
-
-> **Importante**: La API key debe coincidir con la configurada en el backend de inBestia. Si no configuras la API key, no podrás conectarte correctamente al backend.
-
-### Solución de problemas comunes
-
-#### Errores de conexión con la API
-
-Si experimentas problemas de conexión con la API de inBestia:
-
-1. Verifica que la API key en tu archivo `.env` sea correcta y coincida con la configurada en el backend
-2. Comprueba que la URL de la API sea correcta (`INBESTIA_API_URL`)
-3. Asegúrate que el servidor backend de inBestia esté en ejecución
-4. Si estás en entorno de desarrollo, puedes activar `USE_MOCK_API=true` para usar datos simulados
-
-Para depurar problemas de autenticación, puedes revisar los logs del servidor Rails y también los logs del backend de inBestia.
-
-#### Errores de "Uninitialized constant" en controladores
-
-Si encuentras errores como `uninitialized constant SystemsController`:
-
-1. Verifica que el controlador esté definido en singular (`SystemController`)
-2. Asegúrate de que la ruta especifique explícitamente el controlador:
-   ```ruby
-   resource :system, controller: 'system', only: [:show]
-   ```
-
-#### Errores de "undefined local variable or method" para rutas
-
-Si encuentras errores como `undefined local variable or method 'comparison_data_quality_index_path'`:
-
-1. Para recursos singulares, usa el formato `accion_recurso_path` (sin "index")
-2. Ejemplo: cambia `comparison_data_quality_index_path` a `comparison_data_quality_path`
-
-#### Problemas con Tailwind CSS
-
-Si encuentras errores al compilar los estilos de Tailwind:
-
-1. Asegúrate de tener todas las dependencias instaladas:
-```bash
-yarn install
-```
-
-2. Si hay problemas con el comando `postcss`, instala explícitamente:
-```bash
-yarn add postcss-cli --dev
-```
-
-3. Verifica la configuración en `postcss.config.js` y `tailwind.config.js`
-
-#### Errores de JavaScript
-
-Si experimentas problemas con las gráficas o componentes JavaScript:
-
-1. Asegúrate de que Chartkick y Chart.js estén correctamente instalados:
-```bash
-yarn add chartkick chart.js
-```
-
-2. Verifica que los activos se incluyan correctamente en el layout
 
 ## Trabajando con Docker
 
@@ -278,27 +263,48 @@ docker-compose down -v
 docker-compose restart rails
 ```
 
-#### Solucionar problemas con Tailwind CSS
+### Solución de problemas comunes
+
+#### Errores de conexión con la API
+
+Si experimentas problemas de conexión con la API de inBestia:
+
+1. Verifica que la API key en tu archivo `.env` sea correcta y coincida con la configurada en el backend
+2. **Importante**: La URL base de la API debe ser `http://192.168.65.254:8080` (sin `/api/v1` al final)
+3. Asegúrate que el servidor backend de inBestia esté en ejecución
+4. Si estás en entorno de desarrollo, puedes activar `USE_MOCK_API=true` para usar datos simulados
+
+Para depurar problemas de autenticación, puedes revisar los logs del servidor Rails y también los logs del backend de inBestia.
+
+## Configuración rápida para un nuevo entorno
+
+Para configurar rápidamente la aplicación en un nuevo entorno:
 
 ```bash
-# Dentro del contenedor, reinstalar dependencias si hay problemas con Tailwind
-docker-compose exec rails yarn install
+# 1. Clonar el repositorio y acceder a la carpeta
+git clone [URL_DEL_REPOSITORIO] inbestia_dashboard
+cd inbestia_dashboard
 
-# Compilar CSS con comando de depuración para ver más información
-docker-compose exec rails yarn build:css --verbose
+# 2. Crear archivo .env con la configuración correcta
+cat > .env << EOF
+# Configuración de la API de inBestia
+# Importante: La URL BASE no debe incluir /api/v1, eso se añade automáticamente en el código
+INBESTIA_API_URL=http://192.168.65.254:8080
+INBESTIA_API_KEY=inbestia2025key
+INBESTIA_API_TIMEOUT=30
+# Usar datos reales
+USE_MOCK_API=false
+EOF
 
-# Regenerar completamente los assets
-docker-compose exec rails rm -rf node_modules yarn.lock
-docker-compose exec rails yarn install
-docker-compose exec rails yarn build:css
+# 3. Iniciar los contenedores
+docker-compose up -d
+
+# 4. Verificar la configuración
+docker-compose logs rails | grep "CONFIGURACIÓN API INBESTIA"
+
+# 5. Probar la conectividad
+docker-compose exec rails ruby /app/scripts/test_connectivity.rb
 ```
-
-## Contribuir
-
-1. Crear una rama para tu característica (`git checkout -b feature/amazing-feature`)
-2. Commit de tus cambios (`git commit -m 'Add some amazing feature'`)
-3. Push a la rama (`git push origin feature/amazing-feature`)
-4. Abre un Pull Request
 
 ## Licencia
 

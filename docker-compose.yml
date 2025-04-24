@@ -3,7 +3,7 @@ services:
     image: ruby:3.2.2-slim
     command: >
       bash -c "apt-get update -qq &&
-      apt-get install -y build-essential libpq-dev nodejs npm git curl &&
+      apt-get install -y build-essential libpq-dev nodejs npm git curl iputils-ping net-tools &&
       npm install -g yarn &&
       rm -f tmp/pids/server.pid &&
       bundle install &&
@@ -18,8 +18,19 @@ services:
       - "3000:3000"
     environment:
       - DATABASE_URL=postgres://postgres:postgres@db:5432/inbestia_dashboard_development
+      # Configuración específica para acceder a la API
+      - INBESTIA_API_URL=http://api-service:8080/api/v1
+      - INBESTIA_API_KEY=inbestia2025key
+      - INBESTIA_API_TIMEOUT=30
+      - USE_MOCK_API=false
     depends_on:
       - db
+    networks:
+      - inbestia-network
+      - default
+    # Configurar un host local para el servicio de API
+    extra_hosts:
+      - "api-service:192.168.65.254"
 
   db:
     image: timescale/timescaledb:latest-pg14
@@ -31,6 +42,13 @@ services:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5433:5432"
+    networks:
+      - default
 
 volumes:
   postgres_data:
+
+networks:
+  default:
+  inbestia-network:
+    driver: bridge
