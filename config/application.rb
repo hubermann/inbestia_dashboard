@@ -12,7 +12,7 @@ module App
     config.load_defaults 7.1
     
     # Configuración API inBestia
-    config.inbestia_api_url = ENV['INBESTIA_API_URL'] || 'http://localhost:8000/api/v1'
+    config.inbestia_api_url = ENV['INBESTIA_API_URL'] || 'http://localhost:8000'
     config.inbestia_api_timeout = (ENV['INBESTIA_API_TIMEOUT'] || 30).to_i
     config.inbestia_api_key = ENV['INBESTIA_API_KEY']
     config.use_mock_api = ENV['USE_MOCK_API'] == 'true' || Rails.env.development?

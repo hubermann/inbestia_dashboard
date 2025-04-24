@@ -15,7 +15,7 @@ class ApiClient
     if mock
       mock_provider_status
     else
-      response = get('/api/v1/providers/status')
+      response = get('/providers/status')
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve provider status' }
@@ -29,7 +29,7 @@ class ApiClient
     if mock
       mock_system_metrics
     else
-      response = get('/api/v1/metrics/system')
+      response = get('/metrics/system')
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve system metrics' }
@@ -40,7 +40,7 @@ class ApiClient
     if use_mock_data?
       mock_reconciliation_metrics
     else
-      response = get('/api/v1/metrics/reconciliation')
+      response = get('/metrics/reconciliation')
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve reconciliation metrics' }
@@ -51,7 +51,7 @@ class ApiClient
     if use_mock_data?
       mock_data_quality_metrics
     else
-      response = get('/api/v1/metrics/data_quality')
+      response = get('/metrics/data_quality')
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve data quality metrics' }
@@ -68,7 +68,7 @@ class ApiClient
         end_date: end_date,
         timeframe: timeframe
       }
-      response = get('/api/v1/data_quality/comparison', params)
+      response = get('/data_quality/comparison', params)
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve provider comparison data' }
@@ -85,7 +85,7 @@ class ApiClient
       params[:end_date] = end_date if end_date
       params[:timeframe] = timeframe if timeframe
       
-      response = get('/api/v1/data_quality/outliers', params)
+      response = get('/data_quality/outliers', params)
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve outliers data' }
@@ -97,10 +97,28 @@ class ApiClient
       mock_financial_scores(top_n)
     else
       params = { limit: top_n }
-      response = get('/api/v1/financial/scores', params)
+      response = get('/financial/scores', params)
       return { success: true, data: response } if response
       
       { success: false, error: 'Failed to retrieve financial scores' }
+    end
+  end
+  
+  def get_info
+    if use_mock_data?
+      # Respuesta simulada para información de la API
+      {
+        'version' => '1.0.0',
+        'status' => 'ok',
+        'environment' => Rails.env,
+        'providers' => ['alpha_vantage', 'yahoo_finance', 'polygon'],
+        'server_time' => Time.now.iso8601
+      }
+    else
+      response = get('/info')
+      return response if response
+      
+      { success: false, error: 'Failed to retrieve API info' }
     end
   end
   
@@ -115,7 +133,13 @@ class ApiClient
       Rails.logger.info("ApiClient: API Key utilizada: #{api_key ? '******' + api_key[-6..-1] : 'ninguna'}")
       
       connection = create_connection
+      Rails.logger.info("ApiClient: Headers de la solicitud: #{connection.headers.inspect}")
       response = connection.get(path, params)
+      
+      # Imprimir todos los detalles de la respuesta
+      Rails.logger.info("ApiClient: Respuesta status: #{response.status}")
+      Rails.logger.info("ApiClient: Respuesta headers: #{response.headers.inspect}")
+      Rails.logger.info("ApiClient: Respuesta body: #{response.body}")
       
       if response.success?
         Rails.logger.info("ApiClient: Respuesta exitosa (status #{response.status})")
@@ -209,10 +233,13 @@ class ApiClient
   def create_connection
     Faraday.new(url: base_url) do |faraday|
       faraday.headers['Content-Type'] = 'application/json'
+      
+      # Formato de autenticación estándar
       faraday.headers['Authorization'] = "Bearer #{api_key}" if api_key.present?
+      
       faraday.headers['User-Agent'] = 'inBestia-Dashboard/1.0'
       faraday.request :url_encoded
-      faraday.response :logger, Rails.logger, { headers: true, bodies: true } if Rails.env.development?
+      faraday.response :logger, Rails.logger, { headers: true, bodies: false } if Rails.env.development?
       faraday.adapter Faraday.default_adapter
       faraday.options.timeout = timeout
       faraday.options.open_timeout = 5 # 5 segundos para la conexión inicial

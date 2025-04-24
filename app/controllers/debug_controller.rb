@@ -14,8 +14,8 @@ class DebugController < ApplicationController
     @connection_test = {}
     unless Rails.application.config.use_mock_api
       begin
-        # Intentar obtener información sobre la API
-        response = @api_client.get('/api/v1/info')
+        # Intentar obtener información sobre la API - modificamos para usar un método público
+        response = @api_client.get_info
         @connection_test = {
           success: true,
           message: "Conexión exitosa con la API",
