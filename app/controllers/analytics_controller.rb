@@ -55,20 +55,34 @@ class AnalyticsController < ApplicationController
     @api_client = ApiClient.new
     @symbol = params[:symbol] || 'AAPL'
     @timeframe = params[:timeframe] || 'daily'
-    
-    # Obtener análisis del activo
-    analyze_response = @api_client.get_analyze(symbol: @symbol, timeframe: @timeframe)
-    @analysis = analyze_response[:success] ? analyze_response[:data] : nil
-    
-    # Obtener indicadores técnicos
-    indicators_response = @api_client.get_indicators(symbol: @symbol, timeframe: @timeframe)
-    @indicators = indicators_response[:success] ? indicators_response[:data] : nil
-    if Rails.env.development?
-      Rails.logger.info("Indicators Response Raw: #{indicators_response.inspect}")
-      
-      Rails.logger.info("Indicators Data Type: #{@indicators.class}")
-      Rails.logger.info("EMA Data Type: #{@indicators['ema'].class if @indicators && @indicators['ema']}")
-      Rails.logger.info("EMA Data: #{@indicators['ema'].inspect if @indicators && @indicators['ema']}")
+  
+    begin
+      # Obtener análisis del activo
+      analyze_response = @api_client.get_analyze(symbol: @symbol, timeframe: @timeframe)
+      @analysis = analyze_response[:success] ? analyze_response[:data] : nil
+  
+      # Obtener indicadores técnicos
+      indicators_response = @api_client.get_indicators(symbol: @symbol, timeframe: @timeframe, indicators: ['sma', 'ema', 'rsi', 'macd', 'bollinger'])
+      @indicators = indicators_response[:success] ? indicators_response[:data] : nil
+  
+      if Rails.env.development?
+        Rails.logger.info("Indicators Response Raw: #{indicators_response.inspect}")
+        Rails.logger.info("Indicators Data Type: #{@indicators.class}")
+        Rails.logger.info("EMA Data Type: #{@indicators['ema'].class if @indicators && @indicators['ema']}")
+        Rails.logger.info("EMA Data: #{@indicators['ema'].inspect if @indicators && @indicators['ema']}")
+      end
+    rescue => e
+      # Log completo del error
+      Rails.logger.error("AnalyticsController#fetch_analysis_data ERROR: #{e.class} - #{e.message}")
+      Rails.logger.error(e.backtrace.join("\n"))
+  
+      # Mostrar flash para el usuario (si querés mostrarlo arriba en la página)
+      flash.now[:alert] = "Error fetching analytics data: #{e.class} - #{e.message}"
+  
+      # Setear las variables a nil para no romper la vista
+      @analysis = nil
+      @indicators = nil
     end
   end
+
 end

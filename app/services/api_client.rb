@@ -149,7 +149,7 @@ class ApiClient
     end
   end
   
-  def get_indicators(symbol:, timeframe: 'daily', indicators: ['sma', 'ema', 'rsi'])
+  def get_indicators(symbol:, timeframe: 'daily', indicators: ['sma', 'ema', 'rsi', 'macd', 'bollinger'])
     if use_mock_data?
       # Implementación simulada para indicadores técnicos
       mock_indicators(symbol, timeframe, indicators)
@@ -836,6 +836,20 @@ class ApiClient
       end
       
       data['rsi'] = rsi_values
+    end
+
+    if indicators.include?('bollinger_bands')
+      bb_values = []
+      base_price = 100.0
+      
+      20.times do
+        # Simula una banda con algo de volatilidad
+        change = rand(-1.5..1.5)
+        base_price += change
+        bb_values << base_price
+      end
+      
+      data['bollinger_bands'] = bb_values
     end
     
     { success: true, data: data }
