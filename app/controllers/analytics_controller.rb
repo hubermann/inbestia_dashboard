@@ -1,25 +1,6 @@
 class AnalyticsController < ApplicationController
   def show
-    @api_client = ApiClient.new
-    
-    # Obtener datos de análisis para un símbolo por defecto
-    @symbol = params[:symbol] || 'AAPL'
-    @timeframe = params[:timeframe] || 'daily'
-    
-    # Obtener análisis del activo
-    analyze_response = @api_client.get_analyze(symbol: @symbol, timeframe: @timeframe)
-    @analysis = analyze_response[:success] ? analyze_response[:data] : nil
-    
-    # Obtener indicadores técnicos
-    indicators_response = @api_client.get_indicators(symbol: @symbol, timeframe: @timeframe)
-    @indicators = indicators_response[:success] ? indicators_response[:data] : nil
-    if Rails.env.development?
-      Rails.logger.info("Indicators Response Raw: #{indicators_response.inspect}")
-      
-      Rails.logger.info("Indicators Data Type: #{@indicators.class}")
-      Rails.logger.info("EMA Data Type: #{@indicators['ema'].class if @indicators && @indicators['ema']}")
-      Rails.logger.info("EMA Data: #{@indicators['ema'].inspect if @indicators && @indicators['ema']}")
-    end
+    fetch_analysis_data
   end
   
   def provider_reliability
@@ -53,7 +34,7 @@ class AnalyticsController < ApplicationController
     @api_client = ApiClient.new
     
     # Parámetros para comparación
-    @symbols = params[:symbols].present? ? params[:symbols].split(',') : ['AAPL', 'MSFT', 'GOOG']
+    @symbols = params[:symbols]&.split(',') || ['AAPL', 'MSFT', 'GOOG']
     @timeframe = params[:timeframe] || 'daily'
     @start_date = params[:start_date] || (Date.today - 30.days).strftime('%Y-%m-%d')
     @end_date = params[:end_date] || Date.today.strftime('%Y-%m-%d')
@@ -66,5 +47,28 @@ class AnalyticsController < ApplicationController
       timeframe: @timeframe
     )
     @comparison_data = compare_response[:success] ? compare_response[:data] : nil
+  end
+
+  private
+
+  def fetch_analysis_data
+    @api_client = ApiClient.new
+    @symbol = params[:symbol] || 'AAPL'
+    @timeframe = params[:timeframe] || 'daily'
+    
+    # Obtener análisis del activo
+    analyze_response = @api_client.get_analyze(symbol: @symbol, timeframe: @timeframe)
+    @analysis = analyze_response[:success] ? analyze_response[:data] : nil
+    
+    # Obtener indicadores técnicos
+    indicators_response = @api_client.get_indicators(symbol: @symbol, timeframe: @timeframe)
+    @indicators = indicators_response[:success] ? indicators_response[:data] : nil
+    if Rails.env.development?
+      Rails.logger.info("Indicators Response Raw: #{indicators_response.inspect}")
+      
+      Rails.logger.info("Indicators Data Type: #{@indicators.class}")
+      Rails.logger.info("EMA Data Type: #{@indicators['ema'].class if @indicators && @indicators['ema']}")
+      Rails.logger.info("EMA Data: #{@indicators['ema'].inspect if @indicators && @indicators['ema']}")
+    end
   end
 end
