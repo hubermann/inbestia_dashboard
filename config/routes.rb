@@ -54,6 +54,7 @@ Rails.application.routes.draw do
     collection do
       get :provider_reliability
       get :historical_performance
+      get :compare
     end
   end
   

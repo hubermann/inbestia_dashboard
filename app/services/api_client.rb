@@ -118,6 +118,72 @@ class ApiClient
     end
   end
   
+  def get_analyze(symbol:, timeframe: 'daily')
+    if use_mock_data?
+      # Implementación simulada futura
+      { success: false, error: 'Mock data not implemented for analyze endpoint' }
+    else
+      body = { symbol: symbol, timeframe: timeframe }
+      response = post('analyze', body)
+      return { success: true, data: response } if response
+      
+      { success: false, error: 'Failed to analyze asset' }
+    end
+  end
+  
+  def get_historical(symbol:, start_date:, end_date:, timeframe: 'daily')
+    if use_mock_data?
+      # Implementación simulada futura
+      { success: false, error: 'Mock data not implemented for historical endpoint' }
+    else
+      body = { 
+        symbol: symbol, 
+        start_date: start_date, 
+        end_date: end_date, 
+        timeframe: timeframe 
+      }
+      response = post('historical', body)
+      return { success: true, data: response } if response
+      
+      { success: false, error: 'Failed to retrieve historical data' }
+    end
+  end
+  
+  def get_indicators(symbol:, timeframe: 'daily', indicators: ['sma', 'ema', 'rsi'])
+    if use_mock_data?
+      # Implementación simulada para indicadores técnicos
+      mock_indicators(symbol, timeframe, indicators)
+    else
+      body = { 
+        symbol: symbol, 
+        timeframe: timeframe, 
+        indicators: indicators 
+      }
+      response = post('indicators', body)
+      return { success: true, data: response } if response
+      
+      { success: false, error: 'Failed to calculate technical indicators' }
+    end
+  end
+  
+  def get_compare(symbols:, start_date:, end_date:, timeframe: 'daily')
+    if use_mock_data?
+      # Implementación simulada futura
+      { success: false, error: 'Mock data not implemented for compare endpoint' }
+    else
+      body = { 
+        symbols: symbols, 
+        start_date: start_date, 
+        end_date: end_date, 
+        timeframe: timeframe 
+      }
+      response = post('compare', body)
+      return { success: true, data: response } if response
+      
+      { success: false, error: 'Failed to compare assets' }
+    end
+  end
+  
   def get_info
     if use_mock_data?
       # Respuesta simulada para información de la API
@@ -721,5 +787,57 @@ class ApiClient
       success: true,
       data: sorted_scores
     }
+  end
+  
+  def mock_indicators(symbol, timeframe, indicators)
+    # Generar datos simulados para los indicadores solicitados
+    data = {}
+    
+    if indicators.include?('ema')
+      # Generar 20 días de datos para EMA
+      ema_values = Array.new(20, 0.0)  # Inicializar con ceros
+      base_price = 100.0  # Precio base para la simulación
+      
+      # Generar valores reales para los últimos 10 días
+      (10..19).each do |i|
+        # Simular una tendencia alcista con algo de volatilidad
+        change = rand(-2.0..2.0)
+        base_price += change
+        ema_values[i] = base_price
+      end
+      
+      data['ema'] = ema_values
+    end
+    
+    if indicators.include?('sma')
+      # Generar 20 días de datos para SMA
+      sma_values = Array.new(20, 0.0)  # Inicializar con ceros
+      base_price = 100.0  # Precio base para la simulación
+      
+      # Generar valores reales para los últimos 10 días
+      (10..19).each do |i|
+        # Simular una tendencia alcista con algo de volatilidad
+        change = rand(-2.0..2.0)
+        base_price += change
+        sma_values[i] = base_price
+      end
+      
+      data['sma'] = sma_values
+    end
+    
+    if indicators.include?('rsi')
+      # Generar 20 días de datos para RSI
+      rsi_values = Array.new(20, 0.0)  # Inicializar con ceros
+      
+      # Generar valores reales para los últimos 10 días
+      (10..19).each do |i|
+        # Simular valores de RSI entre 30 y 70
+        rsi_values[i] = rand(30.0..70.0)
+      end
+      
+      data['rsi'] = rsi_values
+    end
+    
+    { success: true, data: data }
   end
 end
