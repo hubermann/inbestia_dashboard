@@ -42,17 +42,17 @@
       <% if @system_metrics.present? %>
         <div class="border rounded-lg shadow p-4 bg-white">
           <h3 class="text-base font-medium text-gray-500 mb-1">CPU Usage</h3>
-          <p class="text-2xl font-semibold"><%= [(@system_metrics['cpu_usage'] || 0) * 100, 100].min.to_i %>%</p>
+          <p class="text-2xl font-semibold"><%= [(@system_metrics['cpu_usage'] || 0), 100].min.to_i %>%</p>
           <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
-            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= [(@system_metrics['cpu_usage'] || 0) * 100, 100].min.to_i %>%"></div>
+            <div class="<%= (@system_metrics['cpu_usage'] || 0) > 80 ? 'bg-red-600' : ((@system_metrics['cpu_usage'] || 0) > 60 ? 'bg-yellow-500' : 'bg-green-600') %> h-2.5 rounded-full" style="width: <%= [(@system_metrics['cpu_usage'] || 0), 100].min.to_i %>%"></div>
           </div>
         </div>
         
         <div class="border rounded-lg shadow p-4 bg-white">
           <h3 class="text-base font-medium text-gray-500 mb-1">Memory Usage</h3>
-          <p class="text-2xl font-semibold"><%= [(@system_metrics['memory_usage'] || 0) * 100, 100].min.to_i %>%</p>
+          <p class="text-2xl font-semibold"><%= [(@system_metrics['memory_usage'] || 0), 100].min.to_i %>%</p>
           <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
-            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= [(@system_metrics['memory_usage'] || 0) * 100, 100].min.to_i %>%"></div>
+            <div class="<%= (@system_metrics['memory_usage'] || 0) > 80 ? 'bg-red-600' : ((@system_metrics['memory_usage'] || 0) > 60 ? 'bg-yellow-500' : 'bg-green-600') %> h-2.5 rounded-full" style="width: <%= [(@system_metrics['memory_usage'] || 0), 100].min.to_i %>%"></div>
           </div>
         </div>
         
