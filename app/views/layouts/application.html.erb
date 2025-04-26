@@ -8,10 +8,13 @@
 
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-  <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
+
+  <!-- Incluir Chart.js y Chartkick -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartkick"></script>
   
-  <!-- Chartkick ya está incluido en application.js, no necesitamos incluirlo separadamente -->
-  <%# javascript_include_tag "chartkick", "data-turbo-track": "reload" %>
+  <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
   <%# javascript_include_tag "Chart.bundle", "data-turbo-track": "reload" %>
 </head>
 

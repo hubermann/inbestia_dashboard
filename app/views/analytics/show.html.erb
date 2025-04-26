@@ -88,12 +88,12 @@
       <h2 class="text-xl font-semibold mb-4">Technical Indicators for <%= @symbol %></h2>
       
       <div class="grid grid-cols-1 gap-6">
-        <% if @indicators['ema'].present? %>
+        <% if @indicators && @indicators['indicators'] && @indicators['indicators']['ema'].is_a?(Array) && @indicators['indicators']['ema'].reject { |v| v == 0.0 }.any? %>
           <% 
             # Filtrar valores en 0 y crear un array de fechas para el eje X
-            ema_data = @indicators['ema'].reject { |v| v == 0.0 }
+            ema_data = @indicators['indicators']['ema'].reject { |v| v == 0.0 }
             dates = (Date.today - ema_data.length + 1..Date.today).to_a
-            ema_with_dates = dates.zip(ema_data)
+            ema_with_dates = dates.zip(ema_data).map { |date, value| [date.strftime('%Y-%m-%d'), value] }
             
             # Calcular estadísticas
             current_ema = ema_data.last
@@ -129,8 +129,12 @@
             </div>
             
             <!-- Gráfico de EMA -->
-            <div class="h-64 bg-gray-50 rounded-lg p-4 mb-4">
-              <%= line_chart ema_with_dates,
+            <div class="h-80 bg-gray-50 rounded-lg p-4 mb-6">
+              <% 
+                # Asegurarnos de que los datos estén en el formato correcto
+                chart_data = ema_with_dates.map { |date, value| [date, value.to_f] }
+              %>
+              <%= line_chart chart_data,
                   colors: ["#3B82F6"],
                   background: "rgba(59, 130, 246, 0.1)",
                   fill: true,
@@ -139,46 +143,26 @@
                     plugins: {
                       legend: {
                         display: false
-                      },
-                      tooltip: {
-                        callbacks: {
-                          label: function(context) {
-                            return `EMA: ${context.parsed.y.toFixed(2)}`;
-                          }
-                        }
                       }
                     },
                     scales: {
                       y: {
-                        beginAtZero: false,
-                        grid: {
-                          color: 'rgba(0, 0, 0, 0.1)'
-                        },
-                        ticks: {
-                          callback: function(value) {
-                            return value.toFixed(2);
-                          }
-                        }
+                        beginAtZero: false
                       },
                       x: {
-                        grid: {
-                          display: false
-                        },
                         type: 'time',
                         time: {
-                          unit: 'day',
-                          displayFormats: {
-                            day: 'MMM d'
-                          }
+                          unit: 'day'
                         }
                       }
                     }
                   }
               %>
             </div>
+
             
             <!-- Información adicional -->
-            <div class="grid grid-cols-4 gap-4 text-sm">
+            <div class="grid grid-cols-4 gap-4 text-sm mt-4">
               <div class="text-center">
                 <span class="text-gray-500">Min (20d)</span>
                 <p class="font-semibold"><%= number_with_precision(min_ema, precision: 2) %></p>
@@ -209,7 +193,7 @@
           </div>
         <% end %>
         
-        <% @indicators.except('ema').each do |name, value| %>
+        <% @indicators.except('indicators').each do |name, value| %>
           <div class="border rounded-lg p-4">
             <h3 class="text-base font-medium text-gray-500 mb-1"><%= name.upcase %></h3>
             <p class="text-2xl font-semibold"><%= value %></p>

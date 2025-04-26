@@ -12,9 +12,14 @@ class AnalyticsController < ApplicationController
     
     # Obtener indicadores técnicos
     indicators_response = @api_client.get_indicators(symbol: @symbol, timeframe: @timeframe)
-    Rails.logger.info("Indicators Response: #{indicators_response.inspect}")
     @indicators = indicators_response[:success] ? indicators_response[:data] : nil
-    Rails.logger.info("Processed Indicators: #{@indicators.inspect}")
+    if Rails.env.development?
+      Rails.logger.info("Indicators Response Raw: #{indicators_response.inspect}")
+      
+      Rails.logger.info("Indicators Data Type: #{@indicators.class}")
+      Rails.logger.info("EMA Data Type: #{@indicators['ema'].class if @indicators && @indicators['ema']}")
+      Rails.logger.info("EMA Data: #{@indicators['ema'].inspect if @indicators && @indicators['ema']}")
+    end
   end
   
   def provider_reliability

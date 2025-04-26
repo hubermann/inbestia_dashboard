@@ -795,15 +795,15 @@ class ApiClient
     
     if indicators.include?('ema')
       # Generar 20 días de datos para EMA
-      ema_values = Array.new(20, 0.0)  # Inicializar con ceros
+      ema_values = []
       base_price = 100.0  # Precio base para la simulación
       
-      # Generar valores reales para los últimos 10 días
-      (10..19).each do |i|
+      # Generar valores reales para los 20 días
+      20.times do
         # Simular una tendencia alcista con algo de volatilidad
         change = rand(-2.0..2.0)
         base_price += change
-        ema_values[i] = base_price
+        ema_values << base_price
       end
       
       data['ema'] = ema_values
@@ -811,15 +811,15 @@ class ApiClient
     
     if indicators.include?('sma')
       # Generar 20 días de datos para SMA
-      sma_values = Array.new(20, 0.0)  # Inicializar con ceros
+      sma_values = []
       base_price = 100.0  # Precio base para la simulación
       
-      # Generar valores reales para los últimos 10 días
-      (10..19).each do |i|
+      # Generar valores reales para los 20 días
+      20.times do
         # Simular una tendencia alcista con algo de volatilidad
         change = rand(-2.0..2.0)
         base_price += change
-        sma_values[i] = base_price
+        sma_values << base_price
       end
       
       data['sma'] = sma_values
@@ -827,12 +827,12 @@ class ApiClient
     
     if indicators.include?('rsi')
       # Generar 20 días de datos para RSI
-      rsi_values = Array.new(20, 0.0)  # Inicializar con ceros
+      rsi_values = []
       
-      # Generar valores reales para los últimos 10 días
-      (10..19).each do |i|
+      # Generar valores reales para los 20 días
+      20.times do
         # Simular valores de RSI entre 30 y 70
-        rsi_values[i] = rand(30.0..70.0)
+        rsi_values << rand(30.0..70.0)
       end
       
       data['rsi'] = rsi_values
