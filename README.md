@@ -307,10 +307,47 @@ docker-compose logs rails | grep "CONFIGURACIÓN API INBESTIA"
 docker-compose exec rails ruby /app/scripts/test_connectivity.rb
 ```
 
-## Licencia
+## indicadores
 
-[Incluir información de licencia]
-
-## Contacto
-
-[Información de contacto o soporte]
+RSI (Relative Strength Index):
+Gráfico de línea similar al EMA
+Rango de 0-100
+Líneas de referencia en 30 (sobreventa) y 70 (sobrecompra)
+Colores diferentes para zonas de sobrecompra/sobreventa
+SMA (Simple Moving Average):
+Gráfico de línea similar al EMA
+Podríamos mostrar múltiples períodos (20, 50, 200 días)
+Diferentes colores para cada período
+Volumen:
+Gráfico de barras
+Mostrar volumen diario
+Color basado en si el precio subió o bajó
+Comparación de Proveedores:
+Gráfico de líneas múltiples
+Mostrar precios de diferentes proveedores
+Incluir línea de precio reconciliado
+Outliers:
+Gráfico de dispersión
+Mostrar puntos de datos anómalos
+Diferentes colores según el tipo de outlier
+Calidad de Datos:
+Gráfico de radar
+Mostrar métricas de calidad (completitud, consistencia, precisión, puntualidad)
+Comparación entre proveedores
+Rendimiento del Sistema:
+Gráfico de líneas
+Mostrar CPU, memoria, conexiones DB
+Líneas de referencia para umbrales
+Reconciliación de Datos:
+Gráfico de barras apiladas
+Mostrar inconsistencias por símbolo
+Tasa de resolución
+Puntuaciones Financieras:
+Gráfico de barras
+Mostrar componentes de la puntuación (tendencia, momentum, volatilidad, etc.)
+Comparación entre activos
+Tendencia de Precios:
+Gráfico de líneas con bandas
+Mostrar precio actual
+Bandas de volatilidad
+Líneas de soporte/resistencia

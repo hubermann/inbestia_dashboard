@@ -1,0 +1,91 @@
+<% if indicators && indicators['indicators'] && indicators['indicators']['bollinger_bands'].is_a?(Array) && indicators['indicators']['bollinger_bands'].reject { |v| v == 0.0 }.any? %>
+  <% 
+    # Filtrar valores en 0 y crear un array de fechas para el eje X
+    bb_data = indicators['indicators']['bollinger_bands'].reject { |v| v == 0.0 }
+    dates = (Date.today - bb_data.length + 1..Date.today).to_a
+    bb_with_dates = dates.zip(bb_data).map { |date, value| [date.strftime('%Y-%m-%d'), value.to_f] }
+    
+    # Calcular estadísticas
+    current_bb = bb_data.last
+    previous_bb = bb_data[-2]
+    change = current_bb - previous_bb
+    change_percent = (change / previous_bb * 100)
+    min_bb = bb_data.min
+    max_bb = bb_data.max
+    avg_bb = bb_data.sum / bb_data.length
+    volatility = ((max_bb - min_bb) / min_bb * 100)
+  %>
+  <div class="border rounded-lg p-4">
+    <div class="flex justify-between items-center mb-4">
+      <div>
+        <h3 class="text-lg font-medium text-gray-700">Bollinger Bands</h3>
+        <p class="text-sm text-gray-500">20-day period, 2 standard deviations</p>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="text-right">
+          <span class="text-sm text-gray-500">Current:</span>
+          <p class="text-lg font-semibold <%= current_bb >= 0 ? 'text-green-600' : 'text-red-600' %>">
+            <%= number_with_precision(current_bb, precision: 2) %>
+          </p>
+        </div>
+        <div class="text-right">
+          <span class="text-sm text-gray-500">Change:</span>
+          <p class="text-sm font-semibold <%= change >= 0 ? 'text-green-600' : 'text-red-600' %>">
+            <%= number_with_precision(change, precision: 2) %>
+            (<%= number_with_precision(change_percent, precision: 2) %>%)
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Gráfico de Bollinger Bands -->
+    <div class="h-80 bg-gray-50 rounded-lg p-4 mb-6">
+      <%= line_chart bb_with_dates,
+          colors: ["#3B82F6"],
+          background: "rgba(59, 130, 246, 0.1)",
+          fill: true,
+          curve: true,
+          library: {
+            plugins: {
+              legend: {
+                display: false
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: false
+              },
+              x: {
+                type: 'time',
+                time: {
+                  unit: 'day'
+                }
+              }
+            }
+          }
+      %>
+    </div>
+
+    <!-- Información adicional -->
+    <div class="grid grid-cols-4 gap-4 text-sm mt-4">
+      <div class="text-center">
+        <span class="text-gray-500">Min (14d)</span>
+        <p class="font-semibold"><%= number_with_precision(min_bb, precision: 2) %></p>
+      </div>
+      <div class="text-center">
+        <span class="text-gray-500">Max (14d)</span>
+        <p class="font-semibold"><%= number_with_precision(max_bb, precision: 2) %></p>
+      </div>
+      <div class="text-center">
+        <span class="text-gray-500">Avg (14d)</span>
+        <p class="font-semibold"><%= number_with_precision(avg_bb, precision: 2) %></p>
+      </div>
+      <div class="text-center">
+        <span class="text-gray-500">Volatility</span>
+        <p class="font-semibold"><%= number_with_precision(volatility, precision: 2) %>%</p>
+      </div>
+    </div>
+  </div>
+<% else %>
+  <%= render partial: 'analytics/indicators/no_data', locals: { indicator_name: 'Bollinger Bands', indicators: indicators } %>
+<% end %> 

@@ -1,0 +1,91 @@
+<% if indicators && indicators['indicators'] && indicators['indicators']['ema'].is_a?(Array) && indicators['indicators']['ema'].reject { |v| v == 0.0 }.any? %>
+  <% 
+    # Filtrar valores en 0 y crear un array de fechas para el eje X
+    ema_data = indicators['indicators']['ema'].reject { |v| v == 0.0 }
+    dates = (Date.today - ema_data.length + 1..Date.today).to_a
+    ema_with_dates = dates.zip(ema_data).map { |date, value| [date.strftime('%Y-%m-%d'), value.to_f] }
+    
+    # Calcular estadísticas
+    current_ema = ema_data.last
+    previous_ema = ema_data[-2]
+    change = current_ema - previous_ema
+    change_percent = (change / previous_ema * 100)
+    min_ema = ema_data.min
+    max_ema = ema_data.max
+    avg_ema = ema_data.sum / ema_data.length
+    volatility = ((max_ema - min_ema) / min_ema * 100)
+  %>
+  <div class="border rounded-lg p-4">
+    <div class="flex justify-between items-center mb-4">
+      <div>
+        <h3 class="text-lg font-medium text-gray-700">Exponential Moving Average (EMA)</h3>
+        <p class="text-sm text-gray-500">20-day period</p>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="text-right">
+          <span class="text-sm text-gray-500">Current:</span>
+          <p class="text-lg font-semibold <%= change >= 0 ? 'text-green-600' : 'text-red-600' %>">
+            <%= number_with_precision(current_ema, precision: 2) %>
+          </p>
+        </div>
+        <div class="text-right">
+          <span class="text-sm text-gray-500">Change:</span>
+          <p class="text-sm font-semibold <%= change >= 0 ? 'text-green-600' : 'text-red-600' %>">
+            <%= number_with_precision(change, precision: 2) %>
+            (<%= number_with_precision(change_percent, precision: 2) %>%)
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Gráfico de EMA -->
+    <div class="h-80 bg-gray-50 rounded-lg p-4 mb-6">
+      <%= line_chart ema_with_dates,
+          colors: ["#3B82F6"],
+          background: "rgba(59, 130, 246, 0.1)",
+          fill: true,
+          curve: true,
+          library: {
+            plugins: {
+              legend: {
+                display: false
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: false
+              },
+              x: {
+                type: 'time',
+                time: {
+                  unit: 'day'
+                }
+              }
+            }
+          }
+      %>
+    </div>
+
+    <!-- Información adicional -->
+    <div class="grid grid-cols-4 gap-4 text-sm mt-4">
+      <div class="text-center">
+        <span class="text-gray-500">Min (20d)</span>
+        <p class="font-semibold"><%= number_with_precision(min_ema, precision: 2) %></p>
+      </div>
+      <div class="text-center">
+        <span class="text-gray-500">Max (20d)</span>
+        <p class="font-semibold"><%= number_with_precision(max_ema, precision: 2) %></p>
+      </div>
+      <div class="text-center">
+        <span class="text-gray-500">Avg (20d)</span>
+        <p class="font-semibold"><%= number_with_precision(avg_ema, precision: 2) %></p>
+      </div>
+      <div class="text-center">
+        <span class="text-gray-500">Volatility</span>
+        <p class="font-semibold"><%= number_with_precision(volatility, precision: 2) %>%</p>
+      </div>
+    </div>
+  </div>
+<% else %>
+  <%= render partial: 'analytics/partials/no_data', locals: { indicator_name: 'EMA', indicators: indicators } %>
+<% end %> 
