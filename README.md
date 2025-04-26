@@ -262,6 +262,7 @@ docker-compose down -v
 ```bash
 docker-compose restart rails
 ```
+*Sino funciona con "rails" como nombre: inbestia_dashboard-rails-1*
 
 ### Solución de problemas comunes
 

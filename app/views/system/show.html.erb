@@ -18,12 +18,12 @@
             <div>
               <div class="flex justify-between mb-1">
                 <span class="text-sm font-medium">API Rate Limit</span>
-                <span class="text-sm font-medium"><%= provider['rate_limit_remaining'] %> remaining</span>
+                <span class="text-sm font-medium"><%= provider['rate_limit_remaining'] || 0 %> remaining</span>
               </div>
               <div class="w-full bg-gray-200 rounded-full h-2.5">
-                <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= (provider['rate_limit_remaining'].to_f / 500 * 100).to_i %>%"></div>
+                <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= ((provider['rate_limit_remaining'] || 0).to_f / 500 * 100).to_i %>%"></div>
               </div>
-              <p class="text-xs text-gray-500 mt-1">Resets in <%= ((Time.at(provider['rate_limit_reset']) - Time.now) / 60).to_i %> minutes</p>
+              <p class="text-xs text-gray-500 mt-1">Resets in <%= provider['rate_limit_reset'] ? ((Time.at(provider['rate_limit_reset']) - Time.now) / 60).to_i : 'N/A' %> minutes</p>
             </div>
             
             <div>
@@ -42,30 +42,30 @@
       <% if @system_metrics.present? %>
         <div class="border rounded-lg shadow p-4 bg-white">
           <h3 class="text-base font-medium text-gray-500 mb-1">CPU Usage</h3>
-          <p class="text-2xl font-semibold"><%= (@system_metrics['cpu_usage'] * 100).to_i %>%</p>
+          <p class="text-2xl font-semibold"><%= [(@system_metrics['cpu_usage'] || 0) * 100, 100].min.to_i %>%</p>
           <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
-            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= (@system_metrics['cpu_usage'] * 100).to_i %>%"></div>
+            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= [(@system_metrics['cpu_usage'] || 0) * 100, 100].min.to_i %>%"></div>
           </div>
         </div>
         
         <div class="border rounded-lg shadow p-4 bg-white">
           <h3 class="text-base font-medium text-gray-500 mb-1">Memory Usage</h3>
-          <p class="text-2xl font-semibold"><%= (@system_metrics['memory_usage'] * 100).to_i %>%</p>
+          <p class="text-2xl font-semibold"><%= [(@system_metrics['memory_usage'] || 0) * 100, 100].min.to_i %>%</p>
           <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
-            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= (@system_metrics['memory_usage'] * 100).to_i %>%"></div>
+            <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= [(@system_metrics['memory_usage'] || 0) * 100, 100].min.to_i %>%"></div>
           </div>
         </div>
         
         <div class="border rounded-lg shadow p-4 bg-white">
           <h3 class="text-base font-medium text-gray-500 mb-1">DB Connections</h3>
-          <p class="text-2xl font-semibold"><%= @system_metrics['database_connections'] %></p>
+          <p class="text-2xl font-semibold"><%= @system_metrics['database_connections'] || 0 %></p>
         </div>
         
         <div class="border rounded-lg shadow p-4 bg-white">
           <h3 class="text-base font-medium text-gray-500 mb-1">Cache Hit Ratio</h3>
-          <p class="text-2xl font-semibold"><%= (@system_metrics['cache_hit_ratio'] * 100).to_i %>%</p>
+          <p class="text-2xl font-semibold"><%= [(@system_metrics['cache_hit_ratio'] || 0) * 100, 100].min.to_i %>%</p>
           <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
-            <div class="bg-green-600 h-2.5 rounded-full" style="width: <%= (@system_metrics['cache_hit_ratio'] * 100).to_i %>%"></div>
+            <div class="bg-green-600 h-2.5 rounded-full" style="width: <%= [(@system_metrics['cache_hit_ratio'] || 0) * 100, 100].min.to_i %>%"></div>
           </div>
         </div>
       <% else %>

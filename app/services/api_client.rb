@@ -437,8 +437,8 @@ class ApiClient
     {
       success: true,
       data: {
-        'cpu_usage' => rand(10..80) / 100.0,
-        'memory_usage' => rand(20..90) / 100.0,
+        'cpu_usage' => rand(5..40) / 100.0,
+        'memory_usage' => rand(10..60) / 100.0,
         'database_connections' => rand(1..20),
         'cache_hit_ratio' => rand(60..95) / 100.0,
         'active_requests' => rand(0..15)
