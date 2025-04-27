@@ -66,6 +66,28 @@ class AnalyticsController < ApplicationController
       @analysis = analyze_response[:success] ? analyze_response[:data] : nil
       Rails.logger.info("AnalyticsController: Analysis Data: #{@analysis.inspect}")
       
+      # Obtener datos históricos para los últimos 5 días y tomar el último disponible
+      historical_response = @api_client.get_historical(
+        symbol: @symbol,
+        start_date: (Date.today - 5.days).strftime('%Y-%m-%d'),
+        end_date: Date.today.strftime('%Y-%m-%d'),
+        timeframe: @timeframe
+      )
+      
+      if historical_response[:success] && historical_response[:data] && historical_response[:data]['data'].present?
+        last_record = historical_response[:data]['data'].last
+        
+        # Actualizar el análisis con los datos históricos más recientes
+        @analysis ||= {}
+        @analysis['price'] = last_record['close']
+        @analysis['volume'] = last_record['volume']
+        @analysis['high_24h'] = last_record['high']
+        @analysis['low_24h'] = last_record['low']
+        @analysis['open_24h'] = last_record['open']
+        @analysis['close_24h'] = last_record['close']
+        @analysis['market_cap'] = 'N/A' # No disponible en los datos históricos
+      end
+      
       # Obtener indicadores técnicos
       indicators_response = @api_client.get_indicators(
         symbol: @symbol, 
