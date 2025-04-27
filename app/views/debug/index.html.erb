@@ -1,134 +1,105 @@
-<div class="container mx-auto px-4 py-8">
-  <h1 class="text-3xl font-bold mb-8">Información de Depuración</h1>
-  
-  <div class="bg-white shadow-md rounded-lg p-6 mb-8">
-    <h2 class="text-2xl font-semibold mb-4">Configuración de API</h2>
-    
-    <div class="mb-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        
-        
-        <div class="bg-gray-50 p-4 rounded border">
-          <p class="text-gray-500 text-sm">URL de API</p>
-          <p class="font-semibold"><%= @config[:inbestia_api_url] %></p>
+<div class="min-h-screen bg-gray-50 py-8 px-4">
+  <div class="max-w-7xl mx-auto space-y-8">
+
+    <!-- Título principal -->
+    <h1 class="text-3xl font-bold text-gray-900">Información de Depuración</h1>
+
+    <!-- Configuración de API -->
+    <div class="bg-white shadow rounded-2xl p-8 space-y-8">
+      <div>
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Configuración de API</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <% settings = [
+            { label: "URL de API", value: @config[:inbestia_api_url] },
+            { label: "Timeout de API", value: "#{@config[:inbestia_api_timeout]} segundos" },
+            { label: "API Key Configurada", value: @config[:inbestia_api_key_set] ? "Sí" : "No", badge: @config[:inbestia_api_key_set] ? "green" : "red" },
+            { label: "Entorno", value: @config[:environment] },
+            { label: "Modo de datos del Dashboard", value: @config['use_mock_data'] ? "Datos Mock" : "Datos Reales", badge: @config['use_mock_data'] ? "yellow" : "green" },
+            { label: "Modo de datos de la API", value: (@connection_test[:success] && @connection_test[:response]['data_mode'] == 'mock') ? "Mock" : "Reales", badge: (@connection_test[:success] && @connection_test[:response]['data_mode'] == 'mock') ? "yellow" : "green" }
+          ] %>
+
+          <% settings.each do |s| %>
+            <div class="bg-gray-50 p-5 rounded-xl border">
+              <p class="text-gray-500 text-sm mb-1"><%= s[:label] %></p>
+              <% if s[:badge] %>
+                <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-<%= s[:badge] %>-100 text-<%= s[:badge] %>-800">
+                  <%= s[:value] %>
+                </span>
+              <% else %>
+                <p class="font-semibold text-gray-800"><%= s[:value] %></p>
+              <% end %>
+            </div>
+          <% end %>
         </div>
-        
-        <div class="bg-gray-50 p-4 rounded border">
-          <p class="text-gray-500 text-sm">Timeout de API</p>
-          <p class="font-semibold"><%= @config[:inbestia_api_timeout] %> segundos</p>
-        </div>
-        
-        <div class="bg-gray-50 p-4 rounded border">
-          <p class="text-gray-500 text-sm">API Key configurada</p>
-          <p class="font-semibold">
-            <% if @config[:inbestia_api_key_set] %>
-              <span class="px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">Sí</span>
-            <% else %>
-              <span class="px-3 py-1 rounded-full text-sm bg-red-100 text-red-800">No</span>
-            <% end %>
-          </p>
-        </div>
-        
-        <div class="bg-gray-50 p-4 rounded border">
-          <p class="text-gray-500 text-sm">Entorno</p>
-          <p class="font-semibold"><%= @config[:environment] %></p>
-        </div>
-        
-        <div class="bg-gray-50 p-4 rounded border">
-          <p class="text-gray-500 text-sm">Modo de datos del Dashboard</p>
-          <p class="font-semibold">
-            <% if @config['use_mock_data'] %>
-              <span class="text-yellow-600">Trabajando con datos mock</span>
-            <% else %>
-              <span class="text-green-600">Trabajando con datos reales</span>
-            <% end %>
-          </p>
-        </div>
-        
-        <div class="bg-gray-50 p-4 rounded border">
-          <p class="text-gray-500 text-sm">Modo de datos de la API</p>
-          <p class="font-semibold">
-            <% if @connection_test[:success] && @connection_test[:response]['data_mode'] == 'mock' %>
-              <span class="text-yellow-600">API mostrando datos mock</span>
-            <% else %>
-              <span class="text-green-600">API mostrando datos reales</span>
-            <% end %>
-          </p>
+      </div>
+
+      <!-- Cambio de modo de datos -->
+      <div>
+        <h3 class="text-xl font-semibold text-gray-700 mb-4">Cambiar Modo de Datos</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Para cambiar entre datos simulados y reales, edita el archivo <code class="bg-gray-100 px-2 py-1 rounded">.env</code> modificando el valor de <code class="bg-gray-100 px-2 py-1 rounded">USE_MOCK_API</code>.
+        </p>
+        <div class="bg-gray-100 p-4 rounded-xl font-mono text-sm">
+          <pre># Archivo .env
+USE_MOCK_API=<%= @config[:use_mock_api] ? "true" : "false" %></pre>
         </div>
       </div>
     </div>
-    
-    <div class="mt-6">
-      <h3 class="text-xl font-semibold mb-2">Cambiar Modo de Datos</h3>
-      <p class="mb-4 text-gray-600">
-        Para cambiar entre datos simulados y reales, edita el archivo <code class="bg-gray-100 px-2 py-1 rounded">.env</code> y cambia el valor de <code class="bg-gray-100 px-2 py-1 rounded">USE_MOCK_API</code> a <code class="bg-gray-100 px-2 py-1 rounded">true</code> o <code class="bg-gray-100 px-2 py-1 rounded">false</code> según sea necesario.
-      </p>
-      <div class="bg-gray-100 p-4 rounded-lg font-mono text-sm">
-        <pre># Archivo .env
-# ...
-USE_MOCK_API=<%= @config[:use_mock_api] ? "true" : "false" %>  # Cambiar a <%= @config[:use_mock_api] ? "false" : "true" %> para usar datos <%= @config[:use_mock_api] ? "REALES" : "SIMULADOS" %>
-# ...</pre>
-      </div>
-    </div>
-  </div>
-  
-  <% unless @config[:use_mock_api] %>
-    <div class="bg-white shadow-md rounded-lg p-6 mb-8">
-      <h2 class="text-2xl font-semibold mb-4">Prueba de Conexión</h2>
-      
-      <% if @connection_test[:success] %>
-        <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
-          <div class="flex items-center">
-            <svg class="h-5 w-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+
+    <!-- Prueba de Conexión -->
+    <% unless @config[:use_mock_api] %>
+      <div class="bg-white shadow rounded-2xl p-8 space-y-8">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Prueba de Conexión</h2>
+
+        <% if @connection_test[:success] %>
+          <div class="bg-green-50 border border-green-200 rounded-lg p-5 flex items-center space-x-3">
+            <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
             </svg>
-            <p class="text-green-700"><%= @connection_test[:message] %></p>
+            <p class="text-green-800 text-sm"><%= @connection_test[:message] %></p>
           </div>
-        </div>
-        
-        <div class="mt-4">
-          <h3 class="text-lg font-semibold mb-2">Respuesta de la API</h3>
-          <div class="bg-gray-100 p-4 rounded-lg font-mono text-sm overflow-auto max-h-64">
-            <pre><%= JSON.pretty_generate(@connection_test[:response]) rescue @connection_test[:response].inspect %></pre>
+
+          <div>
+            <h3 class="text-lg font-semibold text-gray-700 mb-2">Respuesta de la API</h3>
+            <div class="bg-gray-100 p-4 rounded-lg font-mono text-xs overflow-auto max-h-64">
+              <pre><%= JSON.pretty_generate(@connection_test[:response]) rescue @connection_test[:response].inspect %></pre>
+            </div>
           </div>
-        </div>
-      <% else %>
-        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
-          <div class="flex items-center">
-            <svg class="h-5 w-5 text-red-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <% else %>
+          <div class="bg-red-50 border border-red-200 rounded-lg p-5 flex items-center space-x-3">
+            <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
-            <p class="text-red-700"><%= @connection_test[:message] %></p>
+            <p class="text-red-800 text-sm"><%= @connection_test[:message] %></p>
           </div>
-        </div>
-        
-        <div class="mt-4">
-          <h3 class="text-lg font-semibold mb-2">Detalles del Error</h3>
-          <div class="bg-gray-100 p-4 rounded-lg font-mono text-sm">
-            <pre>Tipo de error: <%= @connection_test[:error] %></pre>
+
+          <div>
+            <h3 class="text-lg font-semibold text-gray-700 mb-2 mt-4">Detalles del Error</h3>
+            <div class="bg-gray-100 p-4 rounded-lg font-mono text-xs">
+              <pre>Tipo de error: <%= @connection_test[:error] %></pre>
+            </div>
+
+            <h3 class="text-lg font-semibold text-gray-700 mb-2 mt-6">Soluciones Posibles</h3>
+            <ul class="list-disc pl-6 text-sm text-gray-600 space-y-2">
+              <li>Verificar que el servidor API esté activo en <code class="bg-gray-100 px-1 rounded"><%= @config[:inbestia_api_url] %></code>.</li>
+              <li>Revisar que la API Key sea válida.</li>
+              <li>Confirmar que la URL tenga la ruta base correcta (<code class="bg-gray-100 px-1 rounded">/api/v1</code>).</li>
+              <li>Si falla, activar <code class="bg-gray-100 px-1 rounded">USE_MOCK_API=true</code> para usar datos simulados.</li>
+            </ul>
           </div>
-        </div>
-        
-        <div class="mt-6">
-          <h3 class="text-lg font-semibold mb-2">Soluciones Posibles</h3>
-          <ul class="list-disc pl-6 space-y-2">
-            <li>Verifica que el servidor de la API esté en ejecución en <code class="bg-gray-100 px-2 py-1 rounded"><%= @config[:inbestia_api_url] %></code></li>
-            <li>Asegúrate de que la API Key sea correcta</li>
-            <li>Comprueba que el formato de la URL incluya la ruta base (/api/v1)</li>
-            <li>Si el problema persiste, activa <code class="bg-gray-100 px-2 py-1 rounded">USE_MOCK_API=true</code> para continuar usando datos simulados</li>
-          </ul>
-        </div>
-      <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- Botones -->
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4 mt-8">
+      <a href="<%= root_path %>" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg transition">
+        Volver al Dashboard
+      </a>
+      <a href="javascript:location.reload()" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-lg transition">
+        Actualizar Información
+      </a>
     </div>
-  <% end %>
-  
-  <div class="flex justify-between mt-8">
-    <a href="<%= root_path %>" class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded">
-      Volver al Dashboard
-    </a>
-    
-    <a href="javascript:location.reload()" class="bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded">
-      Actualizar información
-    </a>
+
   </div>
 </div>
