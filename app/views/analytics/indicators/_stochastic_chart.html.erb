@@ -1,0 +1,49 @@
+<% if indicators && indicators['indicators'] && indicators['indicators']['stochastic'].is_a?(Hash) && indicators['indicators']['stochastic']['k'].is_a?(Array) %>
+  <% 
+    # Filtrar valores en 0 y crear un array de fechas para el eje X
+    k_data = indicators['indicators']['stochastic']['k'].reject { |v| v == 0.0 }
+    d_data = indicators['indicators']['stochastic']['d'].reject { |v| v == 0.0 }
+    
+    dates = (Date.today - k_data.length + 1..Date.today).to_a
+    
+    k_with_dates = dates.zip(k_data).map { |date, value| [date.strftime('%Y-%m-%d'), value.to_f] }
+    d_with_dates = dates.zip(d_data).map { |date, value| [date.strftime('%Y-%m-%d'), value.to_f] }
+  %>
+  <div class="border rounded-lg p-4">
+    <h3 class="text-lg font-medium text-gray-700">Stochastic Oscillator</h3>
+    <p class="text-sm text-gray-500 mb-4">14-day period with %K and %D</p>
+    
+    <div class="h-80 bg-gray-50 rounded-lg p-4">
+      <%= line_chart [
+          { name: "%K", data: k_with_dates },
+          { name: "%D", data: d_with_dates }
+        ],
+        colors: ["#3B82F6", "#10B981"],
+        curve: true,
+        points: false,
+        library: {
+          plugins: {
+            legend: {
+              display: true
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              min: 0,
+              max: 100
+            },
+            x: {
+              type: 'time',
+              time: {
+                unit: 'day'
+              }
+            }
+          }
+        }
+      %>
+    </div>
+  </div>
+<% else %>
+  <%= render partial: 'analytics/indicators/no_data', locals: { indicator_name: 'Stochastic', indicators: indicators } %>
+<% end %> 

@@ -1,0 +1,52 @@
+<% if indicators && indicators['indicators'] && indicators['indicators']['adx'].is_a?(Hash) && indicators['indicators']['adx']['adx'].is_a?(Array) %>
+  <% 
+    # Filtrar valores en 0 y crear un array de fechas para el eje X
+    adx_data = indicators['indicators']['adx']['adx'].reject { |v| v == 0.0 }
+    plus_di_data = indicators['indicators']['adx']['plus_di'].reject { |v| v == 0.0 }
+    minus_di_data = indicators['indicators']['adx']['minus_di'].reject { |v| v == 0.0 }
+    
+    dates = (Date.today - adx_data.length + 1..Date.today).to_a
+    
+    adx_with_dates = dates.zip(adx_data).map { |date, value| [date.strftime('%Y-%m-%d'), value.to_f] }
+    plus_di_with_dates = dates.zip(plus_di_data).map { |date, value| [date.strftime('%Y-%m-%d'), value.to_f] }
+    minus_di_with_dates = dates.zip(minus_di_data).map { |date, value| [date.strftime('%Y-%m-%d'), value.to_f] }
+  %>
+  <div class="border rounded-lg p-4">
+    <h3 class="text-lg font-medium text-gray-700">Average Directional Index (ADX)</h3>
+    <p class="text-sm text-gray-500 mb-4">14-day period with +DI and -DI</p>
+    
+    <div class="h-80 bg-gray-50 rounded-lg p-4">
+      <%= line_chart [
+          { name: "ADX", data: adx_with_dates },
+          { name: "+DI", data: plus_di_with_dates },
+          { name: "-DI", data: minus_di_with_dates }
+        ],
+        colors: ["#3B82F6", "#10B981", "#EF4444"],
+        curve: true,
+        points: false,
+        library: {
+          plugins: {
+            legend: {
+              display: true
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              min: 0,
+              max: 100
+            },
+            x: {
+              type: 'time',
+              time: {
+                unit: 'day'
+              }
+            }
+          }
+        }
+      %>
+    </div>
+  </div>
+<% else %>
+  <%= render partial: 'analytics/indicators/no_data', locals: { indicator_name: 'ADX', indicators: indicators } %>
+<% end %> 

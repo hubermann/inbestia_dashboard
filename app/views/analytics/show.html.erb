@@ -88,13 +88,25 @@
       <h2 class="text-xl font-semibold mb-4">Technical Indicators for <%= @symbol %></h2>
       
       <div class="grid grid-cols-1 gap-6">
-      <%= render partial: 'analytics/indicators/ema_chart', locals: { indicators: @indicators, symbol: @symbol } %>
+        <% indicator_partials = {
+          'macd' => 'macd_chart',
+          'rsi' => 'rsi_chart',
+          'bollinger' => 'bollinger_bands_chart',
+          'adx' => 'adx_chart',
+          'stochastic' => 'stochastic_chart',
+          'atr' => 'atr_chart',
+          'obv' => 'obv_chart',
+          'cci' => 'cci_chart',
+          'acc_dist' => 'acc_dist_chart',
+          'ema' => 'ema_chart',
+          'sma' => 'sma_chart'
+        } %>
 
-      <%= render partial: 'analytics/indicators/macd_chart', locals: { indicators: @indicators, symbol: @symbol } %>
-
-      <%= render partial: 'analytics/indicators/bollinger_bands_chart', locals: { indicators: @indicators, symbol: @symbol } %>
-
-      <%= render partial: 'analytics/indicators/rsi_chart', locals: { indicators: @indicators, symbol: @symbol } %>
+        <% indicator_partials.each do |indicator_key, partial_name| %>
+          <% if @indicators && @indicators['indicators'] && @indicators['indicators'][indicator_key].present? %>
+            <%= render partial: "analytics/indicators/#{partial_name}", locals: { indicators: @indicators, symbol: @symbol } %>
+          <% end %>
+        <% end %>
         
         <% @indicators.except('indicators').each do |name, value| %>
           <div class="border rounded-lg p-4">

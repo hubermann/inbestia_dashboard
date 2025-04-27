@@ -309,45 +309,15 @@ docker-compose exec rails ruby /app/scripts/test_connectivity.rb
 
 ## indicadores
 
-RSI (Relative Strength Index):
-Gráfico de línea similar al EMA
-Rango de 0-100
-Líneas de referencia en 30 (sobreventa) y 70 (sobrecompra)
-Colores diferentes para zonas de sobrecompra/sobreventa
-SMA (Simple Moving Average):
-Gráfico de línea similar al EMA
-Podríamos mostrar múltiples períodos (20, 50, 200 días)
-Diferentes colores para cada período
-Volumen:
-Gráfico de barras
-Mostrar volumen diario
-Color basado en si el precio subió o bajó
-Comparación de Proveedores:
-Gráfico de líneas múltiples
-Mostrar precios de diferentes proveedores
-Incluir línea de precio reconciliado
-Outliers:
-Gráfico de dispersión
-Mostrar puntos de datos anómalos
-Diferentes colores según el tipo de outlier
-Calidad de Datos:
-Gráfico de radar
-Mostrar métricas de calidad (completitud, consistencia, precisión, puntualidad)
-Comparación entre proveedores
-Rendimiento del Sistema:
-Gráfico de líneas
-Mostrar CPU, memoria, conexiones DB
-Líneas de referencia para umbrales
-Reconciliación de Datos:
-Gráfico de barras apiladas
-Mostrar inconsistencias por símbolo
-Tasa de resolución
-Puntuaciones Financieras:
-Gráfico de barras
-Mostrar componentes de la puntuación (tendencia, momentum, volatilidad, etc.)
-Comparación entre activos
-Tendencia de Precios:
-Gráfico de líneas con bandas
-Mostrar precio actual
-Bandas de volatilidad
-Líneas de soporte/resistencia
+Indicador API | ¿Lo estás mostrando ahora? | Detalle
+EMA | ✅ | Ya lo tenés en el dashboard.
+SMA | 🚫 | No lo estás mostrando. Deberías agregarlo si querés cobertura completa.
+RSI | ✅ | Ya lo tenés.
+MACD | ✅ | Ya lo tenés.
+Bollinger Bands | ✅ | Ya lo corregiste y está.
+ADX | 🚫 | No lo estás mostrando. Deberías graficar el ADX + +DI y -DI si querés mostrarlo.
+Stochastic (K y D) | 🚫 | No lo estás mostrando. Podrías agregar un gráfico de %K y %D cruzándose.
+ATR (Average True Range) | 🚫 | No lo estás mostrando. Es un gráfico simple de volatilidad.
+OBV (On-Balance Volume) | 🚫 | No lo estás mostrando. Se graficaría como una línea de volumen acumulado.
+CCI (Commodity Channel Index) | 🚫 | No lo estás mostrando. Es similar a RSI en concepto.
+Acc/Dist (Accumulation/Distribution Line) | 🚫 | No lo estás mostrando. Indica presión de compra/venta basada en volumen.

@@ -15,24 +15,51 @@
     <h3 class="text-lg font-medium text-gray-700 mb-4">MACD</h3>
     
     <div class="h-80 bg-gray-50 rounded-lg p-4 mb-6">
-      <%= line_chart [
-          { name: "MACD Line", data: macd_with_dates },
-          { name: "Signal Line", data: signal_with_dates },
-          { name: "Histogram", data: histogram_with_dates }
-        ],
-        colors: ["#6366F1", "#F59E0B", "#EF4444"],
-        fill: false,
-        curve: true,
+    <%= line_chart [
+      { name: "MACD Line", data: macd_with_dates, type: "line" },
+      { name: "Signal Line", data: signal_with_dates, type: "line" },
+      { name: "Histogram", data: histogram_with_dates, type: "bar" }
+    ],
+    colors: ["#6366F1", "#F59E0B", "#EF4444"],
+    fill: false,
+      curve: true,
         library: {
+          elements: {
+            point: {
+              radius: 0,
+              hitRadius: 5,
+              hoverRadius: 6
+            },
+            line: {
+              tension: 0.3
+            }
+          },
           plugins: {
-            legend: { display: true }
+            legend: { display: true },
+            tooltip: { mode: 'index', intersect: false }
           },
           scales: {
-            y: { beginAtZero: false },
-            x: { type: 'time', time: { unit: 'day' } }
+            y: {
+              beginAtZero: false,
+              grid: {
+                color: "rgba(0,0,0,0.05)"
+              }
+            },
+            x: {
+              type: 'time',
+              time: {
+                unit: 'day',
+                tooltipFormat: 'MMM dd, yyyy'
+              },
+              ticks: {
+                autoSkip: true,
+                maxTicksLimit: 12
+              }
+            }
           }
         }
       %>
+
     </div>
   </div>
 <% else %>

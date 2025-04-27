@@ -1,0 +1,40 @@
+<% if indicators && indicators['indicators'] && indicators['indicators']['acc_dist'].is_a?(Array) && indicators['indicators']['acc_dist'].reject { |v| v == 0.0 }.any? %>
+  <% 
+    # Filtrar valores en 0 y crear un array de fechas para el eje X
+    acc_dist_data = indicators['indicators']['acc_dist'].reject { |v| v == 0.0 }
+    dates = (Date.today - acc_dist_data.length + 1..Date.today).to_a
+    acc_dist_with_dates = dates.zip(acc_dist_data).map { |date, value| [date.strftime('%Y-%m-%d'), value.to_f] }
+  %>
+  <div class="border rounded-lg p-4">
+    <h3 class="text-lg font-medium text-gray-700">Accumulation/Distribution Line</h3>
+    <p class="text-sm text-gray-500 mb-4">Volume-based indicator</p>
+    
+    <div class="h-80 bg-gray-50 rounded-lg p-4">
+      <%= line_chart acc_dist_with_dates,
+          colors: ["#3B82F6"],
+          curve: true,
+          points: false,
+          library: {
+            plugins: {
+              legend: {
+                display: false
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: false
+              },
+              x: {
+                type: 'time',
+                time: {
+                  unit: 'day'
+                }
+              }
+            }
+          }
+      %>
+    </div>
+  </div>
+<% else %>
+  <%= render partial: 'analytics/indicators/no_data', locals: { indicator_name: 'Acc/Dist', indicators: indicators } %>
+<% end %> 

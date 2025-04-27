@@ -55,16 +55,32 @@ class AnalyticsController < ApplicationController
     @api_client = ApiClient.new
     @symbol = params[:symbol] || 'AAPL'
     @timeframe = params[:timeframe] || 'daily'
-  
+    
     begin
       # Obtener análisis del activo
       analyze_response = @api_client.get_analyze(symbol: @symbol, timeframe: @timeframe)
       @analysis = analyze_response[:success] ? analyze_response[:data] : nil
-  
+      
       # Obtener indicadores técnicos
-      indicators_response = @api_client.get_indicators(symbol: @symbol, timeframe: @timeframe, indicators: ['sma', 'ema', 'rsi', 'macd', 'bollinger'])
+      indicators_response = @api_client.get_indicators(
+        symbol: @symbol, 
+        timeframe: @timeframe,
+        indicators: [
+          'macd',
+          'rsi',
+          'bollinger',
+          'adx',
+          'stochastic',
+          'atr',
+          'obv',
+          'cci',
+          'acc_dist',
+          'ema',
+          'sma'
+        ]
+      )
       @indicators = indicators_response[:success] ? indicators_response[:data] : nil
-  
+      
       if Rails.env.development?
         Rails.logger.info("Indicators Response Raw: #{indicators_response.inspect}")
         Rails.logger.info("Indicators Data Type: #{@indicators.class}")

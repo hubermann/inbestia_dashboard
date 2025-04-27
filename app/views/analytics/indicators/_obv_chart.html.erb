@@ -1,0 +1,40 @@
+<% if indicators && indicators['indicators'] && indicators['indicators']['obv'].is_a?(Array) && indicators['indicators']['obv'].reject { |v| v == 0.0 }.any? %>
+  <% 
+    # Filtrar valores en 0 y crear un array de fechas para el eje X
+    obv_data = indicators['indicators']['obv'].reject { |v| v == 0.0 }
+    dates = (Date.today - obv_data.length + 1..Date.today).to_a
+    obv_with_dates = dates.zip(obv_data).map { |date, value| [date.strftime('%Y-%m-%d'), value.to_f] }
+  %>
+  <div class="border rounded-lg p-4">
+    <h3 class="text-lg font-medium text-gray-700">On-Balance Volume (OBV)</h3>
+    <p class="text-sm text-gray-500 mb-4">Cumulative volume indicator</p>
+    
+    <div class="h-80 bg-gray-50 rounded-lg p-4">
+      <%= line_chart obv_with_dates,
+          colors: ["#3B82F6"],
+          curve: true,
+          points: false,
+          library: {
+            plugins: {
+              legend: {
+                display: false
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: false
+              },
+              x: {
+                type: 'time',
+                time: {
+                  unit: 'day'
+                }
+              }
+            }
+          }
+      %>
+    </div>
+  </div>
+<% else %>
+  <%= render partial: 'analytics/indicators/no_data', locals: { indicator_name: 'OBV', indicators: indicators } %>
+<% end %> 
