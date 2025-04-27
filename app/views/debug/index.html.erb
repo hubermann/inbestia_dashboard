@@ -6,16 +6,7 @@
     
     <div class="mb-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-gray-50 p-4 rounded border">
-          <p class="text-gray-500 text-sm">Modo de datos</p>
-          <p class="font-semibold">
-            <% if @config[:use_mock_api] %>
-              <span class="px-3 py-1 rounded-full text-sm bg-yellow-100 text-yellow-800">SIMULADOS</span>
-            <% else %>
-              <span class="px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">REALES</span>
-            <% end %>
-          </p>
-        </div>
+        
         
         <div class="bg-gray-50 p-4 rounded border">
           <p class="text-gray-500 text-sm">URL de API</p>
@@ -41,6 +32,28 @@
         <div class="bg-gray-50 p-4 rounded border">
           <p class="text-gray-500 text-sm">Entorno</p>
           <p class="font-semibold"><%= @config[:environment] %></p>
+        </div>
+        
+        <div class="bg-gray-50 p-4 rounded border">
+          <p class="text-gray-500 text-sm">Modo de datos del Dashboard</p>
+          <p class="font-semibold">
+            <% if @config['use_mock_data'] %>
+              <span class="text-yellow-600">Trabajando con datos mock</span>
+            <% else %>
+              <span class="text-green-600">Trabajando con datos reales</span>
+            <% end %>
+          </p>
+        </div>
+        
+        <div class="bg-gray-50 p-4 rounded border">
+          <p class="text-gray-500 text-sm">Modo de datos de la API</p>
+          <p class="font-semibold">
+            <% if @connection_test[:success] && @connection_test[:response]['data_mode'] == 'mock' %>
+              <span class="text-yellow-600">API mostrando datos mock</span>
+            <% else %>
+              <span class="text-green-600">API mostrando datos reales</span>
+            <% end %>
+          </p>
         </div>
       </div>
     </div>

@@ -311,13 +311,21 @@ docker-compose exec rails ruby /app/scripts/test_connectivity.rb
 
 Indicador API | ¿Lo estás mostrando ahora? | Detalle
 EMA | ✅ | Ya lo tenés en el dashboard.
-SMA | 🚫 | No lo estás mostrando. Deberías agregarlo si querés cobertura completa.
+SMA | ✅ | Ya lo tenés en el dashboard.
 RSI | ✅ | Ya lo tenés.
 MACD | ✅ | Ya lo tenés.
-Bollinger Bands | ✅ | Ya lo corregiste y está.
-ADX | 🚫 | No lo estás mostrando. Deberías graficar el ADX + +DI y -DI si querés mostrarlo.
-Stochastic (K y D) | 🚫 | No lo estás mostrando. Podrías agregar un gráfico de %K y %D cruzándose.
-ATR (Average True Range) | 🚫 | No lo estás mostrando. Es un gráfico simple de volatilidad.
-OBV (On-Balance Volume) | 🚫 | No lo estás mostrando. Se graficaría como una línea de volumen acumulado.
-CCI (Commodity Channel Index) | 🚫 | No lo estás mostrando. Es similar a RSI en concepto.
-Acc/Dist (Accumulation/Distribution Line) | 🚫 | No lo estás mostrando. Indica presión de compra/venta basada en volumen.
+Bollinger Bands | ✅ | Ya lo tenés.
+ADX | ✅ | Ya lo tenés.
+Stochastic (K y D) | ✅ | Ya lo tenés.
+ATR (Average True Range) | ✅ | Ya lo tenés.
+OBV (On-Balance Volume) | ✅ | Ya lo tenés.
+CCI (Commodity Channel Index) | ✅ | Ya lo tenés.
+Acc/Dist (Accumulation/Distribution Line) | ✅ | Ya lo tenés.
+
+Todos los indicadores técnicos están implementados y se muestran en el dashboard. Cada indicador tiene su propia visualización y se actualiza automáticamente con los datos más recientes.
+
+En la pagina /debug mostramos si el dashboard esta trabajndo con datos reales o mock. 
+Se agrego en la api al endpoint api/v1/info que muestre si la api esta mostrando datos reales o mock para tambien informarlo. 
+```
+"data_mode": "mock", ...
+```
