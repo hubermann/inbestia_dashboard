@@ -4,6 +4,9 @@ module.exports = {
     "./app/helpers/**/*.rb",
     "./app/javascript/**/*.js",
     "./app/assets/stylesheets/**/*.css",
+    "./app/assets/builds/**/*.css",
+    "./app/assets/tailwind/**/*.css",
+    "./app/views/**/*.erb" 
   ],
   // Temporalmente removemos la safelist para probar
   // safelist: [

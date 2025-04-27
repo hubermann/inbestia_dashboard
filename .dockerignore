@@ -30,8 +30,20 @@
 /tmp/storage/*
 !/tmp/storage/.keep
 
-# Ignore assets.
-/node_modules/
-/app/assets/builds/*
-!/app/assets/builds/.keep
-/public/assets
+# Ignorar node_modules (siempre)
+node_modules/
+
+# Mantener la carpeta builds para incluir los assets compilados
+# app/assets/builds/*
+# Pero mantener el archivo .keep para que git no rompa
+!app/assets/builds/.keep
+
+# Ignorar los assets precompilados públicos (por si hacés assets:precompile afuera)
+public/assets/*
+# Pero mantener la carpeta public/assets vacía
+!public/assets/.keep
+
+# Otros comunes por si acaso
+log/*
+tmp/*
+.byebug_history
