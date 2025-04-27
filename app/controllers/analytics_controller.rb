@@ -57,9 +57,14 @@ class AnalyticsController < ApplicationController
     @timeframe = params[:timeframe] || 'daily'
     
     begin
+      Rails.logger.info("AnalyticsController: Fetching analysis for symbol: #{@symbol}")
+      
       # Obtener análisis del activo
       analyze_response = @api_client.get_analyze(symbol: @symbol, timeframe: @timeframe)
+      Rails.logger.info("AnalyticsController: Analyze Response: #{analyze_response.inspect}")
+      
       @analysis = analyze_response[:success] ? analyze_response[:data] : nil
+      Rails.logger.info("AnalyticsController: Analysis Data: #{@analysis.inspect}")
       
       # Obtener indicadores técnicos
       indicators_response = @api_client.get_indicators(
@@ -79,7 +84,10 @@ class AnalyticsController < ApplicationController
           'sma'
         ]
       )
+      Rails.logger.info("AnalyticsController: Indicators Response: #{indicators_response.inspect}")
+      
       @indicators = indicators_response[:success] ? indicators_response[:data] : nil
+      Rails.logger.info("AnalyticsController: Indicators Data: #{@indicators.inspect}")
       
       if Rails.env.development?
         Rails.logger.info("Indicators Response Raw: #{indicators_response.inspect}")

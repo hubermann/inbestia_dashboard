@@ -120,14 +120,26 @@ class ApiClient
   
   def get_analyze(symbol:, timeframe: 'daily')
     if use_mock_data?
-      # Implementación simulada futura
-      { success: false, error: 'Mock data not implemented for analyze endpoint' }
+      mock_analyze(symbol, timeframe)
     else
-      body = { symbol: symbol, timeframe: timeframe }
-      response = post('analyze', body)
-      return { success: true, data: response } if response
+      Rails.logger.info("ApiClient: Attempting to analyze symbol: #{symbol}")
+      Rails.logger.info("ApiClient: Using API URL: #{@base_url}")
+      Rails.logger.info("ApiClient: Using API Key: #{@api_key ? 'Present' : 'Missing'}")
       
-      { success: false, error: 'Failed to analyze asset' }
+      body = { symbol: symbol, timeframe: timeframe }
+      Rails.logger.info("ApiClient: Request body: #{body.inspect}")
+      
+      begin
+        response = post('analyze', body)
+        Rails.logger.info("ApiClient: Analyze Response: #{response.inspect}")
+        return { success: true, data: response } if response
+        
+        { success: false, error: 'Failed to analyze asset' }
+      rescue => e
+        Rails.logger.error("ApiClient: Error analyzing asset: #{e.class} - #{e.message}")
+        Rails.logger.error(e.backtrace.join("\n"))
+        { success: false, error: "Error analyzing asset: #{e.message}" }
+      end
     end
   end
   
@@ -853,5 +865,52 @@ class ApiClient
     end
     
     { success: true, data: data }
+  end
+
+  def mock_analyze(symbol, timeframe)
+    # Generar datos simulados realistas
+    current_price = case symbol
+                   when 'BTC' then rand(40000..45000)
+                   when 'ETH' then rand(2000..2500)
+                   when 'AAPL' then rand(170..180)
+                   when 'MSFT' then rand(340..360)
+                   when 'GOOG' then rand(130..150)
+                   else rand(50..500)
+                   end
+
+    change_percent = (rand(-5.0..5.0)).round(2)
+    volume = case symbol
+             when 'BTC' then rand(20000..30000)
+             when 'ETH' then rand(100000..150000)
+             when 'AAPL' then rand(50000000..70000000)
+             when 'MSFT' then rand(20000000..30000000)
+             when 'GOOG' then rand(15000000..25000000)
+             else rand(1000000..5000000)
+             end
+
+    {
+      success: true,
+      data: {
+        'symbol' => symbol,
+        'price' => current_price,
+        'change_percent' => change_percent,
+        'volume' => volume,
+        'last_updated' => Time.now.iso8601,
+        'timeframe' => timeframe,
+        'market_cap' => case symbol
+                        when 'BTC' then rand(800000000000..900000000000)
+                        when 'ETH' then rand(200000000000..300000000000)
+                        when 'AAPL' then rand(2500000000000..3000000000000)
+                        when 'MSFT' then rand(2000000000000..2500000000000)
+                        when 'GOOG' then rand(1500000000000..2000000000000)
+                        else rand(10000000000..100000000000)
+                        end,
+        'high_24h' => current_price * (1 + rand(0.01..0.05)),
+        'low_24h' => current_price * (1 - rand(0.01..0.05)),
+        'open_24h' => current_price * (1 + rand(-0.02..0.02)),
+        'close_24h' => current_price,
+        'provider' => ['alpha_vantage', 'yahoo_finance', 'polygon'].sample
+      }
+    }
   end
 end

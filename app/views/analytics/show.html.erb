@@ -56,13 +56,56 @@
   <!-- Análisis actual (si hay datos) -->
   <% if @analysis.present? %>
     <div class="bg-white shadow-md rounded-lg p-6 mb-8">
-      <h2 class="text-xl font-semibold mb-4">Current Analysis for <%= @symbol %></h2>
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Current Analysis for <%= @symbol %></h2>
+        <div class="text-sm text-gray-500">
+          Last updated: <%= @analysis['last_updated'] ? Time.parse(@analysis['last_updated']).strftime('%Y-%m-%d %H:%M:%S') : 'N/A' %>
+        </div>
+      </div>
       
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Puntuación y Operación Sugerida -->
+      <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="text-lg font-semibold mb-2">Scores</h3>
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <span class="text-gray-600">Technical Score:</span>
+                <span class="font-medium"><%= number_with_precision(@analysis['technical_score'], precision: 2) %>/10</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Trend Score:</span>
+                <span class="font-medium"><%= number_with_precision(@analysis['trend_score'], precision: 2) %>/10</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Momentum Score:</span>
+                <span class="font-medium"><%= number_with_precision(@analysis['momentum_score'], precision: 2) %>/10</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Volatility Score:</span>
+                <span class="font-medium"><%= number_with_precision(@analysis['volatility_score'], precision: 2) %>/10</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Volume Score:</span>
+                <span class="font-medium"><%= number_with_precision(@analysis['volume_score'], precision: 2) %>/10</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold mb-2">Suggested Operation</h3>
+            <div class="p-4 bg-white rounded-lg border">
+              <p class="text-xl font-bold text-center mb-2"><%= @analysis['suggested_operation'] %></p>
+              <p class="text-gray-600 text-sm text-center"><%= @analysis['explanation'] %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="border rounded-lg p-4">
           <h3 class="text-base font-medium text-gray-500 mb-1">Price</h3>
-          <p class="text-2xl font-semibold"><%= @analysis['price'] || 'N/A' %></p>
-          <p class="text-sm text-gray-500">Last updated: <%= @analysis['last_updated'] ? Time.parse(@analysis['last_updated']).strftime('%Y-%m-%d %H:%M:%S') : 'N/A' %></p>
+          <p class="text-2xl font-semibold">$<%= number_with_precision(@analysis['price'], precision: 2) %></p>
+          <p class="text-sm text-gray-500">Current price</p>
         </div>
         
         <div class="border rounded-lg p-4">
@@ -75,9 +118,41 @@
         
         <div class="border rounded-lg p-4">
           <h3 class="text-base font-medium text-gray-500 mb-1">Volume</h3>
-          <p class="text-2xl font-semibold"><%= @analysis['volume'] || 'N/A' %></p>
+          <p class="text-2xl font-semibold"><%= number_with_delimiter(@analysis['volume']) %></p>
           <p class="text-sm text-gray-500">24h volume</p>
         </div>
+
+        <div class="border rounded-lg p-4">
+          <h3 class="text-base font-medium text-gray-500 mb-1">Market Cap</h3>
+          <p class="text-2xl font-semibold">$<%= number_with_delimiter(@analysis['market_cap']) %></p>
+          <p class="text-sm text-gray-500">Total market value</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+        <div class="border rounded-lg p-4">
+          <h3 class="text-base font-medium text-gray-500 mb-1">High (24h)</h3>
+          <p class="text-xl font-semibold">$<%= number_with_precision(@analysis['high_24h'], precision: 2) %></p>
+        </div>
+        
+        <div class="border rounded-lg p-4">
+          <h3 class="text-base font-medium text-gray-500 mb-1">Low (24h)</h3>
+          <p class="text-xl font-semibold">$<%= number_with_precision(@analysis['low_24h'], precision: 2) %></p>
+        </div>
+        
+        <div class="border rounded-lg p-4">
+          <h3 class="text-base font-medium text-gray-500 mb-1">Open (24h)</h3>
+          <p class="text-xl font-semibold">$<%= number_with_precision(@analysis['open_24h'], precision: 2) %></p>
+        </div>
+
+        <div class="border rounded-lg p-4">
+          <h3 class="text-base font-medium text-gray-500 mb-1">Close (24h)</h3>
+          <p class="text-xl font-semibold">$<%= number_with_precision(@analysis['close_24h'], precision: 2) %></p>
+        </div>
+      </div>
+
+      <div class="mt-6 text-sm text-gray-500">
+        Data provided by: <%= @analysis['provider']&.titleize || 'N/A' %>
       </div>
     </div>
   <% end %>

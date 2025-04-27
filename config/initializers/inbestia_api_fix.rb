@@ -1,7 +1,7 @@
 # Este inicializador asegura que la URL de la API esté correctamente configurada
 
 # Forzamos la URL correcta que sabemos que funciona (sin /api/v1 al final)
-Rails.application.config.inbestia_api_url = 'http://192.168.65.254:8080'
+Rails.application.config.inbestia_api_url = 'http://host.docker.internal:8080'
 
 # API Key
 Rails.application.config.inbestia_api_key = ENV.fetch('INBESTIA_API_KEY', 'inbestia2025key')
