@@ -5,33 +5,31 @@
   <div class="mb-8">
     <h2 class="text-2xl font-semibold mb-4">Provider Status</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <% @providers.each do |provider| %>
-        <div class="border rounded-lg shadow p-4 bg-white">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-medium"><%= provider['name'] %></h3>
-            <span class="px-3 py-1 rounded-full text-sm font-semibold <%= provider['available'] ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
-              <%= provider['available'] ? 'Online' : 'Offline' %>
-            </span>
+    <% @providers.each do |provider| %>
+      <div class="p-4 rounded-xl border border-gray-200 bg-gray-50 shadow-sm space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-semibold text-gray-700"><%= provider['name'] %></h3>
+          <span class="text-xs font-bold px-2 py-1 rounded-full <%= provider['available'] ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>">
+            <%= provider['available'] ? 'Online' : 'Offline' %>
+          </span>
+        </div>
+        <div class="space-y-2">
+          <div>
+            <div class="flex justify-between text-xs text-gray-500">
+              <span>API Rate Limit</span>
+              <span><%= provider['rate_limit_remaining'] || 0 %> remaining</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3 mt-1">
+              <div class="bg-blue-500 h-3 rounded-full" style="width: <%= ((provider['rate_limit_remaining'] || 0).to_f / 500 * 100).to_i %>%"></div>
+            </div>
+            <p class="text-[10px] text-gray-400 mt-1">Resets in <%= provider['rate_limit_reset'] ? ((Time.at(provider['rate_limit_reset']) - Time.now) / 60).to_i : 'N/A' %> min</p>
           </div>
-          
-          <div class="space-y-3">
-            <div>
-              <div class="flex justify-between mb-1">
-                <span class="text-sm font-medium">API Rate Limit</span>
-                <span class="text-sm font-medium"><%= provider['rate_limit_remaining'] || 0 %> remaining</span>
-              </div>
-              <div class="w-full bg-gray-200 rounded-full h-2.5">
-                <div class="bg-blue-600 h-2.5 rounded-full" style="width: <%= ((provider['rate_limit_remaining'] || 0).to_f / 500 * 100).to_i %>%"></div>
-              </div>
-              <p class="text-xs text-gray-500 mt-1">Resets in <%= provider['rate_limit_reset'] ? ((Time.at(provider['rate_limit_reset']) - Time.now) / 60).to_i : 'N/A' %> minutes</p>
-            </div>
-            
-            <div>
-              <p class="text-sm">Response Time: <span class="font-semibold"><%= provider['response_time_ms'] %> ms</span></p>
-            </div>
+          <div class="text-xs text-gray-600">
+            Response Time: <span class="font-semibold"><%= provider['response_time_ms'] %> ms</span>
           </div>
         </div>
-      <% end %>
+      </div>
+    <% end %>
     </div>
   </div>
   
