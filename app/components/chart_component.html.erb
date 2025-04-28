@@ -1,0 +1,25 @@
+<div class="border rounded-lg p-4">
+  <% if @title %>
+    <h3 class="text-lg font-medium text-gray-700"><%= @title %></h3>
+    <% if @subtitle %>
+      <p class="text-sm text-gray-500 mb-4"><%= @subtitle %></p>
+    <% end %>
+  <% end %>
+  
+  <div class="<%= @height %> bg-gray-50 rounded-lg p-4">
+    <% case @type %>
+    <% when :line %>
+      <%= line_chart @data, @options %>
+    <% when :bar %>
+      <%= bar_chart @data, @options %>
+    <% when :pie %>
+      <%= pie_chart @data, @options %>
+    <% when :column %>
+      <%= column_chart @data, @options %>
+    <% when :area %>
+      <%= area_chart @data, @options %>
+    <% else %>
+      <%= line_chart @data, @options %>
+    <% end %>
+  </div>
+</div>
