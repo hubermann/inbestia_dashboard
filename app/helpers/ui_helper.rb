@@ -35,4 +35,14 @@ module UiHelper
         content_tag :div, '', class: "#{color} h-2.5 rounded-full", style: "width: #{percentage}%"
       end
     end
+
+    def get_status_color(value, critical_threshold: 80, warning_threshold: 60)
+      if value > critical_threshold
+        "bg-red-600"
+      elsif value > warning_threshold
+        "bg-yellow-400"
+      else
+        "bg-green-600"
+      end
+    end
   end

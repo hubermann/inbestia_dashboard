@@ -12,12 +12,7 @@
       </p>
 
       <div class="flex items-center space-x-4 mt-4">
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-          <svg class="-ml-1 mr-2 h-3 w-3 text-green-400" fill="currentColor" viewBox="0 0 8 8">
-            <circle cx="4" cy="4" r="3" />
-          </svg>
-          Live
-        </span>
+        <%= status_badge('online', 'Live') %>
         <p class="text-xs text-gray-500">Data updates every 10 seconds</p>
       </div>
 
@@ -27,44 +22,39 @@
     </div>
 
     <!-- System Metrics -->
-    <div class="bg-white shadow rounded-2xl p-8 space-y-8">
-      <h2 class="text-2xl font-semibold text-gray-800">Current System Metrics</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <% if @system_metrics.present? %>
-          <% metrics = [
-            { title: "CPU Usage", value: [(@system_metrics['cpu_usage'] || 0) * 100, 100].min.to_i, critical: 80 },
-            { title: "Memory Usage", value: [(@system_metrics['memory_usage'] || 0) * 100, 100].min.to_i, critical: 80 },
-            { title: "DB Connections", value: @system_metrics['database_connections'] || 0, factor: 5 },
-            { title: "Active Requests", value: @system_metrics['active_requests'] || 0, factor: 10 }
-          ] %>
+    <%= card_wrapper do %>
+      <div class="space-y-8">
+        <h2 class="text-2xl font-semibold text-gray-800">Current System Metrics</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <% if @system_metrics.present? %>
+            <% metrics = [
+              { title: "CPU Usage", value: [(@system_metrics['cpu_usage'] || 0), 100].min.to_i, critical: 80 },
+              { title: "Memory Usage", value: [(@system_metrics['memory_usage'] || 0), 100].min.to_i, critical: 80 },
+              { title: "DB Connections", value: @system_metrics['database_connections'] || 0, factor: 5 },
+              { title: "Active Requests", value: @system_metrics['active_requests'] || 0, factor: 10 }
+            ] %>
 
-          <% metrics.each do |metric| %>
-            <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm space-y-2">
-              <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide"><%= metric[:title] %></h3>
-              <p class="text-2xl font-bold text-gray-900">
-                <%= metric[:value] %><%= metric[:title].include?("Usage") ? "%" : "" %>
-              </p>
-              <% factor = metric[:factor] || 1 %>
-              <% color = if metric[:value] / factor > (metric[:critical] || 80)
-                          "bg-red-600"
-                        elsif metric[:value] / factor > 60
-                          "bg-yellow-400"
-                        else
-                          "bg-green-500"
-                        end %>
-
-              <div class="w-full bg-gray-200 rounded-full h-3">
-                <div class="<%= color %> h-3 rounded-full" style="width: <%= [metric[:value] / factor, 100].min %>%"></div>
-              </div>
+            <% metrics.each do |metric| %>
+              <%= card_wrapper do %>
+                <div class="space-y-2">
+                  <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide"><%= metric[:title] %></h3>
+                  <p class="text-2xl font-bold text-gray-900">
+                    <%= metric[:title].include?("Usage") ? format_percentage(metric[:value], show_plus: false) : metric[:value] %>
+                  </p>
+                  <% factor = metric[:factor] || 1 %>
+                  <% normalized_value = [metric[:value] / factor, 100].min %>
+                  <%= progress_bar(normalized_value, 100, get_status_color(normalized_value)) %>
+                </div>
+              <% end %>
+            <% end %>
+          <% else %>
+            <div class="col-span-4 text-center text-gray-500 text-sm">
+              System metrics data not available
             </div>
           <% end %>
-        <% else %>
-          <div class="col-span-4 text-center text-gray-500 text-sm">
-            System metrics data not available
-          </div>
-        <% end %>
+        </div>
       </div>
-    </div>
+    <% end %>
 
     <!-- Activity Log -->
     <div class="bg-white shadow rounded-2xl p-8">
@@ -75,24 +65,19 @@
 
       <ul class="divide-y divide-gray-200">
         <% activities = [
-          { icon_color: "green", title: "Data reconciliation completed", time: "5 minutes ago", description: "Successfully reconciled 1,240 records for AAPL daily data." },
-          { icon_color: "yellow", title: "Rate limit warning", time: "15 minutes ago", description: "Yahoo Finance API rate limit threshold reached (85% used)." },
-          { icon_color: "red", title: "Provider error", time: "30 minutes ago", description: "Polygon.io API connection failed. Switched to fallback provider." },
-          { icon_color: "blue", title: "System update", time: "1 hour ago", description: "Cache invalidation triggered for MSFT, GOOG, AMZN data." }
+          { status: "success", title: "Data reconciliation completed", time: "5 minutes ago", description: "Successfully reconciled 1,240 records for AAPL daily data." },
+          { status: "warning", title: "Rate limit warning", time: "15 minutes ago", description: "Yahoo Finance API rate limit threshold reached (85% used)." },
+          { status: "error", title: "Provider error", time: "30 minutes ago", description: "Polygon.io API connection failed. Switched to fallback provider." },
+          { status: "info", title: "System update", time: "1 hour ago", description: "Cache invalidation triggered for MSFT, GOOG, AMZN data." }
         ] %>
 
         <% activities.each do |activity| %>
           <li class="py-4 hover:bg-gray-50 transition">
             <div class="flex items-start space-x-4">
               <div>
-                <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-<%= activity[:icon_color] %>-100 text-<%= activity[:icon_color] %>-500">
-                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </span>
+                <%= status_badge(activity[:status], activity[:title]) %>
               </div>
               <div>
-                <p class="text-sm font-semibold text-gray-900"><%= activity[:title] %></p>
                 <p class="text-xs text-gray-500"><%= activity[:time] %></p>
                 <p class="text-xs text-gray-500 mt-1"><%= activity[:description] %></p>
               </div>
