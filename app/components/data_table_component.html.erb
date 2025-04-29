@@ -11,8 +11,8 @@
     </thead>
     <tbody class="bg-white divide-y divide-gray-200">
       <% if paginated_data.present? %>
-        <% paginated_data.each do |row| %>
-          <tr class="<%= @row_class %> <%= @striped && row_counter.odd? ? 'bg-gray-50' : '' %>">
+        <% paginated_data.each_with_index do |row, index| %>
+          <tr class="<%= @row_class %> <%= @striped && index.odd? ? 'bg-gray-50' : '' %>">
             <% @columns.each do |column| %>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 <%= row[column] %>
