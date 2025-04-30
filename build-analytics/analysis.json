@@ -1,0 +1,156 @@
+{
+  "buildTime": "1.08",
+  "bundles": [
+    {
+      "file": "application.js.map",
+      "size": "2109.38 KB",
+      "imports": 0
+    },
+    {
+      "file": "application.js",
+      "size": "865.69 KB",
+      "imports": 13
+    },
+    {
+      "file": "src-HETCRALY.js.map",
+      "size": "31.53 KB",
+      "imports": 0
+    },
+    {
+      "file": "src-HETCRALY.js",
+      "size": "15.84 KB",
+      "imports": 1
+    },
+    {
+      "file": "Dashboard-NQ2IRZED.js.map",
+      "size": "1.60 KB",
+      "imports": 0
+    },
+    {
+      "file": "Dashboard-NQ2IRZED.js",
+      "size": "1.45 KB",
+      "imports": 5
+    },
+    {
+      "file": "SystemHealth-4YI5OX3D.js.map",
+      "size": "5.30 KB",
+      "imports": 0
+    },
+    {
+      "file": "SystemHealth-4YI5OX3D.js",
+      "size": "3.96 KB",
+      "imports": 4
+    },
+    {
+      "file": "Analytics-QXGZJRYC.js.map",
+      "size": "3.84 KB",
+      "imports": 0
+    },
+    {
+      "file": "Analytics-QXGZJRYC.js",
+      "size": "2.84 KB",
+      "imports": 6
+    },
+    {
+      "file": "chunk-B6PW3YQS.js.map",
+      "size": "2.54 KB",
+      "imports": 0
+    },
+    {
+      "file": "chunk-B6PW3YQS.js",
+      "size": "2.18 KB",
+      "imports": 3
+    },
+    {
+      "file": "chunk-NE6L2YMY.js.map",
+      "size": "991.79 KB",
+      "imports": 0
+    },
+    {
+      "file": "chunk-NE6L2YMY.js",
+      "size": "232.54 KB",
+      "imports": 2
+    },
+    {
+      "file": "Settings-YN27HLE4.js.map",
+      "size": "4.11 KB",
+      "imports": 0
+    },
+    {
+      "file": "Settings-YN27HLE4.js",
+      "size": "2.92 KB",
+      "imports": 3
+    },
+    {
+      "file": "chunk-TZWLXAHB.js.map",
+      "size": "3.66 KB",
+      "imports": 0
+    },
+    {
+      "file": "chunk-TZWLXAHB.js",
+      "size": "2.99 KB",
+      "imports": 2
+    },
+    {
+      "file": "PerformanceMonitor-U2B5ZUJR.js.map",
+      "size": "0.09 KB",
+      "imports": 0
+    },
+    {
+      "file": "PerformanceMonitor-U2B5ZUJR.js",
+      "size": "0.33 KB",
+      "imports": 4
+    },
+    {
+      "file": "chunk-LH2I6BSR.js.map",
+      "size": "825.97 KB",
+      "imports": 0
+    },
+    {
+      "file": "chunk-LH2I6BSR.js",
+      "size": "314.34 KB",
+      "imports": 3
+    },
+    {
+      "file": "chunk-S4TDQRGO.js.map",
+      "size": "34.19 KB",
+      "imports": 0
+    },
+    {
+      "file": "chunk-S4TDQRGO.js",
+      "size": "15.89 KB",
+      "imports": 2
+    },
+    {
+      "file": "chunk-GHMVV7UD.js.map",
+      "size": "5943.54 KB",
+      "imports": 0
+    },
+    {
+      "file": "chunk-GHMVV7UD.js",
+      "size": "3370.98 KB",
+      "imports": 1
+    },
+    {
+      "file": "chunk-XUUEV2NZ.js.map",
+      "size": "0.09 KB",
+      "imports": 0
+    },
+    {
+      "file": "chunk-XUUEV2NZ.js",
+      "size": "4.27 KB",
+      "imports": 0
+    },
+    {
+      "file": "application.css.map",
+      "size": "6.24 KB",
+      "imports": 0
+    },
+    {
+      "file": "application.css",
+      "size": "3.67 KB",
+      "imports": 0
+    }
+  ],
+  "timestamp": "2025-04-30T03:36:08.883Z"
+}

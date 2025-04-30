@@ -14,6 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartkick"></script>
   
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
   <%# javascript_include_tag "Chart.bundle", "data-turbo-track": "reload" %>
 </head>
@@ -47,6 +48,7 @@
 
   <main class="py-6">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+      <div id="root"></div>
       <%= yield %>
     </div>
   </main>

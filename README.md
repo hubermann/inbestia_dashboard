@@ -10,15 +10,32 @@ inBestia Dashboard es una aplicación web construida con Ruby on Rails que propo
 
 Este dashboard está en fase de desarrollo activo:
 
-- **Autenticación API**: El dashboard utiliza autenticación por API key para conectarse con el backend de inBestia.
-- **Datos simulados**: Para desarrollo, es posible usar datos simulados (mocks) activando la opción `USE_MOCK_API=true` en el archivo `.env`.
-- **API Client**: La clase `ApiClient` está preparada para comunicarse con inBestia API utilizando la API key configurada.
-- **Vistas y controladores**: La estructura principal está implementada, pero algunas secciones pueden requerir mejoras o correcciones.
+✅ **Completado**:
+- Autenticación API con API key para backend de inBestia
+- Configuración de datos simulados (mocks) con `USE_MOCK_API=true`
+- Implementación base de `ApiClient` para comunicación con inBestia API
+- Estructura principal de vistas y controladores
+- Configuración de middleware para caché y compresión
+- Scripts de pruebas de rendimiento con Puppeteer y Lighthouse
+- Integración inicial de Ant Design
+  - Componentes base implementados
+  - Tema personalizado configurado
+  - Layout principal responsive
 
-### Para desarrollo futuro:
+🔄 **En Progreso**:
+- Optimización de rendimiento y caché
+- Pruebas de carga y rendimiento en entorno Docker
+- Mejora de métricas Web Vitals
+- Migración completa a componentes Ant Design
+  - Conversión de formularios existentes
+  - Implementación de tablas dinámicas
+  - Optimización de componentes de gráficos
+
+📝 **Pendiente**:
 - Implementar más funcionalidades de conexión real con la API de inBestia
 - Completar la funcionalidad de todas las secciones
 - Añadir tests exhaustivos
+- Finalizar la migración de componentes legacy
 
 ## Requisitos previos
 
@@ -329,3 +346,116 @@ Se agrego en la api al endpoint api/v1/info que muestre si la api esta mostrando
 ```
 "data_mode": "mock", ...
 ```
+
+## Configuración de rendimiento
+
+### Middleware y Caché
+
+El dashboard utiliza una configuración específica de middleware para optimizar el rendimiento:
+
+1. **DynamicCache**: Middleware personalizado para gestión de caché
+   - Ubicación: `lib/middleware/dynamic_cache.rb`
+   - Propósito: Manejo inteligente de caché según tipo de contenido
+
+2. **ETag y Compresión**:
+   ```ruby
+   # Orden de middleware en config/application.rb
+   config.middleware.insert_after ActionDispatch::Static, Rack::ETag
+   config.middleware.insert_after Rack::ETag, Rack::Deflater
+   ```
+
+### Scripts de Pruebas de Rendimiento
+
+El proyecto incluye scripts para medir el rendimiento:
+
+```bash
+# Ejecutar pruebas de rendimiento
+node scripts/performance-test.js
+
+# Ver resultados de pruebas
+cat tmp/performance-results.json
+```
+
+Las pruebas incluyen:
+- Métricas Web Vitals (FCP, LCP, FID, CLS)
+- Tiempos de carga de recursos
+- Rendimiento en múltiples rutas
+- Análisis con Lighthouse
+
+## Implementación de Ant Design
+
+### Plan de Fases y Progreso Actual
+
+#### Fase 1: Configuración y Estructura Base ✅
+- [x] Preparación del Entorno Docker
+  - Dockerfile actualizado y configurado
+  - Node.js y Yarn instalados
+  - Variables de entorno configuradas
+  - docker-compose.yml actualizado
+- [x] Configuración de Dependencias
+  - package.json actualizado con antd y dependencias
+  - Dependencias instaladas correctamente
+- [x] Configuración de Build
+  - esbuild configurado para desarrollo y producción
+  - Optimización implementada
+  - Scripts de build configurados
+- [x] Estructura de Archivos
+  - Estructura de directorios establecida
+  - Sistema de rutas configurado
+
+#### Fase 2: Implementación de Componentes 🔄
+- [x] Componentes Base
+  - Layout principal implementado
+  - Componentes base de Ant Design configurados
+  - Sistema de rutas implementado
+  - Lazy loading configurado
+- [x] Integración de Redux
+  - Store configurado
+  - Servicios API implementados con RTK Query
+  - Slices creados
+- [ ] Componentes Específicos (En Progreso)
+  - Dashboard principal implementado
+  - Componentes de métricas en desarrollo
+  - Componentes de salud del sistema pendientes
+- [ ] Integración con WebSockets (Pendiente)
+  - Configuración de ActionCable pendiente
+  - Integración con Redux pendiente
+
+#### Fase 3: Optimización y Testing 🔄
+- [x] Optimización de Performance
+  - Sistema de caché implementado
+  - Code splitting configurado
+  - Compresión gzip implementada
+- [ ] Testing (En Progreso)
+  - Entorno de testing configurado
+  - Tests de componentes en desarrollo
+  - Tests de rendimiento implementados
+- [ ] Documentación (En Progreso)
+  - Documentación de componentes en proceso
+  - Guías de uso en desarrollo
+
+#### Fase 4: Despliegue y Monitoreo 📝
+- [ ] Preparación para Producción (Pendiente)
+  - Configuración de variables de entorno pendiente
+  - Optimización de builds en proceso
+- [x] Monitoreo
+  - Herramientas de monitoreo configuradas
+  - Logging implementado
+  - Métricas de rendimiento establecidas
+
+### Próximos Pasos
+
+1. **Completar Fase 2**:
+   - Finalizar implementación de componentes específicos
+   - Completar integración con WebSockets
+   - Validar funcionamiento de componentes existentes
+
+2. **Avanzar en Fase 3**:
+   - Continuar con la implementación de tests
+   - Completar la documentación de componentes
+   - Realizar pruebas de rendimiento adicionales
+
+3. **Preparar para Fase 4**:
+   - Iniciar configuración de variables de producción
+   - Optimizar builds para producción
+   - Validar estrategias de caché

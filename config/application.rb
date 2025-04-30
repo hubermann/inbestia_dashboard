@@ -1,6 +1,7 @@
 require_relative "boot"
 
 require "rails/all"
+require_relative "../lib/middleware/dynamic_cache"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -17,6 +18,9 @@ module App
     config.inbestia_api_key = ENV['INBESTIA_API_KEY']
     config.use_mock_api = ENV['USE_MOCK_API'] == 'true'
 
+    # Add middleware directory to autoload paths
+    config.autoload_paths << Rails.root.join('app', 'middleware')
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
@@ -29,5 +33,26 @@ module App
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Configuración de middleware personalizado para caché
+    config.middleware.insert_before Rack::Runtime, DynamicCache
+
+    # Configuración de seguridad
+    config.action_dispatch.default_headers = {
+      'X-Frame-Options' => 'SAMEORIGIN',
+      'X-XSS-Protection' => '1; mode=block',
+      'X-Content-Type-Options' => 'nosniff',
+      'Referrer-Policy' => 'strict-origin-when-cross-origin'
+    }
+
+    # Configuración de assets
+    config.assets.configure do |env|
+      env.cache = ActiveSupport::Cache::MemoryStore.new(expires_in: 1.hour)
+    end
+
+    # Configuración de ETag y compresión
+    # El orden es importante: primero ETag, luego compresión
+    config.middleware.insert_after ActionDispatch::Static, Rack::ETag
+    config.middleware.insert_after Rack::ETag, Rack::Deflater
   end
 end

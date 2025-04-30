@@ -60,4 +60,12 @@ Rails.application.routes.draw do
   
   # Debug page
   get "/debug", to: "debug#index"
+
+  # API Routes for React components
+  namespace :api do
+    namespace :v1 do
+      get 'system_metrics', to: 'metrics#system_metrics'
+      get 'provider_status', to: 'metrics#provider_status'
+    end
+  end
 end
