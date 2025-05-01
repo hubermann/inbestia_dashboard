@@ -60,6 +60,47 @@ class ApiClient
     end
   end
   
+  def get_provider_metrics(provider_id_or_name)
+    if @use_mock
+      # Buscar en los datos de muestra por id o nombre
+      provider_data = get_provider_status[:data].find do |provider|
+        provider['name'] == provider_id_or_name.to_s ||
+        provider['id'].to_s == provider_id_or_name.to_s
+      end
+      
+      # Si encontramos el proveedor, devolvemos sus métricas
+      if provider_data
+        { success: true, data: provider_data }
+      else
+        # Si no encontramos el proveedor, devolvemos un error
+        { success: false, error: "Provider not found", data: {} }
+      end
+    else
+      # En producción, aquí harías la llamada a la API real
+      begin
+        # Implementación real
+        # response = Faraday.get("#{ENV['API_BASE_URL']}/providers/#{provider_id_or_name}/metrics")
+        # data = JSON.parse(response.body)
+        # { success: response.status == 200, data: data }
+        
+        # Por ahora, simulamos con los mismos datos del status
+        provider_data = get_provider_status_mock[:data].find do |provider|
+          provider['name'] == provider_id_or_name.to_s ||
+          provider['id'].to_s == provider_id_or_name.to_s
+        end
+        
+        if provider_data
+          { success: true, data: provider_data }
+        else
+          { success: false, error: "Provider not found", data: {} }
+        end
+      rescue => e
+        Rails.logger.error("Error fetching provider metrics: #{e.message}")
+        { success: false, error: e.message, data: {} }
+      end
+    end
+  end
+  
   def get_system_metrics
     if @use_mock
       {

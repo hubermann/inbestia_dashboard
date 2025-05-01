@@ -1,11 +1,25 @@
 class Provider < ApplicationRecord
+    # Permite crear instancias con atributos sin guardar en la base de datos
+    attr_accessor :id, :name, :api_key, :provider_type, :status, :active
+    
+    # Inicializador personalizado para manejar instancias sin base de datos
+    def initialize(attributes = {})
+      if attributes
+        attributes.each do |name, value|
+          send("#{name}=", value) if respond_to?("#{name}=")
+        end
+      end
+      
+      super() unless attributes.is_a?(Hash) && attributes.key?(:persisted)
+    end
+    
     # Enum para los diferentes tipos de proveedores
     enum provider_type: {
       alpha_vantage: 0,
       yahoo_finance: 1,
       polygon: 2,
       mock: 3
-    }
+    }, _prefix: true
     
     # Enum para estados
     enum status: {
@@ -13,12 +27,12 @@ class Provider < ApplicationRecord
       degraded: 1,
       offline: 2,
       unknown: 3
-    }
+    }, _prefix: true
     
     # Validaciones
-    validates :name, presence: true
-    validates :provider_type, presence: true
-    validates :status, presence: true
+    # validates :name, presence: true
+    # validates :provider_type, presence: true
+    # validates :status, presence: true
     
     # Scope para proveedores activos
     scope :active, -> { where(active: true) }

@@ -11,10 +11,25 @@ class DashboardController < ApplicationController
       @providers = create_sample_providers
       @provider_metrics = create_sample_provider_metrics
     else
+      # Convertir los proveedores a objetos Provider si son hashes
+      @providers = @providers.map.with_index do |provider, index|
+        if provider.is_a?(Hash)
+          # Convertir hash a objeto con id único basado en la posición del array
+          Provider.new(
+            id: index + 1,
+            name: provider['name'],
+            api_key: provider['api_key'] || 'api_key'
+          )
+        else
+          provider
+        end
+      end
+      
       # Obtener métricas de los proveedores
       @provider_metrics = {}
       @providers.each do |provider|
-        metrics_response = @api_client.get_provider_metrics(provider.id)
+        # Buscar métricas por nombre en lugar de id
+        metrics_response = @api_client.get_provider_metrics(provider.name)
         @provider_metrics[provider.id] = metrics_response[:success] ? metrics_response[:data] : {}
       end
     end
