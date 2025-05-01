@@ -123,3 +123,5 @@ Para ajustes del dashboard:
    - Exportación de datos
    - Guardado de configuraciones de análisis
    - Herramientas avanzadas de dibujo en gráficos
+
+Ejemplo de compnentes que me gusta: https://preview.pro.ant.design/dashboard/analysis/
