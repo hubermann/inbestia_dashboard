@@ -2,26 +2,25 @@ import React from 'react';
 import { Navigate } from 'react-router-dom';
 import {
   DashboardOutlined,
-  LineChartOutlined,
-  ApiOutlined,
-  SettingOutlined,
-  BarChartOutlined,
+  StockOutlined,
+  CompareOutlined,
+  HistoryOutlined,
+  FundOutlined,
   MonitorOutlined,
-  AreaChartOutlined
+  SettingOutlined
 } from '@ant-design/icons';
 import { lazyLoad, withChunkError } from '../utils/lazyLoad';
 
 // Componentes principales con prefetch
 const Dashboard = withChunkError(lazyLoad(() => import('../components/Dashboard'), { prefetch: true }));
-const SystemHealth = withChunkError(lazyLoad(() => import('../components/SystemHealth'), { prefetch: true }));
+const AssetAnalysis = withChunkError(lazyLoad(() => import('../components/AssetAnalysis'), { prefetch: true }));
 
 // Componentes secundarios sin prefetch inmediato
-const Analytics = withChunkError(lazyLoad(() => import('../components/Analytics')));
-const DataQuality = withChunkError(lazyLoad(() => import('../components/DataQuality')));
-const Financial = withChunkError(lazyLoad(() => import('../components/Financial')));
-const Monitoring = withChunkError(lazyLoad(() => import('../components/Monitoring')));
+const AssetComparison = withChunkError(lazyLoad(() => import('../components/AssetComparison')));
+const HistoricalData = withChunkError(lazyLoad(() => import('../components/HistoricalData')));
+const TechnicalIndicators = withChunkError(lazyLoad(() => import('../components/TechnicalIndicators')));
+const SystemMonitoring = withChunkError(lazyLoad(() => import('../components/SystemMonitoring')));
 const Settings = withChunkError(lazyLoad(() => import('../components/Settings')));
-const PerformanceMonitor = withChunkError(lazyLoad(() => import('../components/PerformanceMonitor')));
 
 // Utilizar Dashboard como componente de fallback para rutas sin implementar
 const NotImplemented = () => <Dashboard />;
@@ -30,7 +29,7 @@ const NotImplemented = () => <Dashboard />;
 if ('requestIdleCallback' in window) {
   window.requestIdleCallback(() => {
     import('../components/Dashboard');
-    import('../components/Analytics');
+    import('../components/AssetAnalysis');
   });
 }
 
@@ -43,58 +42,58 @@ export const routes = [
     path: '/dashboard',
     element: <Dashboard />,
     meta: {
-      title: 'Dashboard Principal',
+      title: 'Inicio/Resumen',
       icon: <DashboardOutlined />,
       requiresAuth: true,
       priority: 'high',
     },
   },
   {
-    path: '/system',
-    element: SystemHealth ? <SystemHealth /> : <NotImplemented />,
+    path: '/analysis',
+    element: AssetAnalysis ? <AssetAnalysis /> : <NotImplemented />,
     meta: {
-      title: 'Estado del Sistema',
-      icon: <ApiOutlined />,
+      title: 'Análisis de Activos',
+      icon: <StockOutlined />,
       requiresAuth: true,
       priority: 'high',
     },
   },
   {
-    path: '/data-quality',
-    element: DataQuality ? <DataQuality /> : <NotImplemented />,
+    path: '/compare',
+    element: AssetComparison ? <AssetComparison /> : <NotImplemented />,
     meta: {
-      title: 'Calidad de Datos',
-      icon: <BarChartOutlined />,
+      title: 'Comparador de Activos',
+      icon: <CompareOutlined />,
+      requiresAuth: true,
+      priority: 'medium',
+    },
+  },
+  {
+    path: '/historical',
+    element: HistoricalData ? <HistoricalData /> : <NotImplemented />,
+    meta: {
+      title: 'Datos Históricos',
+      icon: <HistoryOutlined />,
+      requiresAuth: true,
+      priority: 'medium',
+    },
+  },
+  {
+    path: '/indicators',
+    element: TechnicalIndicators ? <TechnicalIndicators /> : <NotImplemented />,
+    meta: {
+      title: 'Indicadores Técnicos',
+      icon: <FundOutlined />,
       requiresAuth: true,
       priority: 'medium',
     },
   },
   {
     path: '/monitoring',
-    element: Monitoring ? <Monitoring /> : <NotImplemented />,
+    element: SystemMonitoring ? <SystemMonitoring /> : <NotImplemented />,
     meta: {
-      title: 'Monitoreo',
+      title: 'Monitoreo del Sistema',
       icon: <MonitorOutlined />,
-      requiresAuth: true,
-      priority: 'medium',
-    },
-  },
-  {
-    path: '/financial',
-    element: Financial ? <Financial /> : <NotImplemented />,
-    meta: {
-      title: 'Análisis Financiero',
-      icon: <LineChartOutlined />,
-      requiresAuth: true,
-      priority: 'medium',
-    },
-  },
-  {
-    path: '/analytics',
-    element: Analytics ? <Analytics /> : <NotImplemented />,
-    meta: {
-      title: 'Analytics',
-      icon: <AreaChartOutlined />,
       requiresAuth: true,
       priority: 'medium',
     },
@@ -107,16 +106,6 @@ export const routes = [
       icon: <SettingOutlined />,
       requiresAuth: true,
       priority: 'low',
-    },
-  },
-  {
-    path: '/performance',
-    element: <PerformanceMonitor />,
-    meta: {
-      title: 'Monitor de Rendimiento',
-      icon: <BarChartOutlined />,
-      requiresAuth: true,
-      priority: 'medium',
     },
   },
   {

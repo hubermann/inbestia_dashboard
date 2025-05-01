@@ -35,7 +35,9 @@ import {
   AlertOutlined,
   SearchOutlined,
   SyncOutlined,
-  QuestionCircleOutlined
+  QuestionCircleOutlined,
+  SwapOutlined,
+  DesktopOutlined
 } from '@ant-design/icons';
 
 const { Header, Content, Footer, Sider } = Layout;
@@ -789,70 +791,42 @@ const Select = ({ options, defaultValue, style }) => {
 // Componente principal
 const App = () => {
   const [collapsed, setCollapsed] = React.useState(false);
-  const [activeTab, setActiveTab] = React.useState('1'); // Estado para controlar la pestaña activa
+  const [activeTab, setActiveTab] = React.useState('/dashboard'); // Estado para controlar la pestaña activa
   const { isDarkMode, toggleTheme } = useTheme();
   
   const items = [
     {
-      key: '1',
+      key: '/dashboard',
       icon: <DashboardOutlined />,
-      label: 'Dashboard',
+      label: 'Inicio/Resumen',
     },
     {
-      key: '2',
-      icon: <ApiOutlined />,
-      label: 'Proveedores',
-      children: [
-        {
-          key: '2-1',
-          label: 'Estado de APIs',
-        },
-        {
-          key: '2-2',
-          label: 'Límites y Cuotas',
-        },
-        {
-          key: '2-3',
-          label: 'Configuración',
-        },
-      ],
+      key: '/analysis',
+      icon: <StockOutlined />,
+      label: 'Análisis de Activos',
     },
     {
-      key: '3',
-      icon: <FileSearchOutlined />,
-      label: 'Calidad de Datos',
-      children: [
-        {
-          key: '3-1',
-          label: 'Comparativas',
-        },
-        {
-          key: '3-2',
-          label: 'Detección de Outliers',
-        },
-        {
-          key: '3-3',
-          label: 'Cobertura',
-        },
-      ],
+      key: '/compare',
+      icon: <SwapOutlined />,
+      label: 'Comparador de Activos',
     },
     {
-      key: '4',
-      icon: <AreaChartOutlined />,
-      label: 'Análisis Financiero',
-    },
-    {
-      key: '5',
-      icon: <SyncOutlined />,
-      label: 'Sincronización',
-    },
-    {
-      key: '6',
+      key: '/historical',
       icon: <HistoryOutlined />,
-      label: 'Historial',
+      label: 'Datos Históricos',
     },
     {
-      key: '7',
+      key: '/indicators',
+      icon: <BarChartOutlined />,
+      label: 'Indicadores Técnicos',
+    },
+    {
+      key: '/monitoring',
+      icon: <DesktopOutlined />,
+      label: 'Monitoreo del Sistema',
+    },
+    {
+      key: '/settings',
       icon: <SettingOutlined />,
       label: 'Configuración',
     },
@@ -861,18 +835,20 @@ const App = () => {
   // Renderizar el contenido según la pestaña activa
   const renderContent = () => {
     switch (activeTab) {
-      case '1':
+      case '/dashboard':
         return <DashboardAnalysis isDarkMode={isDarkMode} />;
-      case '2':
-      case '2-1':
-      case '2-2':
-      case '2-3':
+      case '/analysis':
+        return <div>Análisis de Activos</div>;
+      case '/compare':
+        return <div>Comparador de Activos</div>;
+      case '/historical':
+        return <div>Datos Históricos</div>;
+      case '/indicators':
+        return <div>Indicadores Técnicos</div>;
+      case '/monitoring':
         return <SystemStatusDashboard isDarkMode={isDarkMode} />;
-      case '3':
-      case '3-1':
-      case '3-2':
-      case '3-3':
-        return <DataQualityDashboard isDarkMode={isDarkMode} />;
+      case '/settings':
+        return <div>Configuración</div>;
       default:
         return <DashboardAnalysis isDarkMode={isDarkMode} />;
     }
@@ -881,32 +857,22 @@ const App = () => {
   // Títulos según la pestaña activa
   const getContentTitle = () => {
     switch (activeTab) {
-      case '1':
-        return 'Dashboard Analítico';
-      case '2':
-      case '2-1':
-        return 'Estado de Proveedores';
-      case '2-2':
-        return 'Límites y Cuotas API';
-      case '2-3':
-        return 'Configuración de Proveedores';
-      case '3':
-      case '3-1':
-        return 'Comparativa de Datos';
-      case '3-2':
-        return 'Detección de Outliers';
-      case '3-3':
-        return 'Cobertura de Datos';
-      case '4':
-        return 'Análisis Financiero';
-      case '5':
-        return 'Sincronización de Datos';
-      case '6':
-        return 'Historial';
-      case '7':
+      case '/dashboard':
+        return 'Inicio/Resumen';
+      case '/analysis':
+        return 'Análisis de Activos';
+      case '/compare':
+        return 'Comparador de Activos';
+      case '/historical':
+        return 'Datos Históricos';
+      case '/indicators':
+        return 'Indicadores Técnicos';
+      case '/monitoring':
+        return 'Monitoreo del Sistema';
+      case '/settings':
         return 'Configuración';
       default:
-        return 'Dashboard';
+        return 'Inicio/Resumen';
     }
   };
 
@@ -945,7 +911,7 @@ const App = () => {
           <Logo collapsed={collapsed} isDarkMode={isDarkMode} />
           <Menu
             theme="dark"
-            defaultSelectedKeys={['1']}
+            defaultSelectedKeys={['/dashboard']}
             mode="inline"
             items={items}
             onSelect={({ key }) => setActiveTab(key)}
