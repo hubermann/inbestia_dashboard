@@ -6,22 +6,22 @@
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
 
-  <!-- Ant Design CSS -->
+  <!-- Ant Design CSS (usar versión local o CDN) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/antd/5.15.3/reset.min.css" />
   
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-  <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
+  
+  <!-- JavaScript principal como módulo ESM -->
+  <script type="module" src="/assets/application.js"></script>
 
   <script>
     // Configuración global para el dashboard
-    window.useMockApi = <%= Rails.application.config.respond_to?(:use_mock_api) ? Rails.application.config.use_mock_api : false %>;
-    
-    // Debug para verificar que JavaScript se está cargando
-    console.log('JavaScript cargado correctamente');
+    window.debugMode = <%= Rails.env.development? %>;
+    window.useMockApi = true;
   </script>
   
   <style>
-    /* Estilos básicos para evitar márgenes y asegurar que el contenido ocupa todo el espacio */
+    /* Estilos básicos */
     body, html {
       margin: 0;
       padding: 0;
@@ -29,16 +29,50 @@
       width: 100%;
     }
     
-    #root, #react-app {
+    #react-app {
       height: 100%;
       width: 100%;
+    }
+
+    /* Estilos para el logo */
+    .demo-logo {
+      width: 120px;
+      height: 31px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 16px 24px 16px 0;
+      float: left;
     }
   </style>
 </head>
 
 <body>
-  <div id="root">
-    <%= yield %>
+  <div id="react-app">
+    <!-- React se montará aquí -->
+    <div style="padding: 20px; text-align: center;">
+      <h2>Cargando aplicación...</h2>
+      <p>Si este mensaje persiste, verifica la consola para errores.</p>
+    </div>
   </div>
+
+  <% if Rails.env.development? %>
+    <script>
+      console.log('Modo desarrollo activo');
+      console.log('React container:', document.getElementById('react-app'));
+      // Código para detectar errores de carga de chunks
+      window.addEventListener('error', function(e) {
+        if (e.filename && e.filename.includes('chunks/')) {
+          console.error('Error cargando chunk:', e.filename);
+          const errorDiv = document.createElement('div');
+          errorDiv.style = 'background-color: #fff2f0; color: #ff4d4f; padding: 10px; margin: 10px 0; border: 1px solid #ff7875;';
+          errorDiv.innerHTML = `
+            <h3>Error cargando chunk JS</h3>
+            <p>No se pudo cargar: ${e.filename}</p>
+            <p>Intenta ejecutar <code>yarn build</code> nuevamente o reinicia el servidor</p>
+          `;
+          document.getElementById('react-app').prepend(errorDiv);
+        }
+      }, true);
+    </script>
+  <% end %>
 </body>
 </html>
