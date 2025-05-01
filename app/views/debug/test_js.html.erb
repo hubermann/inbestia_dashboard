@@ -1,0 +1,16 @@
+<div id="react-app">
+  <!-- React se montará aquí -->
+  <div style="padding: 20px; text-align: center;">
+    <h2>Cargando React...</h2>
+    <p>Si este mensaje persiste, React no se ha montado correctamente.</p>
+  </div>
+</div>
+
+<script>
+  console.log('Debug view loaded');
+  window.debugInfo = {
+    timestamp: new Date().toISOString(),
+    railsEnv: '<%= Rails.env %>',
+    webpackLoaded: typeof webpackJsonp !== 'undefined'
+  };
+</script>

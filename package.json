@@ -32,6 +32,7 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
+    "build:css": "tailwindcss -i ./app/assets/stylesheets/application.tailwind.css -o ./app/assets/builds/application.css --minify",
     "build:dev": "cross-env NODE_ENV=development node scripts/build.js",
     "build:prod": "cross-env NODE_ENV=production node scripts/build.js",
     "analyze": "cross-env ANALYZE=true npm run build:prod",

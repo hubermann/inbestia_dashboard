@@ -1,105 +1,79 @@
-<div class="min-h-screen bg-gray-50 py-8 px-4">
-  <div class="max-w-7xl mx-auto space-y-8">
-
-    <!-- Título principal -->
-    <h1 class="text-3xl font-bold text-gray-900">Información de Depuración</h1>
-
-    <!-- Configuración de API -->
-    <div class="bg-white shadow rounded-2xl p-8 space-y-8">
-      <div>
-        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Configuración de API</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <% settings = [
-            { label: "URL de API", value: @config[:inbestia_api_url] },
-            { label: "Timeout de API", value: "#{@config[:inbestia_api_timeout]} segundos" },
-            { label: "API Key Configurada", value: @config[:inbestia_api_key_set] ? "Sí" : "No", badge: @config[:inbestia_api_key_set] ? "green" : "red" },
-            { label: "Entorno", value: @config[:environment] },
-            { label: "Modo de datos del Dashboard", value: @config['use_mock_data'] ? "Datos Mock" : "Datos Reales", badge: @config['use_mock_data'] ? "yellow" : "green" },
-            { label: "Modo de datos de la API", value: (@connection_test[:success] && @connection_test[:response]['data_mode'] == 'mock') ? "Mock" : "Reales", badge: (@connection_test[:success] && @connection_test[:response]['data_mode'] == 'mock') ? "yellow" : "green" }
-          ] %>
-
-          <% settings.each do |s| %>
-            <div class="bg-gray-50 p-5 rounded-xl border">
-              <p class="text-gray-500 text-sm mb-1"><%= s[:label] %></p>
-              <% if s[:badge] %>
-                <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-<%= s[:badge] %>-100 text-<%= s[:badge] %>-800">
-                  <%= s[:value] %>
-                </span>
-              <% else %>
-                <p class="font-semibold text-gray-800"><%= s[:value] %></p>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
-      </div>
-
-      <!-- Cambio de modo de datos -->
-      <div>
-        <h3 class="text-xl font-semibold text-gray-700 mb-4">Cambiar Modo de Datos</h3>
-        <p class="text-sm text-gray-600 mb-4">
-          Para cambiar entre datos simulados y reales, edita el archivo <code class="bg-gray-100 px-2 py-1 rounded">.env</code> modificando el valor de <code class="bg-gray-100 px-2 py-1 rounded">USE_MOCK_API</code>.
-        </p>
-        <div class="bg-gray-100 p-4 rounded-xl font-mono text-sm">
-          <pre># Archivo .env
-USE_MOCK_API=<%= @config[:use_mock_api] ? "true" : "false" %></pre>
-        </div>
-      </div>
-    </div>
-
-    <!-- Prueba de Conexión -->
-    <% unless @config[:use_mock_api] %>
-      <div class="bg-white shadow rounded-2xl p-8 space-y-8">
-        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Prueba de Conexión</h2>
-
-        <% if @connection_test[:success] %>
-          <div class="bg-green-50 border border-green-200 rounded-lg p-5 flex items-center space-x-3">
-            <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-            <p class="text-green-800 text-sm"><%= @connection_test[:message] %></p>
-          </div>
-
-          <div>
-            <h3 class="text-lg font-semibold text-gray-700 mb-2">Respuesta de la API</h3>
-            <div class="bg-gray-100 p-4 rounded-lg font-mono text-xs overflow-auto max-h-64">
-              <pre><%= JSON.pretty_generate(@connection_test[:response]) rescue @connection_test[:response].inspect %></pre>
-            </div>
-          </div>
-        <% else %>
-          <div class="bg-red-50 border border-red-200 rounded-lg p-5 flex items-center space-x-3">
-            <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
-            <p class="text-red-800 text-sm"><%= @connection_test[:message] %></p>
-          </div>
-
-          <div>
-            <h3 class="text-lg font-semibold text-gray-700 mb-2 mt-4">Detalles del Error</h3>
-            <div class="bg-gray-100 p-4 rounded-lg font-mono text-xs">
-              <pre>Tipo de error: <%= @connection_test[:error] %></pre>
-            </div>
-
-            <h3 class="text-lg font-semibold text-gray-700 mb-2 mt-6">Soluciones Posibles</h3>
-            <ul class="list-disc pl-6 text-sm text-gray-600 space-y-2">
-              <li>Verificar que el servidor API esté activo en <code class="bg-gray-100 px-1 rounded"><%= @config[:inbestia_api_url] %></code>.</li>
-              <li>Revisar que la API Key sea válida.</li>
-              <li>Confirmar que la URL tenga la ruta base correcta (<code class="bg-gray-100 px-1 rounded">/api/v1</code>).</li>
-              <li>Si falla, activar <code class="bg-gray-100 px-1 rounded">USE_MOCK_API=true</code> para usar datos simulados.</li>
-            </ul>
-          </div>
-        <% end %>
-      </div>
-    <% end %>
-
-    <!-- Botones -->
-    <div class="flex flex-col md:flex-row justify-between items-center gap-4 mt-8">
-      <a href="<%= root_path %>" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg transition">
-        Volver al Dashboard
-      </a>
-      <a href="javascript:location.reload()" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-lg transition">
-        Actualizar Información
-      </a>
-    </div>
-
+<div style="padding: 20px; max-width: 800px; margin: 0 auto;">
+  <h1>Debug de inBestia Dashboard</h1>
+  <p>Esta página es para depurar problemas del dashboard.</p>
+  
+  <div style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+    <h2>Pruebas de JavaScript</h2>
+    <button id="testJsBtn" style="padding: 8px 16px; background-color: #1890ff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      Probar JavaScript Básico
+    </button>
+    <div id="jsResult" style="margin-top: 10px; padding: 10px; border: 1px solid #eee; display: none;"></div>
+  </div>
+  
+  <div style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+    <h2>Pruebas de API</h2>
+    <button id="testApiBtn" style="padding: 8px 16px; background-color: #52c41a; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      Probar API
+    </button>
+    <div id="apiResult" style="margin-top: 10px; padding: 10px; border: 1px solid #eee; display: none;"></div>
+  </div>
+  
+  <div style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+    <h2>Navegación</h2>
+    <ul style="list-style-type: none; padding: 0;">
+      <li style="margin-bottom: 10px;">
+        <a href="/" style="color: #1890ff; text-decoration: none;">Ir al Dashboard principal</a>
+      </li>
+      <li style="margin-bottom: 10px;">
+        <a href="/debug/test_js" style="color: #1890ff; text-decoration: none;">Prueba JavaScript Simple</a>
+      </li>
+    </ul>
   </div>
 </div>
+
+<script>
+  // Script simple para verificar que JavaScript básico funciona
+  document.addEventListener('DOMContentLoaded', function() {
+    console.log('Debug page loaded');
+    
+    // Test JavaScript button
+    const testJsBtn = document.getElementById('testJsBtn');
+    const jsResult = document.getElementById('jsResult');
+    
+    if (testJsBtn && jsResult) {
+      testJsBtn.addEventListener('click', function() {
+        jsResult.style.display = 'block';
+        jsResult.innerHTML = `
+          <p>JavaScript está funcionando correctamente!</p>
+          <p>Timestamp: ${new Date().toISOString()}</p>
+        `;
+      });
+    }
+    
+    // Test API button
+    const testApiBtn = document.getElementById('testApiBtn');
+    const apiResult = document.getElementById('apiResult');
+    
+    if (testApiBtn && apiResult) {
+      testApiBtn.addEventListener('click', function() {
+        apiResult.style.display = 'block';
+        apiResult.innerHTML = '<p>Consultando API...</p>';
+        
+        fetch('/debug/test_api')
+          .then(response => response.json())
+          .then(data => {
+            apiResult.innerHTML = `
+              <p>API respondió correctamente:</p>
+              <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+          })
+          .catch(error => {
+            apiResult.innerHTML = `
+              <p style="color: red;">Error al consultar API:</p>
+              <pre>${error.message}</pre>
+            `;
+          });
+      });
+    }
+  });
+</script>

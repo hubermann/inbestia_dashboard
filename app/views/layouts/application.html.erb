@@ -14,8 +14,26 @@
 
   <script>
     // Configuración global para el dashboard
-    window.useMockApi = <%= Rails.application.config.use_mock_api %>;
+    window.useMockApi = <%= Rails.application.config.respond_to?(:use_mock_api) ? Rails.application.config.use_mock_api : false %>;
+    
+    // Debug para verificar que JavaScript se está cargando
+    console.log('JavaScript cargado correctamente');
   </script>
+  
+  <style>
+    /* Estilos básicos para evitar márgenes y asegurar que el contenido ocupa todo el espacio */
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+    }
+    
+    #root, #react-app {
+      height: 100%;
+      width: 100%;
+    }
+  </style>
 </head>
 
 <body>

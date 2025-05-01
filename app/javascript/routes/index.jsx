@@ -3,9 +3,11 @@ import { Navigate } from 'react-router-dom';
 import {
   DashboardOutlined,
   LineChartOutlined,
-  HeartOutlined,
+  ApiOutlined,
   SettingOutlined,
   BarChartOutlined,
+  MonitorOutlined,
+  AreaChartOutlined
 } from '@ant-design/icons';
 import { lazyLoad, withChunkError } from '../utils/lazyLoad';
 
@@ -15,14 +17,20 @@ const SystemHealth = withChunkError(lazyLoad(() => import('../components/SystemH
 
 // Componentes secundarios sin prefetch inmediato
 const Analytics = withChunkError(lazyLoad(() => import('../components/Analytics')));
+const DataQuality = withChunkError(lazyLoad(() => import('../components/DataQuality')));
+const Financial = withChunkError(lazyLoad(() => import('../components/Financial')));
+const Monitoring = withChunkError(lazyLoad(() => import('../components/Monitoring')));
 const Settings = withChunkError(lazyLoad(() => import('../components/Settings')));
 const PerformanceMonitor = withChunkError(lazyLoad(() => import('../components/PerformanceMonitor')));
+
+// Utilizar Dashboard como componente de fallback para rutas sin implementar
+const NotImplemented = () => <Dashboard />;
 
 // Prefetch de rutas secundarias cuando el usuario está inactivo
 if ('requestIdleCallback' in window) {
   window.requestIdleCallback(() => {
+    import('../components/Dashboard');
     import('../components/Analytics');
-    import('../components/Settings');
   });
 }
 
@@ -42,28 +50,58 @@ export const routes = [
     },
   },
   {
-    path: '/health',
-    element: <SystemHealth />,
+    path: '/system',
+    element: SystemHealth ? <SystemHealth /> : <NotImplemented />,
     meta: {
-      title: 'Salud del Sistema',
-      icon: <HeartOutlined />,
+      title: 'Estado del Sistema',
+      icon: <ApiOutlined />,
       requiresAuth: true,
       priority: 'high',
     },
   },
   {
-    path: '/analytics',
-    element: <Analytics />,
+    path: '/data-quality',
+    element: DataQuality ? <DataQuality /> : <NotImplemented />,
     meta: {
-      title: 'Análisis y Métricas',
+      title: 'Calidad de Datos',
+      icon: <BarChartOutlined />,
+      requiresAuth: true,
+      priority: 'medium',
+    },
+  },
+  {
+    path: '/monitoring',
+    element: Monitoring ? <Monitoring /> : <NotImplemented />,
+    meta: {
+      title: 'Monitoreo',
+      icon: <MonitorOutlined />,
+      requiresAuth: true,
+      priority: 'medium',
+    },
+  },
+  {
+    path: '/financial',
+    element: Financial ? <Financial /> : <NotImplemented />,
+    meta: {
+      title: 'Análisis Financiero',
       icon: <LineChartOutlined />,
       requiresAuth: true,
       priority: 'medium',
     },
   },
   {
+    path: '/analytics',
+    element: Analytics ? <Analytics /> : <NotImplemented />,
+    meta: {
+      title: 'Analytics',
+      icon: <AreaChartOutlined />,
+      requiresAuth: true,
+      priority: 'medium',
+    },
+  },
+  {
     path: '/settings',
-    element: <Settings />,
+    element: Settings ? <Settings /> : <NotImplemented />,
     meta: {
       title: 'Configuración',
       icon: <SettingOutlined />,
@@ -104,4 +142,4 @@ export const prefetchRoute = (path) => {
   if (route?.element?.type?.preload) {
     route.element.type.preload();
   }
-}; 
+};

@@ -2,23 +2,34 @@ module Api
   module V1
     class MetricsController < ApplicationController
       def system_metrics
-        metrics = [
-          { name: 'CPU Usage', value: 45.2, unit: '%' },
-          { name: 'Memory Usage', value: 78.5, unit: '%' },
-          { name: 'Disk Usage', value: 32.1, unit: '%' },
-          { name: 'Network Traffic', value: 12.3, unit: 'MB/s' }
-        ]
-        render json: metrics
+        @api_client = ApiClient.new
+        
+        # Obtener estado de los proveedores
+        provider_response = @api_client.get_provider_status
+        providers = provider_response[:success] ? provider_response[:data] : []
+        
+        # Obtener métricas del sistema
+        system_response = @api_client.get_system_metrics
+        system_metrics = system_response[:success] ? system_response[:data] : {}
+        
+        # Obtener métricas de reconciliación
+        reconciliation_response = @api_client.get_reconciliation_metrics
+        reconciliation_metrics = reconciliation_response[:success] ? reconciliation_response[:data] : []
+        
+        render json: {
+          providers: providers,
+          system_metrics: system_metrics,
+          reconciliation_metrics: reconciliation_metrics
+        }
       end
-
+      
       def provider_status
-        providers = [
-          { id: 1, name: 'Provider A', status: 'active', lastUpdate: '2024-03-20 10:30:00' },
-          { id: 2, name: 'Provider B', status: 'active', lastUpdate: '2024-03-20 10:25:00' },
-          { id: 3, name: 'Provider C', status: 'inactive', lastUpdate: '2024-03-20 09:45:00' }
-        ]
+        @api_client = ApiClient.new
+        provider_response = @api_client.get_provider_status
+        providers = provider_response[:success] ? provider_response[:data] : []
+        
         render json: providers
       end
     end
   end
-end 
+end

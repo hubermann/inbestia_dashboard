@@ -1,5 +1,5 @@
 import React, { Suspense, useState, useEffect } from 'react';
-import { Spin, ConfigProvider, Button, Drawer } from 'antd';
+import { Spin, ConfigProvider, Button, Drawer, theme } from 'antd';
 import { Provider } from 'react-redux';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { store } from '../store';
@@ -61,7 +61,7 @@ const RouteChangeHandler = () => {
 const AppContent = () => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem('theme');
-    return savedTheme === 'dark';
+    return savedTheme ? savedTheme === 'dark' : false;
   });
   const [showPerformance, setShowPerformance] = useState(false);
   const location = useLocation();
@@ -91,9 +91,17 @@ const AppContent = () => {
   };
 
   return (
-    <ConfigProvider theme={isDarkMode ? darkTheme : lightTheme}>
+    <ConfigProvider
+      theme={{
+        algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        token: {
+          colorPrimary: '#1677ff',
+          borderRadius: 6,
+        },
+      }}
+    >
       <ErrorBoundary>
-        <MainLayout>
+        <MainLayout isDarkMode={isDarkMode} onThemeChange={handleThemeChange}>
           <RouteChangeHandler />
           <div style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 1000 }}>
             <ThemeExample isDarkMode={isDarkMode} onThemeChange={handleThemeChange} />

@@ -4,11 +4,14 @@ Rails.application.routes.draw do
   
   # Health check route
   get "up" => "rails/health#show", as: :rails_health_check
-
-  get "/debug/test_api", to: "debug#test_api"
   
   # Dashboard route
   get "/dashboard", to: "dashboard#index"
+  
+  # Debug routes
+  get "/debug", to: "debug#index"
+  get "/debug/test_js", to: "debug#test_js"
+  get "/debug/test_api", to: "debug#test_api"
   
   # System health and monitoring
   resource :system, controller: 'system', only: [:show] do
@@ -57,9 +60,6 @@ Rails.application.routes.draw do
       get :compare
     end
   end
-  
-  # Debug page
-  get "/debug", to: "debug#index"
 
   # API Routes for React components
   namespace :api do
@@ -68,4 +68,9 @@ Rails.application.routes.draw do
       get 'provider_status', to: 'metrics#provider_status'
     end
   end
+  
+  # Catch-all route for client-side routing
+  get '*path', to: 'dashboard#index', constraints: ->(request) {
+    !request.xhr? && request.format.html?
+  }
 end
