@@ -29,7 +29,6 @@ Rails.application.configure do
     }
   else
     config.action_controller.perform_caching = false
-
     config.cache_store = :null_store
   end
 
@@ -73,6 +72,15 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Configuración para servir archivos estáticos
+  config.public_file_server.enabled = true
+  config.public_file_server.headers = {
+    'Cache-Control' => "no-cache, no-store",
+    'Access-Control-Allow-Origin' => '*',
+    'Access-Control-Allow-Methods' => 'GET, OPTIONS',
+    'Access-Control-Allow-Headers' => 'Origin, X-Requested-With, Content-Type, Accept'
+  }
 
   # Configuración adicional para desarrollo de API
   config.middleware.insert_before 0, Rack::Cors do

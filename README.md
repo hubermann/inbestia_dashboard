@@ -72,7 +72,16 @@ rails db:seed  # Opcional, para datos de prueba
 
 4. Compilar los assets:
 ```bash
-yarn build
+# Verificar directorios y permisos para chunks
+node scripts/verify-assets.js
+
+# Limpiar posibles archivos antiguos
+yarn clean
+
+# Compilar JavaScript (desarrollo)
+yarn build:dev
+
+# Compilar CSS
 yarn build:css
 ```
 
@@ -91,6 +100,16 @@ docker-compose up --build
 2. En otra terminal, configurar la base de datos:
 ```bash
 docker-compose exec rails rails db:create db:migrate db:seed
+```
+
+3. Verificar y reconstruir assets después de los últimos cambios:
+```bash
+# Verificar directorios y permisos
+docker-compose exec rails node scripts/verify-assets.js
+
+# Si es necesario, reconstruir los assets
+docker-compose exec rails yarn clean
+docker-compose exec rails yarn build:dev
 ```
 
 ## Conexión con la API de inBestia
@@ -149,10 +168,12 @@ Si experimentas errores 404 al conectar con la API:
   - `views/` - Vistas y templates
   - `services/` - Servicios para lógica de negocio (incluye ApiClient)
   - `components/` - ViewComponents
+  - `docs/` - Documentación del proyecto
 - `config/` - Configuraciones de la aplicación
 - `db/` - Migraciones y seeds
 - `lib/` - Bibliotecas y tareas personalizadas
 - `scripts/` - Scripts de utilidad para diagnóstico
+- `public/assets/` - Archivos generados por esbuild (chunks, assets, etc.)
 
 ## Convenciones de Rutas y Controladores
 
@@ -208,7 +229,7 @@ Accede a estadísticas históricas y rendimiento en `/analytics`.
 ### Compilación de assets
 
 Este proyecto utiliza:
-- Tailwind CSS para los estilos
+- Ant Design para componentes UI (migración de Tailwind en proceso)
 - esbuild para JavaScript
 
 Para compilar los assets:
@@ -218,6 +239,10 @@ yarn build
 
 # Compilar CSS
 yarn build:css
+
+# Limpiar y reconstruir assets (útil si hay problemas de carga de chunks)
+yarn clean
+yarn rebuild
 ```
 
 Para modo watch durante desarrollo:
@@ -225,11 +250,33 @@ Para modo watch durante desarrollo:
 bin/dev
 ```
 
+#### Nuevos comandos disponibles
+
+```bash
+# Compilar en modo desarrollo (con sourcemaps)
+yarn build:dev
+
+# Compilar en modo producción (minificado)
+yarn build:prod
+
+# Iniciar en modo watch
+yarn start
+
+# Limpiar archivos generados de chunks
+yarn clean
+
+# Limpiar y reconstruir (solución rápida a problemas de chunks)
+yarn rebuild
+```
+
 ### Scripts de diagnóstico
 
 El proyecto incluye scripts útiles para diagnosticar problemas:
 
 ```bash
+# Verificar directorios y permisos para assets
+node scripts/verify-assets.js
+
 # Probar conectividad con la API
 docker-compose exec rails ruby /app/scripts/test_connectivity.rb
 
@@ -247,7 +294,17 @@ docker-compose exec rails bash /app/scripts/test_specific_endpoint.sh metrics/re
 docker-compose up -d
 ```
 
-#### Compilar CSS después de cambios en Tailwind
+#### Verificar y reconstruir assets
+```bash
+# Verificar directorios y permisos
+docker-compose exec rails node scripts/verify-assets.js
+
+# Limpiar y reconstruir assets
+docker-compose exec rails yarn clean
+docker-compose exec rails yarn build:dev
+```
+
+#### Compilar CSS
 ```bash
 docker-compose exec rails yarn build:css
 ```
@@ -283,6 +340,30 @@ docker-compose restart rails
 
 ### Solución de problemas comunes
 
+#### Errores con los chunks de JavaScript
+
+Si experimentas errores al cargar los chunks generados por esbuild:
+
+1. **Verifica la consola del navegador** para identificar qué chunks no se están cargando
+2. **Ejecuta la verificación de directorios**:
+   ```bash
+   docker-compose exec rails node scripts/verify-assets.js
+   ```
+3. **Reconstruye completamente los assets**:
+   ```bash
+   docker-compose exec rails yarn clean
+   docker-compose exec rails yarn build:dev
+   ```
+4. **Verifica que el HTML carga el JavaScript correctamente**:
+   - Asegúrate que en `application.html.erb` el script se carga como módulo:
+   ```html
+   <script type="module" src="/assets/application.js"></script>
+   ```
+5. **Reinicia el contenedor** si los problemas persisten:
+   ```bash
+   docker-compose restart rails
+   ```
+
 #### Errores de conexión con la API
 
 Si experimentas problemas de conexión con la API de inBestia:
@@ -317,10 +398,15 @@ EOF
 # 3. Iniciar los contenedores
 docker-compose up -d
 
-# 4. Verificar la configuración
+# 4. Verificar y reconstruir assets
+docker-compose exec rails node scripts/verify-assets.js
+docker-compose exec rails yarn clean
+docker-compose exec rails yarn build:dev
+
+# 5. Verificar la configuración
 docker-compose logs rails | grep "CONFIGURACIÓN API INBESTIA"
 
-# 5. Probar la conectividad
+# 6. Probar la conectividad
 docker-compose exec rails ruby /app/scripts/test_connectivity.rb
 ```
 
@@ -399,6 +485,7 @@ Las pruebas incluyen:
   - esbuild configurado para desarrollo y producción
   - Optimización implementada
   - Scripts de build configurados
+  - Problema de chunks solucionado
 - [x] Estructura de Archivos
   - Estructura de directorios establecida
   - Sistema de rutas configurado
@@ -413,10 +500,11 @@ Las pruebas incluyen:
   - Store configurado
   - Servicios API implementados con RTK Query
   - Slices creados
-- [ ] Componentes Específicos (En Progreso)
+- [x] Componentes Específicos (En Progreso)
   - Dashboard principal implementado
-  - Componentes de métricas en desarrollo
-  - Componentes de salud del sistema pendientes
+  - Indicadores de estado de proveedores implementados
+  - Barras de progreso para límites de API implementadas
+  - Layout responsive implementado
 - [ ] Integración con WebSockets (Pendiente)
   - Configuración de ActionCable pendiente
   - Integración con Redux pendiente
@@ -430,8 +518,8 @@ Las pruebas incluyen:
   - Entorno de testing configurado
   - Tests de componentes en desarrollo
   - Tests de rendimiento implementados
-- [ ] Documentación (En Progreso)
-  - Documentación de componentes en proceso
+- [x] Documentación (En Progreso)
+  - Documentación actualizada en app/docs/ant_design_update.md
   - Guías de uso en desarrollo
 
 #### Fase 4: Despliegue y Monitoreo 📝
@@ -442,6 +530,52 @@ Las pruebas incluyen:
   - Herramientas de monitoreo configuradas
   - Logging implementado
   - Métricas de rendimiento establecidas
+
+### Últimos Cambios Implementados
+
+1. **Configuración de esbuild mejorada**
+   - Cambiamos la salida de archivos a `public/assets` en lugar de `app/assets/builds`
+   - Implementamos nombres específicos para chunks y assets
+   - Añadimos mejor logging para identificar problemas de compilación
+   - Solucionado el problema de carga de chunks generados
+
+2. **Layout con Ant Design**
+   - Implementado layout completo con sidebar colapsable
+   - Añadido header con menú de usuario y notificaciones
+   - Implementado sistema de indicadores visuales para proveedores
+   - Creadas secciones de contenido según los requisitos del dashboard
+
+### Pasos a seguir después de actualizar el proyecto
+
+Al hacer pull de los últimos cambios o actualizar el proyecto, sigue estos pasos:
+
+1. **Verificar la estructura de directorios**:
+   ```bash
+   node scripts/verify-assets.js
+   ```
+
+2. **Limpiar los assets antiguos**:
+   ```bash
+   yarn clean
+   ```
+
+3. **Reconstruir los assets con la nueva configuración**:
+   ```bash
+   yarn build:dev
+   yarn build:css
+   ```
+
+4. **Reiniciar el servidor** si estás en desarrollo local:
+   ```bash
+   bin/dev
+   ```
+   
+   O reiniciar el contenedor si estás usando Docker:
+   ```bash
+   docker-compose restart rails
+   ```
+
+5. **Verificar que el layout con Ant Design se carga correctamente** accediendo a la aplicación en el navegador
 
 ### Próximos Pasos
 
