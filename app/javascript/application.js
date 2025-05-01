@@ -1,30 +1,63 @@
 // Entry point for the build script in your package.json
 import "@hotwired/turbo-rails"
 import "./controllers"
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
-import { ConfigProvider, Layout, Menu, theme, Button, Dropdown, Avatar, Space, Divider } from 'antd';
+import { ConfigProvider, Layout, Menu, Switch, theme, Button, Dropdown, Avatar, Space, Divider } from 'antd';
 import { 
   HomeOutlined, 
   LineChartOutlined, 
-  SettingOutlined, 
+  SettingOutlined,
   BellOutlined,
   UserOutlined,
   LogoutOutlined,
   AppstoreOutlined,
   DatabaseOutlined,
   BarChartOutlined,
-  CloudSyncOutlined
+  CloudSyncOutlined,
+  BulbOutlined,
+  BulbFilled
 } from '@ant-design/icons';
 
 const { Header, Content, Footer, Sider } = Layout;
+const { defaultAlgorithm, darkAlgorithm } = theme;
+
+// Hook para gestionar el tema y guardarlo en localStorage
+const useTheme = () => {
+  // Verificar si hay un tema guardado, por defecto usar tema claro
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    const savedTheme = localStorage.getItem('inbestia-theme');
+    return savedTheme === 'dark';
+  });
+
+  // Guardar el cambio de tema en localStorage
+  useEffect(() => {
+    localStorage.setItem('inbestia-theme', isDarkMode ? 'dark' : 'light');
+  }, [isDarkMode]);
+
+  return {
+    isDarkMode,
+    toggleTheme: () => setIsDarkMode(!isDarkMode)
+  };
+};
+
+// Componente ThemeSwitch para cambiar entre tema claro y oscuro
+const ThemeSwitch = ({ isDarkMode, toggleTheme }) => (
+  <Switch
+    checkedChildren={<BulbFilled />}
+    unCheckedChildren={<BulbOutlined />}
+    checked={isDarkMode}
+    onChange={toggleTheme}
+    style={{ marginRight: 16 }}
+  />
+);
 
 // Mock del logo (o puedes usar una imagen real)
-const Logo = () => (
+const Logo = ({ isDarkMode }) => (
   <div className="logo" style={{ 
     height: 32, 
     margin: 16, 
-    background: 'rgba(255, 255, 255, 0.3)', 
+    background: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.3)', 
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -101,6 +134,7 @@ const ContentSection = ({ title, children }) => {
 // Componente principal
 const App = () => {
   const [collapsed, setCollapsed] = React.useState(false);
+  const { isDarkMode, toggleTheme } = useTheme();
   
   const items = [
     {
@@ -162,6 +196,7 @@ const App = () => {
   return (
     <ConfigProvider
       theme={{
+        algorithm: isDarkMode ? darkAlgorithm : defaultAlgorithm,
         token: {
           colorPrimary: '#1677ff',
         },
@@ -169,7 +204,7 @@ const App = () => {
     >
       <Layout style={{ minHeight: '100vh' }}>
         <Sider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
-          <Logo />
+          <Logo isDarkMode={isDarkMode} />
           <Menu
             theme="dark"
             defaultSelectedKeys={['1']}
@@ -180,25 +215,27 @@ const App = () => {
         <Layout>
           <Header style={{ 
             padding: 0, 
-            background: '#001529', 
+            background: isDarkMode ? '#141414' : '#001529', 
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: 'flex-end', 
             paddingRight: 24 
           }}>
             <Space>
+              <ThemeSwitch isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
               <NotificationsMenu />
               <UserProfile />
             </Space>
           </Header>
           <Content style={{ margin: '16px 16px' }}>
-            <ContentSection title="Estado del Sistema :)">
+            <ContentSection title="Estado del Sistema">
               <p>Vista general de los proveedores y sus estados actuales.</p>
               <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '24px' }}>
                 {['Alpha Vantage', 'Yahoo Finance', 'Polygon.io'].map((provider) => (
                   <div key={provider} style={{
                     padding: '16px',
-                    border: '1px solid #f0f0f0',
+                    border: '1px solid',
+                    borderColor: isDarkMode ? '#303030' : '#f0f0f0',
                     borderRadius: '8px',
                     width: '250px'
                   }}>
@@ -221,7 +258,7 @@ const App = () => {
                       <div>Límite API: 85%</div>
                       <div style={{
                         height: '6px',
-                        background: '#f0f0f0',
+                        background: isDarkMode ? '#303030' : '#f0f0f0',
                         borderRadius: '3px',
                         overflow: 'hidden',
                         marginTop: '4px'
@@ -242,7 +279,7 @@ const App = () => {
               <p>Comparativa entre diferentes proveedores para AAPL (últimos 7 días)</p>
               <div style={{ 
                 height: '200px', 
-                background: '#f0f0f0', 
+                background: isDarkMode ? '#141414' : '#f0f0f0', 
                 borderRadius: '4px',
                 display: 'flex',
                 alignItems: 'center',
@@ -252,7 +289,11 @@ const App = () => {
               </div>
             </ContentSection>
           </Content>
-          <Footer style={{ textAlign: 'center' }}>
+          <Footer style={{ 
+            textAlign: 'center',
+            background: isDarkMode ? '#141414' : undefined,
+            color: isDarkMode ? 'rgba(255, 255, 255, 0.65)' : undefined
+          }}>
             InBestia Dashboard ©{new Date().getFullYear()} Creado por inBestia Team
           </Footer>
         </Layout>
