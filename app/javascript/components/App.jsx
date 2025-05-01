@@ -3,13 +3,14 @@ import { Spin, ConfigProvider, Button, Drawer } from 'antd';
 import { Provider } from 'react-redux';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { store } from '../store';
-import MainLayout from './Layout';
+import MainLayout from './Layout/MainLayout';
 import { lightTheme, darkTheme } from '../theme';
 import { routes } from '../routes';
 import ErrorBoundary from './ErrorBoundary';
 import PerformanceMonitor from './PerformanceMonitor';
 import { LineChartOutlined } from '@ant-design/icons';
 import { preloadCriticalRoutes, preloadRouteResources, isCriticalRoute } from '../utils/criticalRoutes';
+import ThemeExample from './ThemeExample';
 
 const LoadingFallback = () => (
   <div style={{ 
@@ -58,7 +59,10 @@ const RouteChangeHandler = () => {
 };
 
 const AppContent = () => {
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    const savedTheme = localStorage.getItem('theme');
+    return savedTheme === 'dark';
+  });
   const [showPerformance, setShowPerformance] = useState(false);
   const location = useLocation();
 
@@ -74,8 +78,12 @@ const AppContent = () => {
     }
   }, []);
 
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
+  useEffect(() => {
+    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+  }, [isDarkMode]);
+
+  const handleThemeChange = (checked) => {
+    setIsDarkMode(checked);
   };
 
   const togglePerformance = () => {
@@ -88,13 +96,7 @@ const AppContent = () => {
         <MainLayout>
           <RouteChangeHandler />
           <div style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 1000 }}>
-            <Button
-              type="primary"
-              onClick={toggleTheme}
-              style={{ marginRight: '8px' }}
-            >
-              {isDarkMode ? '🌞' : '🌙'}
-            </Button>
+            <ThemeExample isDarkMode={isDarkMode} onThemeChange={handleThemeChange} />
             <Button
               type="primary"
               icon={<LineChartOutlined />}

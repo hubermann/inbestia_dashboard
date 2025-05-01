@@ -84,3 +84,23 @@ Seguir convenciones de código
 Documentar cambios
 Mantener estructura clara
 Implementar pruebas automatizadas
+
+
+/index (dashboard)
+
+Componentes de Métricas y Estado:
+Statistic y Card para mostrar KPIs importantes
+Progress y Gauge para indicadores de salud
+Alert para notificaciones de estado
+Componentes de Datos y Tablas:
+Table con ordenamiento y filtros para datos de proveedores
+List para logs y eventos recientes
+Descriptions para detalles de configuración
+Componentes de Visualización:
+Gráficos usando @ant-design/charts
+Timeline para historial de eventos
+Badge para indicadores de estado
+Componentes de Interacción:
+Form para configuraciones
+Select y DatePicker para filtros
+Modal y Drawer para detalles

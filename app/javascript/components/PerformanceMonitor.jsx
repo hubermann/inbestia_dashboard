@@ -1,188 +1,138 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Row, Col, Statistic, Alert } from 'antd';
-import { onCLS, onFID, onLCP, onTTFB } from 'web-vitals';
-import * as Sentry from '@sentry/react';
-import { BrowserTracing } from '@sentry/tracing';
-import { LoadingOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import { Card, Statistic, Row, Col, Table, Typography } from 'antd';
+import { onCLS, onFID, onLCP } from 'web-vitals';
 
-// Inicializar Sentry
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
-  integrations: [new BrowserTracing()],
-  tracesSampleRate: 1.0,
-  environment: process.env.NODE_ENV
-});
-
-const MetricCard = ({ title, value, threshold, unit = 'ms', loading }) => {
-  const isGood = value <= threshold;
-  const icon = loading ? <LoadingOutlined /> : 
-               isGood ? <CheckCircleOutlined style={{ color: '#52c41a' }} /> :
-                       <CloseCircleOutlined style={{ color: '#f5222d' }} />;
-
-  return (
-    <Card size="small" title={title}>
-      <Statistic
-        value={value}
-        suffix={unit}
-        prefix={icon}
-        valueStyle={{ color: loading ? '#1890ff' : isGood ? '#52c41a' : '#f5222d' }}
-      />
-    </Card>
-  );
-};
+const { Title } = Typography;
 
 const PerformanceMonitor = () => {
   const [metrics, setMetrics] = useState({
-    cls: { value: null, loading: true },
-    fid: { value: null, loading: true },
-    lcp: { value: null, loading: true },
-    ttfb: { value: null, loading: true }
+    cls: null,
+    fid: null,
+    lcp: null,
+    navigationTimes: [],
+    resourceTimes: [],
   });
 
-  const [errors, setErrors] = useState([]);
-
   useEffect(() => {
-    // Monitorear Core Web Vitals
-    onCLS(metric => {
-      setMetrics(prev => ({
+    // Monitorear Web Vitals
+    onCLS((metric) => setMetrics((prev) => ({ ...prev, cls: metric.value })));
+    onFID((metric) => setMetrics((prev) => ({ ...prev, fid: metric.value })));
+    onLCP((metric) => setMetrics((prev) => ({ ...prev, lcp: metric.value })));
+
+    // Monitorear tiempos de navegación
+    const navigationEntry = performance.getEntriesByType('navigation')[0];
+    if (navigationEntry) {
+      setMetrics((prev) => ({
         ...prev,
-        cls: { value: metric.value * 1000, loading: false }
+        navigationTimes: [
+          {
+            key: 'domComplete',
+            metric: 'DOM Complete',
+            value: navigationEntry.domComplete,
+          },
+          {
+            key: 'loadEvent',
+            metric: 'Load Event',
+            value: navigationEntry.loadEventEnd,
+          },
+        ],
       }));
-      Sentry.captureMessage('CLS Update', {
-        level: 'info',
-        extra: { cls: metric.value }
-      });
-    });
-
-    onFID(metric => {
-      setMetrics(prev => ({
-        ...prev,
-        fid: { value: metric.value, loading: false }
-      }));
-      Sentry.captureMessage('FID Update', {
-        level: 'info',
-        extra: { fid: metric.value }
-      });
-    });
-
-    onLCP(metric => {
-      setMetrics(prev => ({
-        ...prev,
-        lcp: { value: metric.value, loading: false }
-      }));
-      Sentry.captureMessage('LCP Update', {
-        level: 'info',
-        extra: { lcp: metric.value }
-      });
-    });
-
-    onTTFB(metric => {
-      setMetrics(prev => ({
-        ...prev,
-        ttfb: { value: metric.value, loading: false }
-      }));
-      Sentry.captureMessage('TTFB Update', {
-        level: 'info',
-        extra: { ttfb: metric.value }
-      });
-    });
-
-    // Monitorear errores de JavaScript
-    const errorHandler = (event) => {
-      const error = {
-        message: event.message,
-        source: event.filename,
-        lineno: event.lineno,
-        colno: event.colno,
-        timestamp: new Date().toISOString()
-      };
-      
-      setErrors(prev => [...prev, error]);
-      Sentry.captureException(event.error);
-    };
-
-    window.addEventListener('error', errorHandler);
+    }
 
     // Monitorear recursos
-    const observer = new PerformanceObserver((list) => {
-      list.getEntries().forEach((entry) => {
-        if (entry.initiatorType === 'resource') {
-          Sentry.addBreadcrumb({
-            category: 'resource',
-            message: `Resource loaded: ${entry.name}`,
-            data: {
-              duration: entry.duration,
-              size: entry.transferSize,
-              type: entry.initiatorType
-            }
-          });
-        }
-      });
-    });
-
-    observer.observe({ entryTypes: ['resource'] });
-
-    return () => {
-      window.removeEventListener('error', errorHandler);
-      observer.disconnect();
-    };
+    const resourceEntries = performance.getEntriesByType('resource');
+    setMetrics((prev) => ({
+      ...prev,
+      resourceTimes: resourceEntries.map((entry, index) => ({
+        key: index,
+        name: entry.name.split('/').pop(),
+        duration: Math.round(entry.duration),
+        size: entry.transferSize,
+        type: entry.initiatorType,
+      })),
+    }));
   }, []);
+
+  const resourceColumns = [
+    {
+      title: 'Recurso',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: 'Duración (ms)',
+      dataIndex: 'duration',
+      key: 'duration',
+      sorter: (a, b) => a.duration - b.duration,
+    },
+    {
+      title: 'Tamaño (bytes)',
+      dataIndex: 'size',
+      key: 'size',
+      sorter: (a, b) => a.size - b.size,
+    },
+    {
+      title: 'Tipo',
+      dataIndex: 'type',
+      key: 'type',
+    },
+  ];
 
   return (
     <div className="performance-monitor">
-      <h2>Performance Monitoring</h2>
-      
-      <Row gutter={[16, 16]}>
-        <Col span={6}>
-          <MetricCard
-            title="Cumulative Layout Shift"
-            value={metrics.cls.value}
-            threshold={100}
-            unit=""
-            loading={metrics.cls.loading}
-          />
+      <Title level={3}>Métricas Web Vitals</Title>
+      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
+        <Col span={8}>
+          <Card>
+            <Statistic
+              title="CLS"
+              value={metrics.cls?.toFixed(3) || 'N/A'}
+              suffix="px"
+            />
+          </Card>
         </Col>
-        <Col span={6}>
-          <MetricCard
-            title="First Input Delay"
-            value={metrics.fid.value}
-            threshold={100}
-            loading={metrics.fid.loading}
-          />
+        <Col span={8}>
+          <Card>
+            <Statistic
+              title="FID"
+              value={metrics.fid?.toFixed(1) || 'N/A'}
+              suffix="ms"
+            />
+          </Card>
         </Col>
-        <Col span={6}>
-          <MetricCard
-            title="Largest Contentful Paint"
-            value={metrics.lcp.value}
-            threshold={2500}
-            loading={metrics.lcp.loading}
-          />
-        </Col>
-        <Col span={6}>
-          <MetricCard
-            title="Time to First Byte"
-            value={metrics.ttfb.value}
-            threshold={600}
-            loading={metrics.ttfb.loading}
-          />
+        <Col span={8}>
+          <Card>
+            <Statistic
+              title="LCP"
+              value={metrics.lcp?.toFixed(1) || 'N/A'}
+              suffix="ms"
+            />
+          </Card>
         </Col>
       </Row>
 
-      {errors.length > 0 && (
-        <div className="error-log mt-4">
-          <h3>Error Log</h3>
-          {errors.map((error, index) => (
-            <Alert
-              key={index}
-              message={error.message}
-              description={`${error.source}:${error.lineno}:${error.colno}`}
-              type="error"
-              showIcon
-              className="mb-2"
-            />
-          ))}
-        </div>
-      )}
+      <Title level={3}>Tiempos de Navegación</Title>
+      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
+        {metrics.navigationTimes.map((item) => (
+          <Col span={12} key={item.key}>
+            <Card>
+              <Statistic
+                title={item.metric}
+                value={item.value.toFixed(1)}
+                suffix="ms"
+              />
+            </Card>
+          </Col>
+        ))}
+      </Row>
+
+      <Title level={3}>Recursos Cargados</Title>
+      <Table
+        columns={resourceColumns}
+        dataSource={metrics.resourceTimes}
+        size="small"
+        scroll={{ y: 300 }}
+      />
     </div>
   );
 };
