@@ -192,7 +192,7 @@ const App = () => {
             </Space>
           </Header>
           <Content style={{ margin: '16px 16px' }}>
-            <ContentSection title="Estado del Sistema">
+            <ContentSection title="Estado del Sistema :)">
               <p>Vista general de los proveedores y sus estados actuales.</p>
               <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '24px' }}>
                 {['Alpha Vantage', 'Yahoo Finance', 'Polygon.io'].map((provider) => (
