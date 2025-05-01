@@ -1,0 +1,25 @@
+<div class="bg-white rounded-2xl shadow p-6 mb-6">
+  <h2 class="text-xl font-semibold text-gray-800 mb-2">Estado de los Proveedores</h2>
+  <p class="text-sm text-gray-600 mb-6">Monitoreo en tiempo real de proveedores de datos financieros</p>
+  
+  <div id="provider-cards-container">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <% @providers.each do |provider| %>
+        <%= render(Dashboard::ProviderCardComponent.new(
+          provider: provider,
+          provider_metrics: @provider_metrics[provider.id]
+        )) %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('turbo:load', function() {
+    const container = document.getElementById('provider-cards-container');
+    // Si la aplicación React está montada como SPA, podemos usar esto para notificarle
+    if (window.appEvents) {
+      window.appEvents.emit('providerCardsLoaded', container);
+    }
+  });
+</script>

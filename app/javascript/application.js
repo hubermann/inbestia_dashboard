@@ -1,6 +1,7 @@
 // Entry point for the build script in your package.json
 import "@hotwired/turbo-rails"
 import "./controllers"
+import "./provider_card_mounter"
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import { ConfigProvider, Layout, Menu, Switch, theme, Button, Dropdown, Avatar, Space, Divider, Row, Col, Card, Statistic, Progress, Table, Tabs, Badge, Typography, Tag } from 'antd';
