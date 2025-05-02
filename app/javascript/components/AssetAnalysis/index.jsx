@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+// Ya no usamos react-router-dom dentro del componente
 import { 
   Card, 
   Row, 
@@ -35,8 +35,10 @@ const { Title, Text, Paragraph } = Typography;
 const { Option } = Select;
 const { TabPane } = Tabs;
 
-const AssetAnalysis = () => {
-  const { id } = useParams(); // Obtener el id de la URL
+const AssetAnalysis = ({ initialSymbol }) => {
+  // Obtener el símbolo de la URL manualmente
+  const urlParts = window.location.pathname.split('/');
+  const id = urlParts.length > 2 ? urlParts[2] : null;
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState(null);
@@ -45,13 +47,17 @@ const AssetAnalysis = () => {
   const chartRef = useRef(null);
   const chartInstance = useRef(null);
 
-  // Verificar si hay un símbolo en la URL
+  // Verificar si hay un símbolo en la URL o pasado como prop
   useEffect(() => {
-    if (id) {
-      form.setFieldsValue({ symbol: id });
-      handleAnalysis({ symbol: id, timeframe: 'daily', include_fundamental: true });
+    // Intentar obtener un símbolo para analizar
+    const symbolToAnalyze = id || initialSymbol;
+    
+    if (symbolToAnalyze) {
+      console.log('Analizando símbolo:', symbolToAnalyze);
+      form.setFieldsValue({ symbol: symbolToAnalyze });
+      handleAnalysis({ symbol: symbolToAnalyze, timeframe: 'daily', include_fundamental: true });
     }
-  }, [id, form]);
+  }, [id, initialSymbol, form]);
 
   // Efecto para inicializar el gráfico cuando cambian los datos históricos
   useEffect(() => {

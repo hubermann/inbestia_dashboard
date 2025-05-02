@@ -2,6 +2,8 @@ class AnalysisController < ApplicationController
   # Usar el layout principal de la aplicación
   layout 'application'
   
+  # Asegurarse de que no hay redirección o renderización personalizada
+  
   def index
     # Configurar variables para la vista
     @page_title = "Análisis de Activos - inBestia Dashboard"

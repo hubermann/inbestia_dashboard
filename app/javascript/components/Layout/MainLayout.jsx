@@ -264,7 +264,9 @@ const MainLayout = ({ children, isDarkMode, onThemeChange }) => {
               minHeight: 280,
             }}
           >
-            {children}
+            <div id="main-content-container">
+              {children}
+            </div>
           </div>
         </Content>
         <Footer style={{ 
