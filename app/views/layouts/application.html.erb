@@ -129,8 +129,8 @@
 </head>
 
 <body>
+  <!-- React se montará aquí, en todas las páginas -->
   <div id="react-app">
-    <!-- React se montará aquí, en todas las páginas incluida la de análisis -->
     <div style="display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column;">
       <div style="text-align: center; margin-bottom: 24px;">
         <div style="display: inline-flex; align-items: center; justify-content: center; background-color: #1677ff; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 24px;">
@@ -147,10 +147,7 @@
     </div>
   </div>
 
-  <!-- Content from specific views -->
-  <%= yield %>
-
-  <!-- Scripts específicos de cada página -->
+  <!-- Los scripts específicos de cada página -->
   <%= yield :page_scripts %>
 
   <% if Rails.env.development? %>

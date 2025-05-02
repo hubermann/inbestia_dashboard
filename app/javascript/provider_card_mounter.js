@@ -1,30 +1,9 @@
-import React from 'react';
-import ReactDOM from 'react-dom';
-import { ConfigProvider } from 'antd';
-import ProviderCard from './components/Dashboard/ProviderCard';
+// Este archivo se mantiene para evitar errores de importación, pero ya no se utiliza
+// Todo el manejo de provider cards ahora se hace directamente en la aplicación principal
 
-// Función global para renderizar ProviderCards
-window.renderProviderCard = (container, providerData) => {
-  if (!container) return;
-  
-  ReactDOM.render(
-    <ConfigProvider>
-      <ProviderCard {...providerData} />
-    </ConfigProvider>,
-    container
-  );
+console.log('El montador de provider cards está obsoleto. Usando la integración directa en la aplicación principal.');
+
+// Definir una función vacía para evitar errores si algo intenta llamarla
+window.renderProviderCard = function(container, providerData) {
+  console.warn('renderProviderCard está obsoleto. La página debe recargarse para usar el nuevo enfoque integrado.');
 };
-
-// Mount all provider cards on page load
-document.addEventListener('DOMContentLoaded', () => {
-  const providerCardContainers = document.querySelectorAll('.provider-card-container');
-  
-  providerCardContainers.forEach(container => {
-    try {
-      const providerData = JSON.parse(container.getAttribute('data-provider-data'));
-      window.renderProviderCard(container, providerData);
-    } catch (error) {
-      console.error('Error mounting Provider Card:', error);
-    }
-  });
-});
