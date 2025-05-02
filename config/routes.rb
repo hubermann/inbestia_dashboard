@@ -45,6 +45,12 @@ Rails.application.routes.draw do
     end
   end
   
+  # Rutas para Análisis de Activos
+  resources :analysis, only: [:index, :show]
+  
+  # Asset Analysis - Solo endpoint API
+  post '/api/v1/asset_analysis/analyze', to: 'asset_analysis#analyze'
+  
   # Admin namespace
   namespace :admin do
     resources :sync, only: [:index, :create]

@@ -3,6 +3,118 @@ class ApiClient
     @use_mock = Rails.application.config.respond_to?(:use_mock_api) && Rails.application.config.use_mock_api
   end
   
+  def analyze_asset(symbol, timeframe: 'daily', include_fundamental: false)
+    if @use_mock
+      {
+        success: true,
+        data: {
+          'symbol' => symbol,
+          'timeframe' => timeframe,
+          'score' => rand(30..95),
+          'technical_score' => rand(30..95),
+          'fundamental_score' => include_fundamental ? rand(30..95) : nil,
+          'trend_score' => rand(30..95),
+          'momentum_score' => rand(30..95),
+          'volatility_score' => rand(30..95),
+          'volume_score' => rand(30..95),
+          'suggested_operation' => ['buy', 'sell', 'hold'].sample,
+          'explanation' => "Este es un análisis automático de #{symbol} basado en datos de múltiples proveedores. " + 
+                          "El activo muestra una tendencia #{['alcista', 'bajista', 'lateral'].sample} con momentum #{['fuerte', 'débil', 'moderado'].sample}. " +
+                          "La volatilidad es #{['alta', 'baja', 'moderada'].sample} y el volumen es #{['alto', 'bajo', 'moderado'].sample}.",
+          'strengths' => [
+            "Buen momentum en el corto plazo",
+            "Tendencia alcista sostenida",
+            "Volumen consistente"
+          ],
+          'weaknesses' => [
+            "Alta volatilidad reciente",
+            "Resistencia técnica cercana",
+            "Divergencia en indicadores"
+          ],
+          'provider_data' => [
+            {
+              'name' => 'Alpha Vantage',
+              'score' => rand(30..95),
+              'technical_score' => rand(30..95),
+              'fundamental_score' => include_fundamental ? rand(30..95) : nil,
+              'suggested_operation' => ['buy', 'sell', 'hold'].sample
+            },
+            {
+              'name' => 'Yahoo Finance',
+              'score' => rand(30..95),
+              'technical_score' => rand(30..95),
+              'fundamental_score' => include_fundamental ? rand(30..95) : nil,
+              'suggested_operation' => ['buy', 'sell', 'hold'].sample
+            },
+            {
+              'name' => 'Polygon.io',
+              'score' => rand(30..95),
+              'technical_score' => rand(30..95),
+              'fundamental_score' => include_fundamental ? rand(30..95) : nil,
+              'suggested_operation' => ['buy', 'sell', 'hold'].sample
+            }
+          ]
+        }
+      }
+    else
+      # En producción, aquí harías la llamada a la API real
+      begin
+        # Llamada a la API real de inBestia
+        # response = Faraday.post(
+        #   "#{ENV['API_BASE_URL']}/api/v1/analyze",
+        #   {
+        #     symbol: symbol,
+        #     timeframe: timeframe,
+        #     include_fundamental: include_fundamental
+        #   }.to_json,
+        #   { 'Content-Type' => 'application/json' }
+        # )
+        # data = JSON.parse(response.body)
+        # { success: response.status == 200, data: data }
+        
+        # Por ahora, usamos datos simulados
+        analyze_asset_mock(symbol, timeframe, include_fundamental)
+      rescue => e
+        Rails.logger.error("Error analyzing asset: #{e.message}")
+        { success: false, error: e.message, data: {} }
+      end
+    end
+  end
+  
+  def get_historical_data(symbol, timeframe: 'daily', limit: 90)
+    if @use_mock
+      {
+        success: true,
+        data: {
+          'symbol' => symbol,
+          'timeframe' => timeframe,
+          'data' => generate_historical_data(limit)
+        }
+      }
+    else
+      # En producción, aquí harías la llamada a la API real
+      begin
+        # Implementación real
+        # response = Faraday.post(...)
+        
+        # Por ahora, usamos datos simulados
+        get_historical_data_mock(symbol, timeframe, limit)
+      rescue => e
+        Rails.logger.error("Error fetching historical data: #{e.message}")
+        { success: false, error: e.message, data: {} }
+      end
+    end
+  end
+  
+  def get_financial_scores(top_n: 10)
+    if @use_mock
+      MockDataService.financial_scores(top_n)
+    else
+      # En producción, llamada a la API real
+      MockDataService.financial_scores(top_n)
+    end
+  end
+  
   def get_provider_status
     if @use_mock
       {
@@ -174,6 +286,99 @@ class ApiClient
   private
   
   # Estos métodos son para simular llamadas reales a la API cuando no usamos mock completo
+  
+  def analyze_asset_mock(symbol, timeframe, include_fundamental)
+    {
+      success: true,
+      data: {
+        'symbol' => symbol,
+        'timeframe' => timeframe,
+        'score' => rand(30..95),
+        'technical_score' => rand(30..95),
+        'fundamental_score' => include_fundamental ? rand(30..95) : nil,
+        'trend_score' => rand(30..95),
+        'momentum_score' => rand(30..95),
+        'volatility_score' => rand(30..95),
+        'volume_score' => rand(30..95),
+        'suggested_operation' => ['buy', 'sell', 'hold'].sample,
+        'explanation' => "Este es un análisis automático de #{symbol} basado en datos de múltiples proveedores. " + 
+                      "El activo muestra una tendencia #{['alcista', 'bajista', 'lateral'].sample} con momentum #{['fuerte', 'débil', 'moderado'].sample}. " +
+                      "La volatilidad es #{['alta', 'baja', 'moderada'].sample} y el volumen es #{['alto', 'bajo', 'moderado'].sample}.",
+        'strengths' => [
+          "Buen momentum en el corto plazo",
+          "Tendencia alcista sostenida",
+          "Volumen consistente"
+        ],
+        'weaknesses' => [
+          "Alta volatilidad reciente",
+          "Resistencia técnica cercana",
+          "Divergencia en indicadores"
+        ],
+        'provider_data' => [
+          {
+            'name' => 'Alpha Vantage',
+            'score' => rand(30..95),
+            'technical_score' => rand(30..95),
+            'fundamental_score' => include_fundamental ? rand(30..95) : nil,
+            'suggested_operation' => ['buy', 'sell', 'hold'].sample
+          },
+          {
+            'name' => 'Yahoo Finance',
+            'score' => rand(30..95),
+            'technical_score' => rand(30..95),
+            'fundamental_score' => include_fundamental ? rand(30..95) : nil,
+            'suggested_operation' => ['buy', 'sell', 'hold'].sample
+          },
+          {
+            'name' => 'Polygon.io',
+            'score' => rand(30..95),
+            'technical_score' => rand(30..95),
+            'fundamental_score' => include_fundamental ? rand(30..95) : nil,
+            'suggested_operation' => ['buy', 'sell', 'hold'].sample
+          }
+        ]
+      }
+    }
+  end
+  
+  def get_historical_data_mock(symbol, timeframe, limit)
+    {
+      success: true,
+      data: {
+        'symbol' => symbol,
+        'timeframe' => timeframe,
+        'data' => generate_historical_data(limit)
+      }
+    }
+  end
+  
+  def generate_historical_data(limit)
+    base_price = rand(50..500)
+    current_price = base_price
+    
+    data = []
+    limit.times do |i|
+      date = Date.today - (limit - i).days
+      # Simulamos movimiento aleatorio de precios
+      current_price = current_price * (1 + (rand(-3.0..3.0) / 100.0))
+      open = current_price * (1 + (rand(-1.0..1.0) / 100.0))
+      high = [open, current_price].max * (1 + (rand(0.0..1.5) / 100.0))
+      low = [open, current_price].min * (1 - (rand(0.0..1.5) / 100.0))
+      volume = rand(100000..10000000)
+      
+      data << {
+        'timestamp' => date.to_time.to_i,
+        'date' => date.to_s,
+        'open' => open.round(2),
+        'high' => high.round(2),
+        'low' => low.round(2),
+        'close' => current_price.round(2),
+        'volume' => volume
+      }
+    end
+    
+    data
+  end
   def get_provider_status_mock
     {
       success: true,

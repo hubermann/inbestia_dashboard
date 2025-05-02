@@ -2,6 +2,7 @@
 import "@hotwired/turbo-rails"
 import "./controllers"
 import "./provider_card_mounter"
+import "./asset_analysis_mounter" // Importar el montador de análisis de activos
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import { ConfigProvider, Layout, Menu, Switch, theme, Button, Dropdown, Avatar, Space, Divider, Row, Col, Card, Statistic, Progress, Table, Tabs, Badge, Typography, Tag } from 'antd';
@@ -834,11 +835,21 @@ const App = () => {
 
   // Renderizar el contenido según la pestaña activa
   const renderContent = () => {
+    // Si estamos en la página de análisis, proporciona un contenedor para el componente de análisis
+    if (window.location.pathname === '/analysis') {
+      // Activar el tab correcto
+      setActiveTab('/analysis');
+      // Devolver un contenedor transparente para que el componente de análisis se muestre
+      return <div id="analysis-content-container" style={{ width: '100%', height: '100%' }}></div>;
+    }
+    
     switch (activeTab) {
       case '/dashboard':
         return <DashboardAnalysis isDarkMode={isDarkMode} />;
       case '/analysis':
-        return <div>Análisis de Activos</div>;
+        // Solo navegar a la página de análisis
+        window.location.href = '/analysis';
+        return null;
       case '/compare':
         return <div>Comparador de Activos</div>;
       case '/historical':
@@ -1005,9 +1016,44 @@ const showError = (message, error = null) => {
   }
 };
 
+// Función para manejar la navegación del menú
+const handleMenuNavigation = (event) => {
+  const target = event.target.closest('a, .ant-menu-item');
+  if (target) {
+    // Si es un elemento del menú con key=/analysis o un enlace a /analysis
+    if ((target.getAttribute('data-key') === '/analysis' || 
+         (target.getAttribute('href') && target.getAttribute('href') === '/analysis')) && 
+        window.location.pathname !== '/analysis') {
+      // Usar un enfoque simple de redirección
+      window.location.href = '/analysis';
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+};
+
 // Montar React cuando el documento esté listo
 document.addEventListener('DOMContentLoaded', () => {
   console.log('DOM cargado, intentando montar React...');
+  
+  // Agregar manejador de eventos para la navegación
+  document.body.addEventListener('click', handleMenuNavigation);
+  
+  // Agregar listener para eventos popstate
+  window.addEventListener('popstate', (event) => {
+    // Actualizaciones necesarias para el estado de navegación
+    if (window.location.pathname === '/analysis') {
+      console.log('En página de análisis, no se montará el contenedor React principal');
+      // No hacer nada si estamos en la página de análisis
+      return;
+    }
+  });
+  
+  // Si estamos en la página de análisis, montar React pero no interferir con el componente de análisis
+  const isAnalysisPage = window.location.pathname === '/analysis';
+  if (isAnalysisPage) {
+    console.log('En página de análisis, montando layout principal y preparando para el componente de análisis');
+  }
   
   const container = document.getElementById('react-app');
   

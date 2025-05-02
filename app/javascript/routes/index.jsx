@@ -59,6 +59,17 @@ export const routes = [
     },
   },
   {
+    path: '/analysis/:id',
+    element: AssetAnalysis ? <AssetAnalysis /> : <NotImplemented />,
+    meta: {
+      title: 'Análisis de Activos',
+      icon: <StockOutlined />,
+      requiresAuth: true,
+      priority: 'high',
+      hideInMenu: true,
+    },
+  },
+  {
     path: '/compare',
     element: AssetComparison ? <AssetComparison /> : <NotImplemented />,
     meta: {

@@ -1,0 +1,31 @@
+<!-- Este div lo usará el layout principal para montar el componente de análisis -->
+<div id="asset-analysis-mount-point" style="display: none;"></div>
+
+<% content_for :page_scripts do %>
+  <!-- Chart.js para gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Esperar a que la aplicación principal se monte
+      setTimeout(() => {
+        // Buscar el contenedor donde se montará el componente de análisis
+        const container = document.getElementById('analysis-content-container') || document.createElement('div');
+        if (!container.parentNode) {
+          document.body.appendChild(container);
+        }
+        
+        const symbol = '<%= @symbol if defined?(@symbol) %>';
+        
+        // Montar el componente de análisis
+        if (window.mountAssetAnalysis) {
+          console.log('Montando componente de análisis en:', container);
+          window.mountAssetAnalysis(container, symbol);
+        } else {
+          console.error('mountAssetAnalysis not found');
+          container.innerHTML = '<div style="color: red; padding: 20px;">Error: No se pudo cargar el componente de análisis. Por favor, recarga la página o contacta a soporte.</div>';
+        }
+      }, 500); // Esperar a que React principal se monte
+    });
+  </script>
+<% end %>

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams } from 'react-router-dom';
 import { 
   Card, 
   Row, 
@@ -15,7 +16,9 @@ import {
   Empty,
   Alert,
   Tabs,
-  Statistic
+  Statistic,
+  Table,
+  Space
 } from 'antd';
 import {
   SearchOutlined,
@@ -23,7 +26,9 @@ import {
   LineChartOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
-  CloseCircleOutlined
+  CloseCircleOutlined,
+  ArrowUpOutlined,
+  ArrowDownOutlined
 } from '@ant-design/icons';
 
 const { Title, Text, Paragraph } = Typography;
@@ -31,10 +36,92 @@ const { Option } = Select;
 const { TabPane } = Tabs;
 
 const AssetAnalysis = () => {
+  const { id } = useParams(); // Obtener el id de la URL
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState(null);
+  const [historicalData, setHistoricalData] = useState(null);
   const [error, setError] = useState(null);
+  const chartRef = useRef(null);
+  const chartInstance = useRef(null);
+
+  // Verificar si hay un símbolo en la URL
+  useEffect(() => {
+    if (id) {
+      form.setFieldsValue({ symbol: id });
+      handleAnalysis({ symbol: id, timeframe: 'daily', include_fundamental: true });
+    }
+  }, [id, form]);
+
+  // Efecto para inicializar el gráfico cuando cambian los datos históricos
+  useEffect(() => {
+    if (historicalData && historicalData.data && historicalData.data.length > 0 && chartRef.current) {
+      // Destruir el gráfico anterior si existe
+      if (chartInstance.current) {
+        chartInstance.current.destroy();
+      }
+      
+      const ctx = chartRef.current.getContext('2d');
+      
+      // Preparar los datos para Chart.js
+      const labels = historicalData.data.map(item => item.date);
+      const prices = historicalData.data.map(item => item.close);
+      
+      // Crear un nuevo gráfico
+      if (window.Chart) {
+        chartInstance.current = new window.Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Precio de cierre',
+              data: prices,
+              fill: false,
+              borderColor: 'rgb(75, 192, 192)',
+              tension: 0.1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top'
+              },
+              tooltip: {
+                mode: 'index',
+                intersect: false
+              }
+            },
+            scales: {
+              x: {
+                ticks: {
+                  maxTicksLimit: 10
+                }
+              }
+            },
+            elements: {
+              line: {
+                tension: 0.3
+              },
+              point: {
+                radius: 0,
+                hoverRadius: 5
+              }
+            }
+          }
+        });
+      }
+    }
+    
+    // Limpiar el gráfico cuando el componente se desmonte
+    return () => {
+      if (chartInstance.current) {
+        chartInstance.current.destroy();
+      }
+    };
+  }, [historicalData]);
 
   // Función para manejar el análisis del activo
   const handleAnalysis = async (values) => {
@@ -42,32 +129,24 @@ const AssetAnalysis = () => {
     setError(null);
     
     try {
-      // En producción, este sería un llamado a la API real
-      // const response = await fetch('/api/v1/analyze', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(values)
-      // });
+      // Llamar a la API
+      const response = await fetch('/api/v1/asset_analysis/analyze', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify(values)
+      });
       
-      // Simular respuesta de API
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const data = await response.json();
       
-      // Datos simulados para el análisis
-      const mockResult = {
-        symbol: values.symbol,
-        timeframe: values.timeframe,
-        score: 7.8,
-        technical_score: 7.5,
-        fundamental_score: values.include_fundamental ? 8.2 : null,
-        trend_score: 7.2,
-        momentum_score: 8.1,
-        volatility_score: 6.8,
-        volume_score: 7.9,
-        suggested_operation: 'Comprar',
-        explanation: `El análisis técnico muestra una tendencia alcista sólida para ${values.symbol} en el timeframe ${values.timeframe}. Los indicadores de momento son positivos, con el RSI en nivel de 68, sugiriendo un impulso alcista pero sin llegar a sobrecompra. ${values.include_fundamental ? 'El análisis fundamental muestra fundamentos sólidos con crecimiento en ingresos y utilidades.' : ''} Se recomienda considerar una posición de compra con stop loss en soporte clave.`
-      };
-      
-      setAnalysisResult(mockResult);
+      if (data.success) {
+        setAnalysisResult(data.analysis);
+        setHistoricalData(data.historical);
+      } else {
+        setError(data.error || 'Ocurrió un error al analizar el activo');
+      }
     } catch (err) {
       console.error('Error analyzing asset:', err);
       setError('Ocurrió un error al analizar el activo. Por favor intenta nuevamente.');
@@ -79,18 +158,17 @@ const AssetAnalysis = () => {
   // Función para renderizar una puntuación con color según su valor
   const renderScore = (score, title) => {
     let color = 'blue';
-    if (score >= 8) color = 'green';
-    else if (score >= 6) color = 'blue';
-    else if (score >= 4) color = 'orange';
+    if (score >= 70) color = 'green';
+    else if (score >= 40) color = 'orange';
     else color = 'red';
     
     return (
       <Card size="small" title={title} style={{ marginBottom: '16px' }}>
         <Progress
-          percent={score * 10}
-          status={score >= 6 ? 'active' : 'exception'}
+          percent={score}
+          status={score >= 60 ? 'active' : 'exception'}
           strokeColor={color}
-          format={() => <span style={{ fontSize: '16px' }}>{score.toFixed(1)}</span>}
+          format={() => <span style={{ fontSize: '16px' }}>{score}</span>}
         />
       </Card>
     );
@@ -99,15 +177,144 @@ const AssetAnalysis = () => {
   // Renderizar el ícono de recomendación según el valor
   const renderOperationIcon = (operation) => {
     switch (operation) {
-      case 'Comprar':
+      case 'buy':
         return <CheckCircleOutlined style={{ color: 'green' }} />;
-      case 'Mantener':
+      case 'hold':
         return <ExclamationCircleOutlined style={{ color: 'orange' }} />;
-      case 'Vender':
+      case 'sell':
         return <CloseCircleOutlined style={{ color: 'red' }} />;
       default:
         return null;
     }
+  };
+  
+  // Función para el gráfico de línea con datos históricos
+  const renderPriceChart = () => {
+    if (!historicalData || !historicalData.data || historicalData.data.length === 0) {
+      return (
+        <div style={{ textAlign: 'center', padding: '50px 0' }}>
+          <LineChartOutlined style={{ fontSize: '48px', color: '#bfbfbf' }} />
+          <p>No hay datos históricos disponibles</p>
+        </div>
+      );
+    }
+
+    // Chart.js se inicializará en el useEffect con la referencia al canvas
+    return (
+      <canvas ref={chartRef} style={{ width: '100%', height: '100%' }} />
+    );
+  };
+  
+  // Función para renderizar el desglose de puntuaciones como radar
+  const renderScoreBreakdown = () => {
+    if (!analysisResult) return null;
+    
+    return (
+      <Row gutter={16}>
+        <Col span={12}>
+          {renderScore(analysisResult.technical_score, 'Técnico')}
+          {renderScore(analysisResult.trend_score, 'Tendencia')}
+          {renderScore(analysisResult.momentum_score, 'Momento')}
+        </Col>
+        <Col span={12}>
+          {analysisResult.fundamental_score && 
+            renderScore(analysisResult.fundamental_score, 'Fundamental')}
+          {renderScore(analysisResult.volatility_score, 'Volatilidad')}
+          {renderScore(analysisResult.volume_score, 'Volumen')}
+        </Col>
+      </Row>
+    );
+  };
+  
+  // Función para renderizar la tabla de datos multi-provider
+  const renderMultiProviderTable = () => {
+    if (!analysisResult || !analysisResult.provider_data) return null;
+    
+    const columns = [
+      {
+        title: 'Proveedor',
+        dataIndex: 'name',
+        key: 'name',
+      },
+      {
+        title: 'Puntuación',
+        dataIndex: 'score',
+        key: 'score',
+        render: score => (
+          <span>
+            {score}
+          </span>
+        ),
+      },
+      {
+        title: 'Técnico',
+        dataIndex: 'technical_score',
+        key: 'technical_score',
+      },
+      {
+        title: 'Fundamental',
+        dataIndex: 'fundamental_score',
+        key: 'fundamental_score',
+        render: value => value || '-',
+      },
+      {
+        title: 'Operación',
+        dataIndex: 'suggested_operation',
+        key: 'suggested_operation',
+        render: op => {
+          const text = op === 'buy' ? 'Comprar' : op === 'sell' ? 'Vender' : 'Mantener';
+          const color = op === 'buy' ? 'green' : op === 'sell' ? 'red' : 'orange';
+          return <Tag color={color}>{text}</Tag>;
+        },
+      },
+    ];
+    
+    // Agregar fila de reconciliado
+    const dataSource = [...analysisResult.provider_data, {
+      key: 'reconciled',
+      name: 'Reconciliado',
+      score: analysisResult.score,
+      technical_score: analysisResult.technical_score,
+      fundamental_score: analysisResult.fundamental_score,
+      suggested_operation: analysisResult.suggested_operation
+    }];
+    
+    return (
+      <Table 
+        columns={columns} 
+        dataSource={dataSource}
+        rowKey="name"
+        pagination={false}
+        size="small"
+      />
+    );
+  };
+  
+  // Función para renderizar fortalezas y debilidades
+  const renderStrengthsWeaknesses = () => {
+    if (!analysisResult) return null;
+    
+    return (
+      <Card title="Fortalezas y Debilidades">
+        <div>
+          <Title level={5} style={{ color: 'green' }}>Fortalezas</Title>
+          <ul>
+            {analysisResult.strengths && analysisResult.strengths.map((strength, index) => (
+              <li key={`strength-${index}`}>{strength}</li>
+            ))}
+          </ul>
+        </div>
+        <Divider />
+        <div>
+          <Title level={5} style={{ color: 'red' }}>Debilidades</Title>
+          <ul>
+            {analysisResult.weaknesses && analysisResult.weaknesses.map((weakness, index) => (
+              <li key={`weakness-${index}`}>{weakness}</li>
+            ))}
+          </ul>
+        </div>
+      </Card>
+    );
   };
 
   return (
@@ -118,7 +325,7 @@ const AssetAnalysis = () => {
       <Card style={{ marginBottom: '24px' }}>
         <Form
           form={form}
-          layout="vertical"
+          layout="horizontal"
           onFinish={handleAnalysis}
           initialValues={{
             timeframe: 'daily',
@@ -157,7 +364,6 @@ const AssetAnalysis = () => {
               <Form.Item
                 label="Análisis Fundamental"
                 name="include_fundamental"
-                valuePropName="checked"
               >
                 <Select size="large">
                   <Option value={true}>Incluir análisis fundamental</Option>
@@ -166,8 +372,8 @@ const AssetAnalysis = () => {
               </Form.Item>
             </Col>
           </Row>
-          <Row>
-            <Col span={24} style={{ textAlign: 'right' }}>
+          <Row justify="end">
+            <Col>
               <Button 
                 type="primary" 
                 htmlType="submit" 
@@ -208,64 +414,112 @@ const AssetAnalysis = () => {
       )}
       
       {!loading && analysisResult && (
-        <Row gutter={16}>
-          <Col span={24} md={16}>
-            <Card title={`Análisis de ${analysisResult.symbol} (${analysisResult.timeframe})`}>
-              <Tabs defaultActiveKey="summary">
-                <TabPane tab="Resumen" key="summary">
-                  <Row gutter={16}>
-                    <Col span={12}>
-                      <Statistic
-                        title="Puntuación Global"
-                        value={analysisResult.score}
-                        precision={1}
-                        valueStyle={{ 
-                          color: analysisResult.score >= 7 ? '#3f8600' : 
-                                analysisResult.score >= 5 ? '#faad14' : '#cf1322' 
-                        }}
-                        suffix="/10"
-                      />
-                      <Divider />
-                      <Tag color="blue" style={{ fontSize: '16px', padding: '5px 10px', margin: '10px 0' }}>
-                        {renderOperationIcon(analysisResult.suggested_operation)} {analysisResult.suggested_operation}
-                      </Tag>
-                    </Col>
-                    <Col span={12}>
-                      {renderScore(analysisResult.technical_score, 'Puntuación Técnica')}
-                      {analysisResult.fundamental_score && 
-                        renderScore(analysisResult.fundamental_score, 'Puntuación Fundamental')}
-                    </Col>
-                  </Row>
-                  <Divider />
-                  <Paragraph>
-                    <Text strong>Explicación:</Text> {analysisResult.explanation}
-                  </Paragraph>
-                </TabPane>
-                <TabPane tab="Detalle Técnico" key="technical">
-                  <Row gutter={16}>
-                    <Col span={12}>
-                      {renderScore(analysisResult.trend_score, 'Tendencia')}
-                      {renderScore(analysisResult.momentum_score, 'Momento')}
-                    </Col>
-                    <Col span={12}>
-                      {renderScore(analysisResult.volatility_score, 'Volatilidad')}
-                      {renderScore(analysisResult.volume_score, 'Volumen')}
-                    </Col>
-                  </Row>
-                </TabPane>
-              </Tabs>
-            </Card>
-          </Col>
-          <Col span={24} md={8}>
-            <Card title="Gráfico" style={{ height: '100%' }}>
-              <div style={{ textAlign: 'center', padding: '50px 0' }}>
-                <LineChartOutlined style={{ fontSize: '48px', color: '#bfbfbf' }} />
-                <p>Gráfico del activo (por implementar)</p>
-              </div>
-            </Card>
-          </Col>
-        </Row>
+        <>
+          {/* Primera fila: Puntuación Global, Operación Sugerida, Gráfico */}
+          <Row gutter={24} style={{ marginBottom: '24px' }}>
+            {/* Puntuación Global y Operación Sugerida */}
+            <Col xs={24} md={8}>
+              <Card title="Puntuación Global">
+                <div style={{ textAlign: 'center' }}>
+                  <Statistic
+                    value={analysisResult.score}
+                    valueStyle={{
+                      color: analysisResult.score >= 70 ? '#3f8600' : 
+                            analysisResult.score >= 40 ? '#faad14' : '#cf1322',
+                      fontSize: '36px'
+                    }}
+                    prefix={analysisResult.score >= 70 ? <ArrowUpOutlined /> : 
+                          analysisResult.score >= 40 ? null : <ArrowDownOutlined />}
+                    suffix="/100"
+                  />
+                </div>
+                <Divider />
+                <div style={{ textAlign: 'center' }}>
+                  <Tag 
+                    color={analysisResult.suggested_operation === 'buy' ? 'green' : 
+                         analysisResult.suggested_operation === 'sell' ? 'red' : 'orange'}
+                    style={{ padding: '10px 20px', fontSize: '16px' }}
+                  >
+                    {renderOperationIcon(analysisResult.suggested_operation)} 
+                    {analysisResult.suggested_operation === 'buy' ? 'COMPRAR' : 
+                     analysisResult.suggested_operation === 'sell' ? 'VENDER' : 'MANTENER'}
+                  </Tag>
+                </div>
+              </Card>
+            </Col>
+            
+            {/* Desglose de Puntuaciones */}
+            <Col xs={24} md={16}>
+              <Card title="Gráfico de Precio" style={{ height: '100%' }}>
+                <div style={{ height: '300px' }}>
+                  {renderPriceChart()}
+                </div>
+              </Card>
+            </Col>
+          </Row>
+          
+          {/* Segunda fila: Tabs con desglose, fortalezas y debilidades, comparativa */}
+          <Row gutter={24}>
+            <Col span={24}>
+              <Card>
+                <Tabs defaultActiveKey="1">
+                  <TabPane tab="Desglose de Puntuaciones" key="1">
+                    {renderScoreBreakdown()}
+                  </TabPane>
+                  <TabPane tab="Fortalezas y Debilidades" key="2">
+                    <div style={{ padding: '16px 0' }}>
+                      <Row gutter={24}>
+                        <Col span={12}>
+                          <Title level={5} style={{ color: 'green' }}>Fortalezas</Title>
+                          <ul>
+                            {analysisResult.strengths && analysisResult.strengths.map((strength, index) => (
+                              <li key={`strength-${index}`}>{strength}</li>
+                            ))}
+                          </ul>
+                        </Col>
+                        <Col span={12}>
+                          <Title level={5} style={{ color: 'red' }}>Debilidades</Title>
+                          <ul>
+                            {analysisResult.weaknesses && analysisResult.weaknesses.map((weakness, index) => (
+                              <li key={`weakness-${index}`}>{weakness}</li>
+                            ))}
+                          </ul>
+                        </Col>
+                      </Row>
+                    </div>
+                  </TabPane>
+                  <TabPane tab="Datos Multi-Provider" key="3">
+                    {renderMultiProviderTable()}
+                  </TabPane>
+                </Tabs>
+              </Card>
+            </Col>
+          </Row>
+          
+          {/* Tercera fila: Explicación detallada */}
+          <Row gutter={24} style={{ marginTop: '24px' }}>
+            <Col span={24}>
+              <Card title="Explicación del Análisis">
+                <Paragraph>
+                  {analysisResult.explanation}
+                </Paragraph>
+              </Card>
+            </Col>
+          </Row>
+        </>
       )}
+
+      {/* Script para asegurar que Chart.js está disponible */}
+      <script type="text/javascript">
+        {`
+          if (!window.Chart && document.querySelector('script[src*="chart.js"]') === null) {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js';
+            script.async = true;
+            document.head.appendChild(script);
+          }
+        `}
+      </script>
     </div>
   );
 };
