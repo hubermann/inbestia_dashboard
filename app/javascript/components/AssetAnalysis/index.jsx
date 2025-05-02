@@ -18,8 +18,11 @@ import {
   Tabs,
   Statistic,
   Table,
-  Space
+  Space,
+  message
 } from 'antd';
+// Importamos Chart.js directamente
+import Chart from 'chart.js/auto';
 import {
   SearchOutlined,
   StockOutlined,
@@ -62,6 +65,8 @@ const AssetAnalysis = ({ initialSymbol }) => {
   // Efecto para inicializar el gráfico cuando cambian los datos históricos
   useEffect(() => {
     if (historicalData && historicalData.data && historicalData.data.length > 0 && chartRef.current) {
+      console.log('Inicializando gráfico con datos:', historicalData.data);
+      
       // Destruir el gráfico anterior si existe
       if (chartInstance.current) {
         chartInstance.current.destroy();
@@ -73,51 +78,25 @@ const AssetAnalysis = ({ initialSymbol }) => {
       const labels = historicalData.data.map(item => item.date);
       const prices = historicalData.data.map(item => item.close);
       
-      // Crear un nuevo gráfico
-      if (window.Chart) {
-        chartInstance.current = new window.Chart(ctx, {
-          type: 'line',
-          data: {
-            labels: labels,
-            datasets: [{
-              label: 'Precio de cierre',
-              data: prices,
-              fill: false,
-              borderColor: 'rgb(75, 192, 192)',
-              tension: 0.1
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                display: true,
-                position: 'top'
-              },
-              tooltip: {
-                mode: 'index',
-                intersect: false
-              }
-            },
-            scales: {
-              x: {
-                ticks: {
-                  maxTicksLimit: 10
-                }
-              }
-            },
-            elements: {
-              line: {
-                tension: 0.3
-              },
-              point: {
-                radius: 0,
-                hoverRadius: 5
-              }
-            }
-          }
-        });
+      // Asegurarse de que Chart.js esté disponible
+      if (typeof Chart === 'undefined') {
+        console.error('Chart.js no está cargado. Cargando Chart.js dinámicamente...');
+        
+        // Cargar Chart.js dinámicamente
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js';
+        script.async = true;
+        script.onload = () => {
+          console.log('Chart.js cargado correctamente');
+          initializeChart(ctx, labels, prices);
+        };
+        script.onerror = (err) => {
+          console.error('Error al cargar Chart.js:', err);
+        };
+        document.head.appendChild(script);
+      } else {
+        // Chart.js ya está disponible
+        initializeChart(ctx, labels, prices);
       }
     }
     
@@ -128,6 +107,56 @@ const AssetAnalysis = ({ initialSymbol }) => {
       }
     };
   }, [historicalData]);
+  
+  // Función para inicializar el gráfico
+  const initializeChart = (ctx, labels, prices) => {
+    console.log('Creando instancia de gráfico con:', { labels, prices });
+    
+    // Crear un nuevo gráfico
+    chartInstance.current = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Precio de cierre',
+          data: prices,
+          fill: false,
+          borderColor: 'rgb(75, 192, 192)',
+          tension: 0.1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top'
+          },
+          tooltip: {
+            mode: 'index',
+            intersect: false
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              maxTicksLimit: 10
+            }
+          }
+        },
+        elements: {
+          line: {
+            tension: 0.3
+          },
+          point: {
+            radius: 0,
+            hoverRadius: 5
+          }
+        }
+      }
+    });
+  };
 
   // Función para manejar el análisis del activo
   const handleAnalysis = async (values) => {
@@ -135,12 +164,15 @@ const AssetAnalysis = ({ initialSymbol }) => {
     setError(null);
     
     try {
+      console.log('Analizando activo:', values.symbol);
+      message.loading({ content: 'Analizando activo...', key: 'analysis', duration: 0 });
+      
       // Llamar a la API
       const response = await fetch('/api/v1/asset_analysis/analyze', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
         },
         body: JSON.stringify(values)
       });
@@ -148,14 +180,47 @@ const AssetAnalysis = ({ initialSymbol }) => {
       const data = await response.json();
       
       if (data.success) {
+        message.success({ content: 'Análisis completado', key: 'analysis', duration: 2 });
         setAnalysisResult(data.analysis);
         setHistoricalData(data.historical);
       } else {
+        message.error({ content: data.error || 'Error al analizar activo', key: 'analysis', duration: 3 });
         setError(data.error || 'Ocurrió un error al analizar el activo');
+        
+        // En caso de error, cargar datos de ejemplo para mostrar algo
+        if (!historicalData) {
+          setHistoricalData({
+            data: [
+              { date: '2024-01-01', close: 150.00 },
+              { date: '2024-01-02', close: 151.20 },
+              { date: '2024-01-03', close: 149.50 },
+              { date: '2024-01-04', close: 152.30 },
+              { date: '2024-01-05', close: 153.10 },
+              { date: '2024-01-06', close: 155.40 },
+              { date: '2024-01-07', close: 154.20 }
+            ]
+          });
+        }
       }
     } catch (err) {
       console.error('Error analyzing asset:', err);
+      message.error({ content: 'Error de conexión', key: 'analysis', duration: 3 });
       setError('Ocurrió un error al analizar el activo. Por favor intenta nuevamente.');
+      
+      // En caso de error, cargar datos de ejemplo
+      if (!historicalData) {
+        setHistoricalData({
+          data: [
+            { date: '2024-01-01', close: 150.00 },
+            { date: '2024-01-02', close: 151.20 },
+            { date: '2024-01-03', close: 149.50 },
+            { date: '2024-01-04', close: 152.30 },
+            { date: '2024-01-05', close: 153.10 },
+            { date: '2024-01-06', close: 155.40 },
+            { date: '2024-01-07', close: 154.20 }
+          ]
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -207,7 +272,24 @@ const AssetAnalysis = ({ initialSymbol }) => {
 
     // Chart.js se inicializará en el useEffect con la referencia al canvas
     return (
-      <canvas ref={chartRef} style={{ width: '100%', height: '100%' }} />
+      <div style={{ height: '100%', width: '100%', position: 'relative' }}>
+        <canvas ref={chartRef} style={{ width: '100%', height: '100%' }} />
+        {loading && (
+          <div style={{ 
+            position: 'absolute', 
+            top: 0, 
+            left: 0, 
+            right: 0, 
+            bottom: 0, 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center',
+            backgroundColor: 'rgba(255, 255, 255, 0.7)'
+          }}>
+            <Spin size="large" />
+          </div>
+        )}
+      </div>
     );
   };
   
