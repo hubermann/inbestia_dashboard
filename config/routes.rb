@@ -8,6 +8,9 @@ Rails.application.routes.draw do
   # Dashboard route
   get "/dashboard", to: "dashboard#index"
   
+  # Technical indicators
+  get "/technical_indicators", to: "technical_indicators#index"
+  
   # Debug routes
   get "/debug", to: "debug#index"
   get "/debug/test_js", to: "debug#test_js"
@@ -76,6 +79,9 @@ Rails.application.routes.draw do
       get 'providers/status', to: 'metrics#providers'
       get 'metrics/data_quality', to: 'metrics#data_quality'
       get 'metrics/reconciliation', to: 'metrics#reconciliation'
+      post 'indicators', to: 'indicators#calculate'
+      post 'historical', to: 'historical#fetch'
+      get 'technical_indicators', to: 'technical_indicators#index'
     end
   end
   

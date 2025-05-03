@@ -1,6 +1,6 @@
-# This initializer sets up proper JSON error responses for Rails API endpoints
+# Este inicializador configura respuestas de error JSON adecuadas para los endpoints de API
 
-# Ensure that API requests receive proper JSON error responses
+# Asegurar que las solicitudes de API reciban respuestas de error JSON adecuadas
 ActionController::Renderers.add :api do |obj, options|
   json = obj.is_a?(String) ? { message: obj } : obj
   
@@ -19,37 +19,42 @@ ActionController::Renderers.add :api do |obj, options|
   self.response_body = json.to_json
 end
 
-# Monkey patch Puma to handle errors in a way that generates JSON responses for API routes
-module PumaErrorHandler
-  def self.included(base)
-    base.class_eval do
-      alias_method :original_log_error, :log_error
+# Este patch está comentado porque estaba causando errores al iniciar la aplicación
+# Para implementar un manejo de errores personalizado en Puma, es necesario un enfoque diferente
 
-      def log_error(error, env=nil)
-        # Call the original method to maintain logging
-        original_log_error(error, env)
-        
-        # Only modify API requests with JSON format
-        if env && env['PATH_INFO'].to_s.match?(/^\/api\//) && env['HTTP_ACCEPT'].to_s.include?('application/json')
-          error_message = "#{error.class.name}: #{error.message}"
-          error_details = {
-            error: "Server Error",
-            message: error_message,
-            status: 500
-          }
-          
-          # Return a proper JSON response
-          [500, { 'Content-Type' => 'application/json' }, [error_details.to_json]]
-        else
-          # Return the default HTML error response for non-API requests
-          nil
-        end
-      end
-    end
-  end
-end
+# module PumaErrorHandler
+#   def self.included(base)
+#     base.class_eval do
+#       # Solo si el método existe
+#       if method_defined?(:log_error)
+#         alias_method :original_log_error, :log_error
+# 
+#         def log_error(error, env=nil)
+#           # Llamar al método original para mantener el registro
+#           original_log_error(error, env)
+#           
+#           # Solo modificar solicitudes de API con formato JSON
+#           if env && env['PATH_INFO'].to_s.match?(/^\/api\//) && env['HTTP_ACCEPT'].to_s.include?('application/json')
+#             error_message = "#{error.class.name}: #{error.message}"
+#             error_details = {
+#               error: "Server Error",
+#               message: error_message,
+#               status: 500
+#             }
+#             
+#             # Devolver una respuesta JSON adecuada
+#             [500, { 'Content-Type' => 'application/json' }, [error_details.to_json]]
+#           else
+#             # Devolver la respuesta de error HTML predeterminada para solicitudes que no son de API
+#             nil
+#           end
+#         end
+#       end
+#     end
+#   end
+# end
 
-# Apply the monkey patch to Puma's Server class if in the Puma server context
-if defined?(::Puma::Server)
-  ::Puma::Server.include(PumaErrorHandler)
-end
+# Aplicar el patch a la clase Server de Puma si estamos en el contexto del servidor Puma
+# if defined?(::Puma::Server)
+#   ::Puma::Server.include(PumaErrorHandler)
+# end

@@ -90,7 +90,7 @@ export const routes = [
     },
   },
   {
-    path: '/indicators',
+    path: '/technical_indicators',
     element: TechnicalIndicators ? <TechnicalIndicators /> : <NotImplemented />,
     meta: {
       title: 'Indicadores Técnicos',

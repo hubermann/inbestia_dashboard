@@ -5,6 +5,7 @@ import "./provider_card_mounter"
 // Importar directamente los componentes
 import AssetAnalysis from './components/AssetAnalysis'
 import SystemMonitoring from './components/SystemMonitoring'
+import TechnicalIndicators from './components/TechnicalIndicators'
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import { ConfigProvider, Layout, Menu, Switch, theme, Button, Dropdown, Avatar, Space, Divider, Row, Col, Card, Statistic, Progress, Table, Tabs, Badge, Typography, Tag } from 'antd';
@@ -825,7 +826,7 @@ const App = () => {
       label: 'Datos Históricos',
     },
     {
-      key: '/indicators',
+      key: '/technical-indicators',
       icon: <BarChartOutlined />,
       label: 'Indicadores Técnicos',
     },
@@ -855,16 +856,15 @@ const App = () => {
       case '/dashboard':
         return <DashboardAnalysis isDarkMode={isDarkMode} />;
       case '/analysis':
-        // Montar el componente AssetAnalysis directamente aquí
         return <AssetAnalysis />;
       case '/compare':
         return <div>Comparador de Activos</div>;
       case '/historical':
         return <div>Datos Históricos</div>;
-      case '/indicators':
-        return <div>Indicadores Técnicos</div>;
+      case '/technical-indicators':
+        return <TechnicalIndicators />;
       case '/monitoring':
-        return <SystemMonitoring />; // Usar el componente actualizado
+        return <SystemMonitoring />;
       case '/settings':
         return <div>Configuración</div>;
       default:
@@ -883,7 +883,7 @@ const App = () => {
         return 'Comparador de Activos';
       case '/historical':
         return 'Datos Históricos';
-      case '/indicators':
+      case '/technical-indicators':
         return 'Indicadores Técnicos';
       case '/monitoring':
         return 'Monitoreo del Sistema';

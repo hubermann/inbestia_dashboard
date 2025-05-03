@@ -69,6 +69,11 @@ const MainLayout = ({ children, isDarkMode, onThemeChange }) => {
       label: <Link to="/analysis">Análisis de Activos</Link>,
     },
     {
+      key: '/technical-indicators',
+      icon: <LineChartOutlined />,
+      label: <Link to="/technical-indicators">Indicadores Técnicos</Link>,
+    },
+    {
       key: '/compare',
       icon: <CompareOutlined />,
       label: <Link to="/compare">Comparador de Activos</Link>,

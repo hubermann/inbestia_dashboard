@@ -7,32 +7,49 @@ import {
   BarChartOutlined,
   SettingOutlined,
   BulbOutlined,
+  LineChartOutlined,
+  ApiOutlined,
+  FundOutlined,
 } from '@ant-design/icons';
+import { Link, useLocation } from 'react-router-dom';
 
 const { Header, Sider, Content, Footer } = Layout;
 const { Title } = Typography;
 
 const MainLayout = ({ children, isDarkMode, onThemeChange }) => {
   const [collapsed, setCollapsed] = useState(false);
+  const location = useLocation();
+  const currentPath = location ? location.pathname : '/dashboard';
+  
   const {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken();
 
   const menuItems = [
     {
-      key: 'dashboard',
+      key: '/dashboard',
       icon: <DashboardOutlined />,
-      label: 'Dashboard',
+      label: <Link to="/dashboard">Dashboard</Link>,
     },
     {
-      key: 'analytics',
+      key: '/technical_indicators',
+      icon: <FundOutlined />,
+      label: <Link to="/technical_indicators">Indicadores Técnicos</Link>,
+    },
+    {
+      key: '/analysis',
+      icon: <ApiOutlined />,
+      label: <Link to="/analysis">Análisis de Activos</Link>,
+    },
+    {
+      key: '/analytics',
       icon: <BarChartOutlined />,
-      label: 'Analytics',
+      label: <Link to="/analytics">Analytics</Link>,
     },
     {
-      key: 'settings',
+      key: '/settings',
       icon: <SettingOutlined />,
-      label: 'Settings',
+      label: <Link to="/settings">Settings</Link>,
     },
   ];
 
@@ -43,7 +60,7 @@ const MainLayout = ({ children, isDarkMode, onThemeChange }) => {
         <Menu
           theme="dark"
           mode="inline"
-          defaultSelectedKeys={['dashboard']}
+          defaultSelectedKeys={[currentPath]}
           items={menuItems}
         />
       </Sider>
@@ -93,4 +110,4 @@ const MainLayout = ({ children, isDarkMode, onThemeChange }) => {
   );
 };
 
-export default MainLayout; 
+export default MainLayout;
