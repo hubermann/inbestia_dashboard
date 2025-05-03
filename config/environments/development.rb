@@ -11,8 +11,11 @@ Rails.application.configure do
   # Do not eager load code on boot.
   config.eager_load = false
 
-  # Show full error reports.
-  config.consider_all_requests_local = true
+  # Show full error reports, but handle API requests differently
+  config.consider_all_requests_local = false
+  
+  # Configure JSON APIs to respond with proper error messages
+  config.debug_exception_response_format = :api
 
   # Enable server timing
   config.server_timing = true

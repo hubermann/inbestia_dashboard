@@ -1,6 +1,18 @@
 class ApiClient
+  # Definir errores específicos para la API
+  class ConnectionError < ApiConnectionError; end
+  class ResponseError < ApiResponseError; end
+  
   def initialize
     @use_mock = Rails.application.config.respond_to?(:use_mock_api) && Rails.application.config.use_mock_api
+  end
+  
+  # Método para manejar errores de API de forma consistente
+  def handle_api_error(error_message, original_error = nil)
+    Rails.logger.error("API Error: #{error_message}")
+    Rails.logger.error(original_error.backtrace.join("\n")) if original_error && original_error.backtrace
+    
+    raise ConnectionError, error_message
   end
   
   def analyze_asset(symbol, timeframe: 'daily', include_fundamental: false)
@@ -75,7 +87,7 @@ class ApiClient
         # Por ahora, usamos datos simulados
         analyze_asset_mock(symbol, timeframe, include_fundamental)
       rescue => e
-        Rails.logger.error("Error analyzing asset: #{e.message}")
+        handle_api_error("Error analyzing asset: #{e.message}", e)
         { success: false, error: e.message, data: {} }
       end
     end
@@ -100,7 +112,7 @@ class ApiClient
         # Por ahora, usamos datos simulados
         get_historical_data_mock(symbol, timeframe, limit)
       rescue => e
-        Rails.logger.error("Error fetching historical data: #{e.message}")
+        handle_api_error("Error fetching historical data: #{e.message}", e)
         { success: false, error: e.message, data: {} }
       end
     end
@@ -166,7 +178,7 @@ class ApiClient
         # Por ahora, usaremos datos de muestra
         get_provider_status_mock
       rescue => e
-        Rails.logger.error("Error fetching provider status: #{e.message}")
+        handle_api_error("Error fetching provider status: #{e.message}", e)
         { success: false, error: e.message, data: [] }
       end
     end
@@ -207,7 +219,7 @@ class ApiClient
           { success: false, error: "Provider not found", data: {} }
         end
       rescue => e
-        Rails.logger.error("Error fetching provider metrics: #{e.message}")
+        handle_api_error("Error fetching provider metrics: #{e.message}", e)
         { success: false, error: e.message, data: {} }
       end
     end
@@ -221,7 +233,8 @@ class ApiClient
           'cpu_usage' => 45.3,
           'memory_usage' => 62.8,
           'database_connections' => 24,
-          'cache_hit_ratio' => 0.825
+          'cache_hit_ratio' => 0.825,
+          'active_requests' => 5
         }
       }
     else
@@ -230,7 +243,7 @@ class ApiClient
         # Implementación real
         get_system_metrics_mock
       rescue => e
-        Rails.logger.error("Error fetching system metrics: #{e.message}")
+        handle_api_error("Error fetching system metrics: #{e.message}", e)
         { success: false, error: e.message, data: {} }
       end
     end
@@ -277,8 +290,106 @@ class ApiClient
         # Implementación real
         get_reconciliation_metrics_mock
       rescue => e
-        Rails.logger.error("Error fetching reconciliation metrics: #{e.message}")
+        handle_api_error("Error fetching reconciliation metrics: #{e.message}", e)
         { success: false, error: e.message, data: [] }
+      end
+    end
+  end
+  
+  def get_data_quality_metrics
+    if @use_mock
+      {
+        success: true,
+        data: {
+          providers: [
+            { 
+              name: 'Alpha Vantage',
+              type_code: 'alpha_vantage',
+              metrics: {
+                completeness: 0.95,
+                consistency: 0.98,
+                accuracy: 0.97,
+                timeliness: 0.99
+              }
+            },
+            { 
+              name: 'Yahoo Finance',
+              type_code: 'yahoo_finance',
+              metrics: {
+                completeness: 0.92,
+                consistency: 0.94,
+                accuracy: 0.95,
+                timeliness: 0.98
+              }
+            },
+            { 
+              name: 'Polygon.io',
+              type_code: 'polygon',
+              metrics: {
+                completeness: 0.98,
+                consistency: 0.97,
+                accuracy: 0.99,
+                timeliness: 0.98
+              }
+            }
+          ],
+          symbols_coverage: [
+            {
+              symbol: 'AAPL',
+              coverage: {
+                alpha_vantage: 0.95,
+                yahoo_finance: 0.93,
+                polygon: 0.98
+              }
+            },
+            {
+              symbol: 'MSFT',
+              coverage: {
+                alpha_vantage: 0.94,
+                yahoo_finance: 0.92,
+                polygon: 0.97
+              }
+            },
+            {
+              symbol: 'GOOG',
+              coverage: {
+                alpha_vantage: 0.96,
+                yahoo_finance: 0.94,
+                polygon: 0.99
+              }
+            },
+            {
+              symbol: 'AMZN',
+              coverage: {
+                alpha_vantage: 0.93,
+                yahoo_finance: 0.91,
+                polygon: 0.97
+              }
+            },
+            {
+              symbol: 'TSLA',
+              coverage: {
+                alpha_vantage: 0.92,
+                yahoo_finance: 0.90,
+                polygon: 0.96
+              }
+            }
+          ]
+        }
+      }
+    else
+      # En producción, aquí harías la llamada a la API real
+      begin
+        # Implementación real
+        # response = Faraday.get("#{ENV['API_BASE_URL']}/api/metrics/data_quality")
+        # data = JSON.parse(response.body)
+        # { success: response.status == 200, data: data }
+        
+        # Por ahora, devolvemos datos simulados
+        get_data_quality_metrics_mock
+      rescue => e
+        handle_api_error("Error fetching data quality metrics: #{e.message}", e)
+        { success: false, error: e.message, data: {} }
       end
     end
   end
@@ -379,6 +490,7 @@ class ApiClient
     
     data
   end
+  
   def get_provider_status_mock
     {
       success: true,
@@ -427,7 +539,8 @@ class ApiClient
         'cpu_usage' => 45.3,
         'memory_usage' => 62.8,
         'database_connections' => 24,
-        'cache_hit_ratio' => 0.825
+        'cache_hit_ratio' => 0.825,
+        'active_requests' => 5
       }
     }
   end
@@ -465,6 +578,88 @@ class ApiClient
           'completed_at' => (Time.now - 8.hours).iso8601
         }
       ]
+    }
+  end
+  
+  def get_data_quality_metrics_mock
+    {
+      success: true,
+      data: {
+        providers: [
+          { 
+            name: 'Alpha Vantage',
+            type_code: 'alpha_vantage',
+            metrics: {
+              completeness: 0.95,
+              consistency: 0.98,
+              accuracy: 0.97,
+              timeliness: 0.99
+            }
+          },
+          { 
+            name: 'Yahoo Finance',
+            type_code: 'yahoo_finance',
+            metrics: {
+              completeness: 0.92,
+              consistency: 0.94,
+              accuracy: 0.95,
+              timeliness: 0.98
+            }
+          },
+          { 
+            name: 'Polygon.io',
+            type_code: 'polygon',
+            metrics: {
+              completeness: 0.98,
+              consistency: 0.97,
+              accuracy: 0.99,
+              timeliness: 0.98
+            }
+          }
+        ],
+        symbols_coverage: [
+          {
+            symbol: 'AAPL',
+            coverage: {
+              alpha_vantage: 0.95,
+              yahoo_finance: 0.93,
+              polygon: 0.98
+            }
+          },
+          {
+            symbol: 'MSFT',
+            coverage: {
+              alpha_vantage: 0.94,
+              yahoo_finance: 0.92,
+              polygon: 0.97
+            }
+          },
+          {
+            symbol: 'GOOG',
+            coverage: {
+              alpha_vantage: 0.96,
+              yahoo_finance: 0.94,
+              polygon: 0.99
+            }
+          },
+          {
+            symbol: 'AMZN',
+            coverage: {
+              alpha_vantage: 0.93,
+              yahoo_finance: 0.91,
+              polygon: 0.97
+            }
+          },
+          {
+            symbol: 'TSLA',
+            coverage: {
+              alpha_vantage: 0.92,
+              yahoo_finance: 0.90,
+              polygon: 0.96
+            }
+          }
+        ]
+      }
     }
   end
 end

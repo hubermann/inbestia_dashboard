@@ -72,6 +72,10 @@ Rails.application.routes.draw do
     namespace :v1 do
       get 'system_metrics', to: 'metrics#system_metrics'
       get 'provider_status', to: 'metrics#provider_status'
+      get 'metrics/system', to: 'metrics#system'
+      get 'providers/status', to: 'metrics#providers'
+      get 'metrics/data_quality', to: 'metrics#data_quality'
+      get 'metrics/reconciliation', to: 'metrics#reconciliation'
     end
   end
   

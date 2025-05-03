@@ -2,8 +2,9 @@
 import "@hotwired/turbo-rails"
 import "./controllers"
 import "./provider_card_mounter"
-// Importar directamente el componente de análisis
+// Importar directamente los componentes
 import AssetAnalysis from './components/AssetAnalysis'
+import SystemMonitoring from './components/SystemMonitoring'
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import { ConfigProvider, Layout, Menu, Switch, theme, Button, Dropdown, Avatar, Space, Divider, Row, Col, Card, Statistic, Progress, Table, Tabs, Badge, Typography, Tag } from 'antd';
@@ -863,7 +864,7 @@ const App = () => {
       case '/indicators':
         return <div>Indicadores Técnicos</div>;
       case '/monitoring':
-        return <SystemStatusDashboard isDarkMode={isDarkMode} />;
+        return <SystemMonitoring />; // Usar el componente actualizado
       case '/settings':
         return <div>Configuración</div>;
       default:
