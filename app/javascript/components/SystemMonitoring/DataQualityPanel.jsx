@@ -168,17 +168,22 @@ const DataQualityPanel = ({ data }) => {
     },
   ];
   
-  // Prepare data for coverage table
+  // Prepare data for coverage table - convert to flat structure for table display
   const prepareCoverageData = () => {
     return data.symbols_coverage.map(item => {
       // Convert the coverage object to a flat structure for the table
       const providerCoverage = {};
+      
+      // For each provider in the coverage object
       Object.entries(item.coverage).forEach(([provider, value]) => {
         providerCoverage[provider] = value;
       });
       
-      // Calculate overall coverage
-      const totalCoverage = Object.values(item.coverage).reduce((sum, val) => sum + val, 0) / Object.keys(item.coverage).length;
+      // Calculate overall coverage based on available providers
+      const providerValues = Object.values(item.coverage);
+      const totalCoverage = providerValues.length > 0 
+        ? providerValues.reduce((sum, val) => sum + val, 0) / providerValues.length
+        : 0;
       
       return {
         ...item,
@@ -188,7 +193,7 @@ const DataQualityPanel = ({ data }) => {
     });
   };
   
-  // Generate columns for coverage table
+  // Generate coverage columns dynamically from available provider data
   const generateCoverageColumns = () => {
     // Base column for symbol
     const columns = [
@@ -201,17 +206,17 @@ const DataQualityPanel = ({ data }) => {
       }
     ];
     
-    // Get all unique provider codes
+    // Get all unique provider codes from symbol coverage data
     const providerTypes = new Set();
     data.symbols_coverage.forEach(item => {
       Object.keys(item.coverage).forEach(provider => providerTypes.add(provider));
     });
     
     // Add a column for each provider
-    Array.from(providerTypes).forEach(provider => {
+    Array.from(providerTypes).sort().forEach(provider => {
       columns.push({
         title: () => (
-          <Tooltip title={`Data coverage for ${provider}`}>
+          <Tooltip title={`Data coverage for ${formatProviderName(provider)}`}>
             {formatProviderName(provider)}
           </Tooltip>
         ),
@@ -252,17 +257,31 @@ const DataQualityPanel = ({ data }) => {
   
   // Format provider code to display name
   const formatProviderName = (providerCode) => {
+    // Buscar el proveedor en los datos proporcionados por su type_code
+    const provider = data.providers.find(p => 
+      p.type_code.toLowerCase() === providerCode.toLowerCase() ||
+      providerCode.toLowerCase().includes(p.type_code.toLowerCase()) ||
+      p.type_code.toLowerCase().includes(providerCode.toLowerCase())
+    );
+    
+    if (provider) {
+      return provider.name;
+    }
+    
+    // Si no se encuentra, usar un mapeo general o el código original
     const nameMap = {
       'alpha_vantage': 'Alpha Vantage',
+      'alphavantage': 'Alpha Vantage',
       'alpha': 'Alpha Vantage',
       'polygon': 'Polygon.io',
       'yahoo_finance': 'Yahoo Finance',
+      'yahoofinance': 'Yahoo Finance',
       'yahoo': 'Yahoo Finance',
-      'finnhub': 'Finnhub',
-      'fmp': 'FMP'
+      'finnhub': 'finnhub',
+      'fmp': 'fmp'
     };
     
-    return nameMap[providerCode] || providerCode;
+    return nameMap[providerCode.toLowerCase()] || providerCode;
   };
   
   // Calculate overall quality from metrics
@@ -286,7 +305,8 @@ const DataQualityPanel = ({ data }) => {
         name: provider.name,
         quality,
         status: getQualityStatus(quality),
-        text: getQualityText(quality)
+        text: getQualityText(quality),
+        provider: provider  // Incluir el proveedor completo para acceder a sus métricas
       });
     });
     
@@ -309,23 +329,71 @@ const DataQualityPanel = ({ data }) => {
               Overall data quality is evaluated based on four key metrics: completeness, consistency, accuracy, and timeliness.
             </Paragraph>
             
-            <Space size="large" wrap style={{ marginBottom: 16 }}>
-              {qualityTags.map(tag => (
-                <Tag 
-                  key={tag.name}
-                  color={tag.status === 'success' ? 'success' : 
-                         tag.status === 'warning' ? 'warning' : 
-                         tag.status === 'error' ? 'error' : 
-                         'processing'}
-                  icon={tag.status === 'success' ? <CheckCircleOutlined /> : 
-                        tag.status === 'warning' ? <WarningOutlined /> : 
-                        tag.status === 'error' ? <ExclamationCircleOutlined /> : 
-                        <InfoCircleOutlined />}
-                >
-                  {tag.name}: {formatPercent(tag.quality)} ({tag.text})
-                </Tag>
+            <Row gutter={[16, 16]}>
+              {qualityTags
+                .sort((a, b) => b.quality - a.quality) // Ordenar de mayor a menor calidad
+                .map(tag => (
+                <Col key={tag.name} xs={24} sm={12} md={8} lg={6}>
+                  <Card 
+                    size="small" 
+                    title={tag.name}
+                    style={{ 
+                      borderLeft: `4px solid ${tag.status === 'success' ? '#52c41a' : 
+                              tag.status === 'warning' ? '#faad14' : 
+                              tag.status === 'error' ? '#f5222d' : 
+                              '#1890ff'}`
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
+                      {tag.status === 'success' ? <CheckCircleOutlined style={{ color: '#52c41a', marginRight: 8 }} /> : 
+                       tag.status === 'warning' ? <WarningOutlined style={{ color: '#faad14', marginRight: 8 }} /> : 
+                       tag.status === 'error' ? <ExclamationCircleOutlined style={{ color: '#f5222d', marginRight: 8 }} /> : 
+                       <InfoCircleOutlined style={{ color: '#1890ff', marginRight: 8 }} />}
+                      <Text strong>{formatPercent(tag.quality)}</Text>
+                      <Text type="secondary" style={{ marginLeft: 8 }}>({tag.text})</Text>
+                    </div>
+                    
+                    <Progress 
+                      percent={tag.quality * 100} 
+                      strokeColor={getQualityColor(tag.quality)}
+                      showInfo={false}
+                      size="small"
+                    />
+                    
+                    <Row gutter={[8, 8]} style={{ marginTop: 12 }}>
+                      {tag.provider && tag.provider.metrics && (
+                        <>
+                          <Col span={12}>
+                            <Tooltip title="Completeness">
+                              <Text type="secondary">Completeness:</Text><br />
+                              <Text>{formatPercent(tag.provider.metrics.completeness)}</Text>
+                            </Tooltip>
+                          </Col>
+                          <Col span={12}>
+                            <Tooltip title="Consistency">
+                              <Text type="secondary">Consistency:</Text><br />
+                              <Text>{formatPercent(tag.provider.metrics.consistency)}</Text>
+                            </Tooltip>
+                          </Col>
+                          <Col span={12}>
+                            <Tooltip title="Accuracy">
+                              <Text type="secondary">Accuracy:</Text><br />
+                              <Text>{formatPercent(tag.provider.metrics.accuracy)}</Text>
+                            </Tooltip>
+                          </Col>
+                          <Col span={12}>
+                            <Tooltip title="Timeliness">
+                              <Text type="secondary">Timeliness:</Text><br />
+                              <Text>{formatPercent(tag.provider.metrics.timeliness)}</Text>
+                            </Tooltip>
+                          </Col>
+                        </>
+                      )}
+                    </Row>
+                  </Card>
+                </Col>
               ))}
-            </Space>
+            </Row>
           </Card>
         </Col>
       </Row>
@@ -386,17 +454,20 @@ const DataQualityPanel = ({ data }) => {
                 ).map(item => (
                   <Col xs={24} sm={12} md={8} key={item.symbol}>
                     <Card title={item.symbol}>
-                      {Object.entries(item.coverage).map(([provider, value]) => (
-                        <div key={provider} style={{ marginBottom: 8 }}>
-                          <Text>{formatProviderName(provider)}: </Text>
-                          <Progress 
-                            percent={value * 100} 
-                            size="small"
-                            strokeColor={getQualityColor(value)}
-                            format={() => formatPercent(value)}
-                          />
-                        </div>
-                      ))}
+                      {Object.entries(item.coverage).sort().map(([provider, value]) => {
+                        const providerName = formatProviderName(provider);
+                        return (
+                          <div key={provider} style={{ marginBottom: 8 }}>
+                            <Text>{providerName}: </Text>
+                            <Progress 
+                              percent={value * 100} 
+                              size="small"
+                              strokeColor={getQualityColor(value)}
+                              format={() => formatPercent(value)}
+                            />
+                          </div>
+                        );
+                      })}
                       <div style={{ marginTop: 16 }}>
                         <Text strong>Overall coverage: </Text>
                         <Badge 

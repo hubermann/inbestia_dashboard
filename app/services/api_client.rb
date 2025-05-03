@@ -307,7 +307,7 @@ class ApiClient
           providers: [
             { 
               name: 'Alpha Vantage',
-              type_code: 'alpha_vantage',
+              type_code: 'AlphaVantage',
               metrics: {
                 completeness: 0.95,
                 consistency: 0.98,
@@ -317,7 +317,7 @@ class ApiClient
             },
             { 
               name: 'Yahoo Finance',
-              type_code: 'yahoo_finance',
+              type_code: 'YahooFinance',
               metrics: {
                 completeness: 0.92,
                 consistency: 0.94,
@@ -326,13 +326,23 @@ class ApiClient
               }
             },
             { 
-              name: 'Polygon.io',
-              type_code: 'polygon',
+              name: 'finnhub',
+              type_code: 'Finnhub',
               metrics: {
                 completeness: 0.98,
                 consistency: 0.97,
                 accuracy: 0.99,
                 timeliness: 0.98
+              }
+            },
+            { 
+              name: 'fmp',
+              type_code: 'FMP',
+              metrics: {
+                completeness: 0.91,
+                consistency: 0.88,
+                accuracy: 0.93,
+                timeliness: 0.96
               }
             }
           ],
@@ -342,7 +352,8 @@ class ApiClient
               coverage: {
                 alpha_vantage: 0.95,
                 yahoo_finance: 0.93,
-                polygon: 0.98
+                finnhub: 0.96,
+                fmp: 0.89
               }
             },
             {
@@ -350,7 +361,8 @@ class ApiClient
               coverage: {
                 alpha_vantage: 0.94,
                 yahoo_finance: 0.92,
-                polygon: 0.97
+                finnhub: 0.95,
+                fmp: 0.90
               }
             },
             {
@@ -358,7 +370,8 @@ class ApiClient
               coverage: {
                 alpha_vantage: 0.96,
                 yahoo_finance: 0.94,
-                polygon: 0.99
+                finnhub: 0.97,
+                fmp: 0.92
               }
             },
             {
@@ -366,7 +379,8 @@ class ApiClient
               coverage: {
                 alpha_vantage: 0.93,
                 yahoo_finance: 0.91,
-                polygon: 0.97
+                finnhub: 0.94,
+                fmp: 0.88
               }
             },
             {
@@ -374,7 +388,8 @@ class ApiClient
               coverage: {
                 alpha_vantage: 0.92,
                 yahoo_finance: 0.90,
-                polygon: 0.96
+                finnhub: 0.93,
+                fmp: 0.87
               }
             }
           ]
@@ -594,7 +609,7 @@ class ApiClient
         providers: [
           { 
             name: 'Alpha Vantage',
-            type_code: 'alpha_vantage',
+            type_code: 'AlphaVantage',
             metrics: {
               completeness: 0.95,
               consistency: 0.98,
@@ -604,7 +619,7 @@ class ApiClient
           },
           { 
             name: 'Yahoo Finance',
-            type_code: 'yahoo_finance',
+            type_code: 'YahooFinance',
             metrics: {
               completeness: 0.92,
               consistency: 0.94,
@@ -613,13 +628,23 @@ class ApiClient
             }
           },
           { 
-            name: 'Polygon.io',
-            type_code: 'polygon',
+            name: 'finnhub',
+            type_code: 'Finnhub',
             metrics: {
               completeness: 0.98,
               consistency: 0.97,
               accuracy: 0.99,
               timeliness: 0.98
+            }
+          },
+          { 
+            name: 'fmp',
+            type_code: 'FMP',
+            metrics: {
+              completeness: 0.91,
+              consistency: 0.88,
+              accuracy: 0.93,
+              timeliness: 0.96
             }
           }
         ],
@@ -629,7 +654,8 @@ class ApiClient
             coverage: {
               alpha_vantage: 0.95,
               yahoo_finance: 0.93,
-              polygon: 0.98
+              finnhub: 0.96,
+              fmp: 0.89
             }
           },
           {
@@ -637,7 +663,8 @@ class ApiClient
             coverage: {
               alpha_vantage: 0.94,
               yahoo_finance: 0.92,
-              polygon: 0.97
+              finnhub: 0.95,
+              fmp: 0.90
             }
           },
           {
@@ -645,7 +672,8 @@ class ApiClient
             coverage: {
               alpha_vantage: 0.96,
               yahoo_finance: 0.94,
-              polygon: 0.99
+              finnhub: 0.97,
+              fmp: 0.92
             }
           },
           {
@@ -653,7 +681,8 @@ class ApiClient
             coverage: {
               alpha_vantage: 0.93,
               yahoo_finance: 0.91,
-              polygon: 0.97
+              finnhub: 0.94,
+              fmp: 0.88
             }
           },
           {
@@ -661,7 +690,8 @@ class ApiClient
             coverage: {
               alpha_vantage: 0.92,
               yahoo_finance: 0.90,
-              polygon: 0.96
+              finnhub: 0.93,
+              fmp: 0.87
             }
           }
         ]
