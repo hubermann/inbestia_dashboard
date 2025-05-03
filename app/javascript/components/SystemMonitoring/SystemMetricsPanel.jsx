@@ -55,8 +55,8 @@ const SystemMetricsPanel = ({ data, compact = false }) => {
     cache_hit_ratio: { low: 0.7, high: 0.4 }, // Note: For cache, higher is better
   };
   
-  // Calculate cache hit ratio as percentage
-  const cacheHitPercent = (data.cache_hit_ratio * 100).toFixed(1);
+  // Calculate cache hit ratio as percentage - ensure it's correctly formatted
+  const cacheHitPercent = data.cache_hit_ratio ? parseFloat((data.cache_hit_ratio * 100).toFixed(1)) : 0;
   
   // Render compact version (for summary)
   if (compact) {

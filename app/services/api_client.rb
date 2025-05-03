@@ -134,36 +134,39 @@ class ApiClient
         data: [
           {
             'name' => 'Alpha Vantage',
+            'type_code' => 'AlphaVantage',
             'available' => true,
-            'uptime' => 99.8,
-            'response_time_ms' => 195,
-            'success_rate' => 98.5,
-            'rate_limit_used' => 432,
-            'rate_limit_max' => 500,
-            'rate_limit_remaining' => 68,
-            'rate_limit_reset' => (Time.now + 15.minutes).to_i
+            'active' => true,
+            'rate_limit_remaining' => nil,
+            'rate_limit_reset' => nil,
+            'response_time_ms' => 856
           },
           {
             'name' => 'Yahoo Finance',
+            'type_code' => 'YahooFinance',
             'available' => true,
-            'uptime' => 97.2,
-            'response_time_ms' => 250,
-            'success_rate' => 92.3,
-            'rate_limit_used' => 225,
-            'rate_limit_max' => 500,
-            'rate_limit_remaining' => 275,
-            'rate_limit_reset' => (Time.now + 30.minutes).to_i
+            'active' => true,
+            'rate_limit_remaining' => nil,
+            'rate_limit_reset' => nil,
+            'response_time_ms' => 1158
           },
           {
-            'name' => 'Polygon.io',
-            'available' => false,
-            'uptime' => 0,
-            'response_time_ms' => 0,
-            'success_rate' => 0,
-            'rate_limit_used' => 0,
-            'rate_limit_max' => 1000,
-            'rate_limit_remaining' => 0,
-            'rate_limit_reset' => nil
+            'name' => 'finnhub',
+            'type_code' => 'Finnhub',
+            'available' => true,
+            'active' => true,
+            'rate_limit_remaining' => nil,
+            'rate_limit_reset' => nil,
+            'response_time_ms' => 375
+          },
+          {
+            'name' => 'fmp',
+            'type_code' => 'FMP',
+            'available' => true,
+            'active' => true,
+            'rate_limit_remaining' => nil,
+            'rate_limit_reset' => nil,
+            'response_time_ms' => 756
           }
         ]
       }
@@ -230,10 +233,10 @@ class ApiClient
       {
         success: true,
         data: {
-          'cpu_usage' => 45.3,
-          'memory_usage' => 62.8,
-          'database_connections' => 24,
-          'cache_hit_ratio' => 0.825,
+          'cpu_usage' => 25.5,
+          'memory_usage' => 45.2,
+          'database_connections' => 10,
+          'cache_hit_ratio' => 0.85,
           'active_requests' => 5
         }
       }
@@ -497,36 +500,39 @@ class ApiClient
       data: [
         {
           'name' => 'Alpha Vantage',
+          'type_code' => 'AlphaVantage',
           'available' => true,
-          'uptime' => 99.8,
-          'response_time_ms' => 195,
-          'success_rate' => 98.5,
-          'rate_limit_used' => 432,
-          'rate_limit_max' => 500,
-          'rate_limit_remaining' => 68,
-          'rate_limit_reset' => (Time.now + 15.minutes).to_i
+          'active' => true,
+          'rate_limit_remaining' => nil,
+          'rate_limit_reset' => nil,
+          'response_time_ms' => 856
         },
         {
           'name' => 'Yahoo Finance',
+          'type_code' => 'YahooFinance',
           'available' => true,
-          'uptime' => 97.2,
-          'response_time_ms' => 250,
-          'success_rate' => 92.3,
-          'rate_limit_used' => 225,
-          'rate_limit_max' => 500,
-          'rate_limit_remaining' => 275,
-          'rate_limit_reset' => (Time.now + 30.minutes).to_i
+          'active' => true,
+          'rate_limit_remaining' => nil,
+          'rate_limit_reset' => nil,
+          'response_time_ms' => 1158
         },
         {
-          'name' => 'Polygon.io',
-          'available' => false,
-          'uptime' => 0,
-          'response_time_ms' => 0,
-          'success_rate' => 0,
-          'rate_limit_used' => 0,
-          'rate_limit_max' => 1000,
-          'rate_limit_remaining' => 0,
-          'rate_limit_reset' => nil
+          'name' => 'finnhub',
+          'type_code' => 'Finnhub',
+          'available' => true,
+          'active' => true,
+          'rate_limit_remaining' => nil,
+          'rate_limit_reset' => nil,
+          'response_time_ms' => 375
+        },
+        {
+          'name' => 'fmp',
+          'type_code' => 'FMP',
+          'available' => true,
+          'active' => true,
+          'rate_limit_remaining' => nil,
+          'rate_limit_reset' => nil,
+          'response_time_ms' => 756
         }
       ]
     }
@@ -536,10 +542,10 @@ class ApiClient
     {
       success: true,
       data: {
-        'cpu_usage' => 45.3,
-        'memory_usage' => 62.8,
-        'database_connections' => 24,
-        'cache_hit_ratio' => 0.825,
+        'cpu_usage' => 25.5,
+        'memory_usage' => 45.2,
+        'database_connections' => 10,
+        'cache_hit_ratio' => 0.85,
         'active_requests' => 5
       }
     }
