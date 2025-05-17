@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= yield :title %> | inBestia Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <!-- Ant Design CSS (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/antd/5.15.3/reset.min.css" />
+  
+  <!-- Chart.js for graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  
+  <!-- Common layout bundle - loads on all pages -->
+  <script type="module" src="/assets/layout_bundle.js"></script>
+
+  <!-- Page-specific JavaScript bundle with Turbo loading -->
+  <% if content_for?(:page_bundle) %>
+    <%= yield :page_bundle %>
+  <% else %>
+    <!-- Dynamic script loading for Turbo navigation -->
+    <script type="module">
+      document.addEventListener('turbo:load', () => {
+        const path = window.location.pathname;
+        const scriptMappings = {
+          '/': 'dashboard',
+          '/asset_analysis': 'asset_analysis',
+          '/asset_comparison': 'asset_comparison',
+          '/historical_data': 'historical_data',
+          '/technical_indicators': 'technical_indicators',
+          '/system_monitoring': 'system_monitoring',
+          '/configuration': 'configuration'
+        };
+        
+        // Find the appropriate script for this path
+        let scriptName = null;
+        for (const [pathPrefix, script] of Object.entries(scriptMappings)) {
+          if (path === pathPrefix || (pathPrefix !== '/' && path.startsWith(pathPrefix))) {
+            scriptName = script;
+            break;
+          }
+        }
+        
+        if (scriptName) {
+          const scriptSrc = `/assets/${scriptName}.js`;
+          const existingScript = document.querySelector(`script[src="${scriptSrc}"]`);
+          
+          if (!existingScript) {
+            const script = document.createElement('script');
+            script.type = 'module';
+            script.src = scriptSrc;
+            script.dataset.turboTemporary = 'true';
+            document.head.appendChild(script);
+          }
+        }
+      });
+    </script>
+  <% end %>
+
+  <script>
+    // Global dashboard configuration
+    window.debugMode = <%= Rails.env.development? %>;
+    window.useMockApi = true;
+    window.currentPath = "<%= request.path %>";
+  </script>
+  
+  <style>
+    /* Basic styles */
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+        'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    }
+    
+    #layout-container {
+      height: 100%;
+      width: 100%;
+    }
+    
+    #content-container {
+      /* Will be positioned by the layout component */
+    }
+
+    /* Smooth transition for dark/light theme */
+    body {
+      transition: background-color 0.3s ease;
+      overflow-x: hidden;
+    }
+    
+    /* Dark theme styles */
+    body.dark-theme {
+      background-color: #161616;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    
+    /* Light theme styles */
+    body:not(.dark-theme) {
+      background-color: #f5f5f5;
+      color: rgba(0, 0, 0, 0.85);
+    }
+
+    /* Logo and header styles */
+    .logo-container {
+      transition: all 0.3s;
+    }
+
+    /* Ant Design visual enhancements */
+    .ant-layout {
+      background: transparent;
+    }
+    
+    /* Scroll configuration */
+    .ant-layout {
+      min-height: 100vh !important;
+    }
+    
+    .ant-layout-content {
+      overflow-y: auto !important;
+      margin: 0 !important;
+      background: transparent !important;
+    }
+    
+    /* Ensure the main layout takes up all space */
+    .ant-layout-has-sider {
+      height: 100%;
+    }
+
+    .ant-card {
+      border-radius: 8px;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .ant-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .ant-tag {
+      border-radius: 4px;
+    }
+
+    .ant-statistic-title {
+      font-size: 12px;
+    }
+
+    .ant-progress-text {
+      font-size: 12px;
+    }
+
+    /* Dark mode adjustments */
+    [data-theme='dark'] .ant-card {
+      background-color: #1f1f1f;
+    }
+
+    [data-theme='dark'] .ant-layout-header {
+      background-color: #141414;
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      .ant-layout-sider {
+        position: absolute !important;
+        z-index: 100;
+        height: 100%;
+      }
+      
+      .ant-layout-header {
+        padding: 0 12px !important;
+      }
+    }
+    
+    /* Loading animation styles */
+    @keyframes loadingAnimation {
+      0% {
+        left: -30%;
+      }
+      100% {
+        left: 100%;
+      }
+    }
+  </style>
+  
+  <%= yield :extra_styles %>
+</head>
+
+<body data-path="<%= request.path %>" class="<%= cookies[:theme] == 'dark' ? 'dark-theme' : '' %>">
+  <div id="layout-container" data-current-path="<%= request.path %>">
+    <!-- The layout React component will be mounted here -->
+  </div>
+  
+  <div id="content-container">
+    <%= yield %>
+  </div>
+
+  <% if Rails.env.development? %>
+    <script>
+      console.log('Development mode active');
+      // Code to detect chunk loading errors
+      window.addEventListener('error', function(e) {
+        if (e.filename && e.filename.includes('chunks/')) {
+          console.error('Error loading chunk:', e.filename);
+          const errorDiv = document.createElement('div');
+          errorDiv.style = 'background-color: #fff2f0; color: #ff4d4f; padding: 16px; margin: 24px; border: 1px solid #ff7875; border-radius: 8px;';
+          errorDiv.innerHTML = `
+            <h3>Error loading JS chunk</h3>
+            <p>Could not load: ${e.filename}</p>
+            <p>Try running <code>yarn clean && yarn build:dev</code> or restart the server</p>
+          `;
+          document.getElementById('layout-container').prepend(errorDiv);
+        }
+      }, true);
+    </script>
+  <% end %>
+</body>
+</html>

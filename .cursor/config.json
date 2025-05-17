@@ -1,0 +1,18 @@
+{
+    "mcpServers": {
+      "openapi-server": {
+        "command": "node",
+        "args": [
+          "../../mcp-openapi/index.js"
+        ],
+        "fileAccess": {
+          "allowedPaths": [
+            "../../mcp-openapi/**",
+            "../**"
+          ],
+          "readWrite": false
+        }
+      }
+    }
+  }
+  

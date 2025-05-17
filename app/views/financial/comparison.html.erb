@@ -1,2 +1,32 @@
-<h1>Financial#comparison</h1>
-<p>Find me in app/views/financial/comparison.html.erb</p>
+<% content_for :title, "Asset Comparison" %>
+
+<% content_for :page_bundle do %>
+  <script type="module" src="/assets/asset_comparison.js"></script>
+<% end %>
+
+<div class="asset-comparison-page">
+  <div id="asset_comparison-container" data-initial-data="<%= @initial_data.to_json %>">
+    <!-- The asset comparison React component will be mounted here -->
+    <div class="loading-container">
+      <div style="text-align: center; padding: 40px;">
+        <div class="ant-spin ant-spin-lg ant-spin-spinning">
+          <span class="ant-spin-dot ant-spin-dot-spin">
+            <i class="ant-spin-dot-item"></i>
+            <i class="ant-spin-dot-item"></i>
+            <i class="ant-spin-dot-item"></i>
+            <i class="ant-spin-dot-item"></i>
+          </span>
+        </div>
+        <div style="margin-top: 16px;">Loading asset comparison data...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% content_for :extra_styles do %>
+<style>
+  .asset-comparison-page {
+    padding: 24px;
+  }
+</style>
+<% end %>

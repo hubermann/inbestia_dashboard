@@ -1,0 +1,32 @@
+<% content_for :title, "Historical Data" %>
+
+<% content_for :page_bundle do %>
+  <script type="module" src="/assets/historical_data.js"></script>
+<% end %>
+
+<div class="historical-data-page">
+  <div id="historical_data-container" data-initial-data="<%= @initial_data.to_json %>">
+    <!-- The historical data React component will be mounted here -->
+    <div class="loading-container">
+      <div style="text-align: center; padding: 40px;">
+        <div class="ant-spin ant-spin-lg ant-spin-spinning">
+          <span class="ant-spin-dot ant-spin-dot-spin">
+            <i class="ant-spin-dot-item"></i>
+            <i class="ant-spin-dot-item"></i>
+            <i class="ant-spin-dot-item"></i>
+            <i class="ant-spin-dot-item"></i>
+          </span>
+        </div>
+        <div style="margin-top: 16px;">Loading historical data...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% content_for :extra_styles do %>
+<style>
+  .historical-data-page {
+    padding: 24px;
+  }
+</style>
+<% end %>

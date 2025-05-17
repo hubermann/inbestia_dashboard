@@ -1,1 +1,32 @@
-<%# Esta vista no es necesaria, la sección de Análisis de Activos se maneja completamente desde React %>
+<% content_for :title, "Asset Analysis" %>
+
+<% content_for :page_bundle do %>
+  <script type="module" src="/assets/asset_analysis.js"></script>
+<% end %>
+
+<div class="asset-analysis-page">
+  <div id="asset_analysis-container" data-initial-data="<%= @initial_data.to_json %>">
+    <!-- The asset analysis React component will be mounted here -->
+    <div class="loading-container">
+      <div style="text-align: center; padding: 40px;">
+        <div class="ant-spin ant-spin-lg ant-spin-spinning">
+          <span class="ant-spin-dot ant-spin-dot-spin">
+            <i class="ant-spin-dot-item"></i>
+            <i class="ant-spin-dot-item"></i>
+            <i class="ant-spin-dot-item"></i>
+            <i class="ant-spin-dot-item"></i>
+          </span>
+        </div>
+        <div style="margin-top: 16px;">Loading asset analysis data...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% content_for :extra_styles do %>
+<style>
+  .asset-analysis-page {
+    padding: 24px;
+  }
+</style>
+<% end %>
