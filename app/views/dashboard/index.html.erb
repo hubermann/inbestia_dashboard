@@ -4,87 +4,26 @@
   <script type="module" src="/assets/dashboard.js"></script>
 <% end %>
 
-<div class="dashboard-page">
-  <div id="dashboard-container" data-initial-data="<%= @initial_data.to_json %>">
-    <!-- The dashboard React component will be mounted here -->
-    <div class="loading-container">
-      <div style="text-align: center; padding: 40px;">
-        <div class="ant-spin ant-spin-lg ant-spin-spinning">
-          <span class="ant-spin-dot ant-spin-dot-spin">
-            <i class="ant-spin-dot-item"></i>
-            <i class="ant-spin-dot-item"></i>
-            <i class="ant-spin-dot-item"></i>
-            <i class="ant-spin-dot-item"></i>
-          </span>
-        </div>
-        <div style="margin-top: 16px;">Loading dashboard data...</div>
+<div id="dashboard-root" data-initial-data="<%= @initial_data.to_json %>">
+  <div class="loading-container">
+    <div style="text-align: center; padding: 40px;">
+      <div class="ant-spin ant-spin-lg ant-spin-spinning">
+        <span class="ant-spin-dot ant-spin-dot-spin">
+          <i class="ant-spin-dot-item"></i>
+          <i class="ant-spin-dot-item"></i>
+          <i class="ant-spin-dot-item"></i>
+          <i class="ant-spin-dot-item"></i>
+        </span>
       </div>
+      <div style="margin-top: 16px;">Cargando datos del dashboard...</div>
     </div>
   </div>
 </div>
 
 <% content_for :extra_styles do %>
 <style>
-  .ant-spin {
-    position: relative;
-    display: inline-block;
-    font-size: 20px;
-  }
-  .ant-spin-dot {
-    position: relative;
-    display: inline-block;
-    font-size: 20px;
-    width: 1em;
-    height: 1em;
-  }
-  .ant-spin-dot-item {
-    position: absolute;
-    display: block;
-    width: 9px;
-    height: 9px;
-    background-color: #1677ff;
-    border-radius: 100%;
-    transform: scale(0.75);
-    transform-origin: 50% 50%;
-    opacity: 0.3;
-    animation: antSpinMove 1s infinite linear alternate;
-  }
-  .ant-spin-dot-item:nth-child(1) {
-    top: 0;
-    left: 0;
-  }
-  .ant-spin-dot-item:nth-child(2) {
-    top: 0;
-    right: 0;
-    animation-delay: 0.4s;
-  }
-  .ant-spin-dot-item:nth-child(3) {
-    right: 0;
-    bottom: 0;
-    animation-delay: 0.8s;
-  }
-  .ant-spin-dot-item:nth-child(4) {
-    bottom: 0;
-    left: 0;
-    animation-delay: 1.2s;
-  }
-  @keyframes antSpinMove {
-    to {
-      opacity: 1;
-    }
-  }
-  .ant-spin-dot-spin {
-    transform: rotate(45deg);
-    animation: antRotate 1.2s infinite linear;
-  }
-  @keyframes antRotate {
-    to {
-      transform: rotate(405deg);
-    }
-  }
-  
-  .dashboard-page {
-    padding: 24px;
+  #dashboard-root {
+    min-height: 300px;
   }
 </style>
 <% end %>

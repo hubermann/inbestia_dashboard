@@ -387,7 +387,7 @@ const Dashboard = ({ initialData }) => {
 
 // Mount the component when the document is ready
 document.addEventListener('DOMContentLoaded', () => {
-  const container = document.getElementById('dashboard-container');
+  const container = document.getElementById('dashboard-root');
   
   if (container) {
     const root = createRoot(container);

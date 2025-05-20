@@ -328,7 +328,7 @@ const AssetAnalysis = ({ initialData }) => {
 
 // Mount the component when the document is ready
 document.addEventListener('DOMContentLoaded', () => {
-  const container = document.getElementById('asset_analysis-container');
+  const container = document.getElementById('asset-analysis-root');
   
   if (container) {
     const root = createRoot(container);

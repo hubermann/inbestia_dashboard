@@ -9,66 +9,27 @@
   <!-- Ant Design CSS (CDN) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/antd/5.15.3/reset.min.css" />
   
-  <!-- Chart.js for graphs -->
+  <!-- Chart.js para gráficos -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
   
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   
-  <!-- Common layout bundle - loads on all pages -->
+  <!-- Layout común que se carga en todas las páginas -->
   <script type="module" src="/assets/layout_bundle.js"></script>
 
-  <!-- Page-specific JavaScript bundle with Turbo loading -->
+  <!-- JavaScript específico de cada página -->
   <% if content_for?(:page_bundle) %>
     <%= yield :page_bundle %>
-  <% else %>
-    <!-- Dynamic script loading for Turbo navigation -->
-    <script type="module">
-      document.addEventListener('turbo:load', () => {
-        const path = window.location.pathname;
-        const scriptMappings = {
-          '/': 'dashboard',
-          '/asset_analysis': 'asset_analysis',
-          '/asset_comparison': 'asset_comparison',
-          '/historical_data': 'historical_data',
-          '/technical_indicators': 'technical_indicators',
-          '/system_monitoring': 'system_monitoring',
-          '/configuration': 'configuration'
-        };
-        
-        // Find the appropriate script for this path
-        let scriptName = null;
-        for (const [pathPrefix, script] of Object.entries(scriptMappings)) {
-          if (path === pathPrefix || (pathPrefix !== '/' && path.startsWith(pathPrefix))) {
-            scriptName = script;
-            break;
-          }
-        }
-        
-        if (scriptName) {
-          const scriptSrc = `/assets/${scriptName}.js`;
-          const existingScript = document.querySelector(`script[src="${scriptSrc}"]`);
-          
-          if (!existingScript) {
-            const script = document.createElement('script');
-            script.type = 'module';
-            script.src = scriptSrc;
-            script.dataset.turboTemporary = 'true';
-            document.head.appendChild(script);
-          }
-        }
-      });
-    </script>
   <% end %>
 
   <script>
-    // Global dashboard configuration
+    // Configuración global del dashboard
     window.debugMode = <%= Rails.env.development? %>;
-    window.useMockApi = true;
     window.currentPath = "<%= request.path %>";
   </script>
   
   <style>
-    /* Basic styles */
+    /* Estilos básicos */
     body, html {
       margin: 0;
       padding: 0;
@@ -79,59 +40,71 @@
         'Noto Color Emoji';
     }
     
-    #layout-container {
-      height: 100%;
-      width: 100%;
-    }
-    
-    #content-container {
-      /* Will be positioned by the layout component */
-    }
-
-    /* Smooth transition for dark/light theme */
+    /* Transición suave para tema claro/oscuro */
     body {
       transition: background-color 0.3s ease;
       overflow-x: hidden;
     }
     
-    /* Dark theme styles */
+    /* Estilos del tema oscuro */
     body.dark-theme {
       background-color: #161616;
       color: rgba(255, 255, 255, 0.85);
     }
     
-    /* Light theme styles */
+    /* Estilos del tema claro */
     body:not(.dark-theme) {
       background-color: #f5f5f5;
       color: rgba(0, 0, 0, 0.85);
     }
 
-    /* Logo and header styles */
-    .logo-container {
-      transition: all 0.3s;
-    }
-
-    /* Ant Design visual enhancements */
+    /* Configuración del layout de Ant Design */
     .ant-layout {
       background: transparent;
-    }
-    
-    /* Scroll configuration */
-    .ant-layout {
       min-height: 100vh !important;
     }
     
-    .ant-layout-content {
-      overflow-y: auto !important;
-      margin: 0 !important;
-      background: transparent !important;
-    }
-    
-    /* Ensure the main layout takes up all space */
     .ant-layout-has-sider {
       height: 100%;
     }
 
+    .ant-layout-sider {
+      overflow: auto;
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 10;
+      box-shadow: 2px 0 8px 0 rgba(29, 35, 41, 0.05);
+    }
+
+    .ant-layout-header {
+      padding: 0 16px;
+      background: var(--header-background, #fff);
+      box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Contenedor principal del contenido */
+    .main-content {
+      margin-left: 256px; /* Ajustar según ancho del sidebar */
+      transition: margin-left 0.2s;
+      padding: 24px;
+      min-height: calc(100vh - 64px); /* Altura total menos altura del header */
+      background: transparent;
+    }
+
+    .main-content.collapsed {
+      margin-left: 80px;
+    }
+
+    /* Estilos para cards */
     .ant-card {
       border-radius: 8px;
       overflow: hidden;
@@ -143,6 +116,7 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
 
+    /* Estilos para elementos de UI */
     .ant-tag {
       border-radius: 4px;
     }
@@ -155,35 +129,103 @@
       font-size: 12px;
     }
 
-    /* Dark mode adjustments */
-    [data-theme='dark'] .ant-card {
-      background-color: #1f1f1f;
+    /* Estilos para spinner de carga */
+    .ant-spin {
+      position: relative;
+      display: inline-block;
+      font-size: 20px;
+    }
+    
+    .ant-spin-dot {
+      position: relative;
+      display: inline-block;
+      font-size: 20px;
+      width: 1em;
+      height: 1em;
+    }
+    
+    .ant-spin-dot-item {
+      position: absolute;
+      display: block;
+      width: 9px;
+      height: 9px;
+      background-color: #1677ff;
+      border-radius: 100%;
+      transform: scale(0.75);
+      transform-origin: 50% 50%;
+      opacity: 0.3;
+      animation: antSpinMove 1s infinite linear alternate;
+    }
+    
+    .ant-spin-dot-item:nth-child(1) {
+      top: 0;
+      left: 0;
+    }
+    
+    .ant-spin-dot-item:nth-child(2) {
+      top: 0;
+      right: 0;
+      animation-delay: 0.4s;
+    }
+    
+    .ant-spin-dot-item:nth-child(3) {
+      right: 0;
+      bottom: 0;
+      animation-delay: 0.8s;
+    }
+    
+    .ant-spin-dot-item:nth-child(4) {
+      bottom: 0;
+      left: 0;
+      animation-delay: 1.2s;
+    }
+    
+    @keyframes antSpinMove {
+      to {
+        opacity: 1;
+      }
+    }
+    
+    .ant-spin-dot-spin {
+      transform: rotate(45deg);
+      animation: antRotate 1.2s infinite linear;
+    }
+    
+    @keyframes antRotate {
+      to {
+        transform: rotate(405deg);
+      }
     }
 
-    [data-theme='dark'] .ant-layout-header {
-      background-color: #141414;
+    /* Ajustes para modo oscuro */
+    body.dark-theme .ant-layout-header {
+      --header-background: #161616;
+      color: white;
     }
 
-    /* Responsive styles */
+    body.dark-theme .ant-menu.ant-menu-dark {
+      background: #161616;
+    }
+
+    body.dark-theme .logo-container {
+      background-color: #161616 !important;
+    }
+
+    /* Estilos responsivos */
     @media (max-width: 768px) {
       .ant-layout-sider {
         position: absolute !important;
         z-index: 100;
-        height: 100%;
       }
       
       .ant-layout-header {
         padding: 0 12px !important;
       }
-    }
-    
-    /* Loading animation styles */
-    @keyframes loadingAnimation {
-      0% {
-        left: -30%;
-      }
-      100% {
-        left: 100%;
+
+      .main-content, 
+      .main-content.collapsed {
+        margin-left: 0;
+        padding: 16px;
       }
     }
   </style>
@@ -192,29 +234,29 @@
 </head>
 
 <body data-path="<%= request.path %>" class="<%= cookies[:theme] == 'dark' ? 'dark-theme' : '' %>">
-  <div id="layout-container" data-current-path="<%= request.path %>">
-    <!-- The layout React component will be mounted here -->
+  <div id="app">
+    <!-- Aquí se montará el layout básico -->
   </div>
-  
-  <div id="content-container">
+
+  <div id="main-content" class="main-content">
     <%= yield %>
   </div>
 
   <% if Rails.env.development? %>
     <script>
-      console.log('Development mode active');
-      // Code to detect chunk loading errors
+      console.log('Modo de desarrollo activo');
+      // Código para detectar errores de carga de chunks
       window.addEventListener('error', function(e) {
         if (e.filename && e.filename.includes('chunks/')) {
-          console.error('Error loading chunk:', e.filename);
+          console.error('Error cargando chunk:', e.filename);
           const errorDiv = document.createElement('div');
           errorDiv.style = 'background-color: #fff2f0; color: #ff4d4f; padding: 16px; margin: 24px; border: 1px solid #ff7875; border-radius: 8px;';
           errorDiv.innerHTML = `
-            <h3>Error loading JS chunk</h3>
-            <p>Could not load: ${e.filename}</p>
-            <p>Try running <code>yarn clean && yarn build:dev</code> or restart the server</p>
+            <h3>Error al cargar el chunk JS</h3>
+            <p>No se pudo cargar: ${e.filename}</p>
+            <p>Intenta ejecutar <code>yarn clean && yarn build:dev</code> o reinicia el servidor</p>
           `;
-          document.getElementById('layout-container').prepend(errorDiv);
+          document.getElementById('main-content').prepend(errorDiv);
         }
       }, true);
     </script>

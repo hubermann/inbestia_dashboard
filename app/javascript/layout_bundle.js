@@ -1,10 +1,6 @@
-// Common layout component that will be loaded on all pages
+// Componente de layout común para todas las páginas
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-
-// Import Turbo configuration and navigation enhancements
-import './turbo_config';
-import './turbo_navigation';
 
 import { 
   ConfigProvider, 
@@ -39,28 +35,28 @@ import {
   SwapOutlined
 } from '@ant-design/icons';
 
-const { Header, Content, Footer, Sider } = Layout;
+const { Header, Sider } = Layout;
 const { defaultAlgorithm, darkAlgorithm } = theme;
 
-// Hook to manage theme and save it in localStorage
+// Hook para gestionar el tema y guardarlo en localStorage
 const useTheme = () => {
-  // Check if there's a saved theme, default to light theme
+  // Verificar si hay un tema guardado, por defecto tema claro
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem('inbestia-theme') || document.cookie.includes('theme=dark');
     return savedTheme === 'dark';
   });
 
-  // Save theme change to localStorage and cookies
+  // Guardar cambio de tema en localStorage y cookies
   useEffect(() => {
     localStorage.setItem('inbestia-theme', isDarkMode ? 'dark' : 'light');
     
-    // Set cookie for server-side rendering
+    // Establecer cookie para renderizado del lado del servidor
     document.cookie = `theme=${isDarkMode ? 'dark' : 'light'}; path=/; max-age=31536000`;
     
-    // Update body background color based on theme
+    // Actualizar color de fondo del body según el tema
     document.body.style.backgroundColor = isDarkMode ? '#161616' : '#f5f5f5';
     
-    // Add/remove a class to apply CSS styles
+    // Añadir/quitar clase para aplicar estilos CSS
     if (isDarkMode) {
       document.body.classList.add('dark-theme');
     } else {
@@ -74,7 +70,7 @@ const useTheme = () => {
   };
 };
 
-// Component for the inBestia logo with animation and improved style
+// Componente para el logo de inBestia con animación y estilo mejorado
 const Logo = ({ collapsed, isDarkMode }) => (
   <div className="logo-container" style={{ 
     padding: collapsed ? '8px 8px' : '16px 24px',
@@ -91,7 +87,7 @@ const Logo = ({ collapsed, isDarkMode }) => (
       display: 'inline-flex',
       alignItems: 'center' 
     }}>
-      {/* Chart icon as part of the logo */}
+      {/* Icono de gráfico como parte del logo */}
       <div style={{ 
         backgroundColor: '#1677ff',
         color: 'white',
@@ -105,7 +101,7 @@ const Logo = ({ collapsed, isDarkMode }) => (
         <StockOutlined />
       </div>
       
-      {/* Logo text that appears/disappears based on collapsed state */}
+      {/* Texto del logo que aparece/desaparece según el estado colapsado */}
       {!collapsed && (
         <div style={{
           marginLeft: '12px',
@@ -122,7 +118,7 @@ const Logo = ({ collapsed, isDarkMode }) => (
   </div>
 );
 
-// Improved notifications menu component with badge
+// Componente mejorado de menú de notificaciones con badge
 const NotificationsMenu = () => {
   const notificationsItems = [
     {
@@ -178,14 +174,14 @@ const NotificationsMenu = () => {
   );
 };
 
-// AlertOutlined component for notifications menu
+// Componente AlertOutlined para menú de notificaciones
 const AlertOutlined = ({ style }) => (
   <svg viewBox="64 64 896 896" focusable="false" data-icon="alert" width="1em" height="1em" fill="currentColor" aria-hidden="true" style={style}>
     <path d="M512 244c176.18 0 319 142.82 319 319v233a32 32 0 01-32 32H225a32 32 0 01-32-32V563c0-176.18 142.82-319 319-319zM484 68h56a8 8 0 018 8v96a8 8 0 01-8 8h-56a8 8 0 01-8-8V76a8 8 0 018-8zM177.25 191.66a8 8 0 0111.32 0l67.88 67.88a8 8 0 010 11.31l-39.6 39.6a8 8 0 01-11.31 0l-67.88-67.88a8 8 0 010-11.31l39.6-39.6zm669.6 0l39.6 39.6a8 8 0 010 11.3l-67.88 67.9a8 8 0 01-11.32 0l-39.6-39.6a8 8 0 010-11.32l67.89-67.88a8 8 0 0111.31 0zM192 892h640a32 32 0 0132 32v24a8 8 0 01-8 8H168a8 8 0 01-8-8v-24a32 32 0 0132-32zm148-317v253h64V575h-64zm288 0v253h64V575h-64z"></path>
   </svg>
 );
 
-// Improved user profile component
+// Componente mejorado de perfil de usuario
 const UserProfile = () => {
   const items = [
     {
@@ -247,7 +243,7 @@ const UserProfile = () => {
   );
 };
 
-// ThemeSwitch enhanced component
+// Componente mejorado de ThemeSwitch
 const ThemeSwitch = ({ isDarkMode, toggleTheme }) => (
   <Switch
     checkedChildren={<BulbFilled />}
@@ -258,16 +254,22 @@ const ThemeSwitch = ({ isDarkMode, toggleTheme }) => (
   />
 );
 
-// Main layout component
-const AppLayout = ({ currentPath }) => {
-  // State for sidebar collapse
+// Componente principal de layout
+const LayoutComponent = () => {
+  // Estado para colapso de sidebar
   const [collapsed, setCollapsed] = useState(false);
   
-  // Initialize theme settings
+  // Inicializar configuración de tema
   const { isDarkMode, toggleTheme } = useTheme();
+
+  // Obtener ruta actual para selección de menú activo
+  const getCurrentPath = () => {
+    return window.location.pathname;
+  };
   
-  // Get the current path from the data attribute for active menu selection
+  // Obtener la clave seleccionada para el menú
   const getSelectedKey = () => {
+    const currentPath = getCurrentPath();
     if (currentPath === '/') return ['dashboard'];
     if (currentPath.includes('/asset_analysis')) return ['asset_analysis'];
     if (currentPath.includes('/asset_comparison')) return ['asset_comparison'];
@@ -275,10 +277,10 @@ const AppLayout = ({ currentPath }) => {
     if (currentPath.includes('/technical_indicators')) return ['technical_indicators'];
     if (currentPath.includes('/system_monitoring')) return ['system_monitoring'];
     if (currentPath.includes('/configuration')) return ['configuration'];
-    return ['dashboard']; // Default to dashboard
+    return ['dashboard']; // Por defecto dashboard
   };
 
-  // Define menu items with server-side links
+  // Definir items del menú con enlaces del lado del servidor
   const menuItems = [
     {
       key: 'dashboard',
@@ -317,8 +319,9 @@ const AppLayout = ({ currentPath }) => {
     },
   ];
 
-  // Function to get the content title based on current path
+  // Función para obtener el título del contenido basado en la ruta actual
   const getContentTitle = () => {
+    const currentPath = getCurrentPath();
     if (currentPath === '/') return 'Dashboard';
     if (currentPath.includes('/asset_analysis')) return 'Asset Analysis';
     if (currentPath.includes('/asset_comparison')) return 'Asset Comparison';
@@ -326,48 +329,30 @@ const AppLayout = ({ currentPath }) => {
     if (currentPath.includes('/technical_indicators')) return 'Technical Indicators';
     if (currentPath.includes('/system_monitoring')) return 'System Monitoring';
     if (currentPath.includes('/configuration')) return 'Configuration';
-    return 'Dashboard'; // Default to dashboard
+    return 'Dashboard'; // Por defecto dashboard
   };
 
-  // Hide loading screen once layout component is mounted
+  // Ocultar pantalla de carga una vez que el componente de layout está montado
   useEffect(() => {
-    const loadingContainer = document.querySelector('.loading-container');
-    if (loadingContainer) {
-      loadingContainer.style.display = 'none';
-    }
-    
-    // Position the content container based on the layout
-    const contentContainer = document.getElementById('content-container');
-    if (contentContainer) {
-      contentContainer.style.marginLeft = collapsed ? '80px' : '256px';
-      contentContainer.style.transition = 'all 0.2s';
-    }
-  }, [collapsed]);
-
-  // Update content container position when collapsing/expanding sidebar
-  useEffect(() => {
-    const contentContainer = document.getElementById('content-container');
-    if (contentContainer) {
-      contentContainer.style.marginLeft = collapsed ? '80px' : '256px';
-    }
-  }, [collapsed]);
-  
-  // Listen for path changes from Turbo
-  useEffect(() => {
-    const handlePathChange = (event) => {
-      console.log('Path changed:', event.detail.path);
-      // Update the container path attribute
-      const container = document.getElementById('layout-container');
+    const loadingContainers = document.querySelectorAll('.loading-container');
+    loadingContainers.forEach(container => {
       if (container) {
-        container.setAttribute('data-current-path', event.detail.path);
+        container.style.display = 'none';
       }
-    };
-    
-    document.addEventListener('pathChanged', handlePathChange);
-    return () => {
-      document.removeEventListener('pathChanged', handlePathChange);
-    };
+    });
   }, []);
+
+  // Actualizar posición del contenedor de contenido cuando se colapsa/expande la barra lateral
+  useEffect(() => {
+    const contentContainer = document.getElementById('main-content');
+    if (contentContainer) {
+      if (collapsed) {
+        contentContainer.classList.add('collapsed');
+      } else {
+        contentContainer.classList.remove('collapsed');
+      }
+    }
+  }, [collapsed]);
   
   return (
     <ConfigProvider
@@ -379,114 +364,109 @@ const AppLayout = ({ currentPath }) => {
         },
       }}
     >
-      <Layout style={{ minHeight: '100vh', background: 'transparent' }}>
-        <Sider 
-          trigger={null} 
-          collapsible 
-          collapsed={collapsed}
-          width={256}
-          style={{
-            overflow: 'auto',
-            height: '100vh',
-            position: 'fixed',
-            left: 0,
-            top: 0,
-            bottom: 0,
-            zIndex: 10,
-            boxShadow: '2px 0 8px 0 rgba(29, 35, 41, 0.05)',
-          }}
-        >
-          <Logo collapsed={collapsed} isDarkMode={isDarkMode} />
-          <Menu
-            theme="dark"
-            selectedKeys={getSelectedKey()}
-            mode="inline"
-            items={menuItems}
+      <Sider 
+        trigger={null} 
+        collapsible 
+        collapsed={collapsed}
+        width={256}
+        theme="dark"
+        style={{
+          overflow: 'auto',
+          height: '100vh',
+          position: 'fixed',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          zIndex: 10,
+        }}
+      >
+        <Logo collapsed={collapsed} isDarkMode={isDarkMode} />
+        <Menu
+          theme="dark"
+          selectedKeys={getSelectedKey()}
+          mode="inline"
+          items={menuItems}
+        />
+      </Sider>
+
+      <Header style={{ 
+        padding: '0 16px', 
+        background: isDarkMode ? '#161616' : '#fff',
+        boxShadow: '0 1px 4px rgba(0, 21, 41, 0.08)',
+        position: 'fixed',
+        top: 0,
+        right: 0,
+        left: collapsed ? '80px' : '256px',
+        zIndex: 9,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        transition: 'left 0.2s',
+        height: '64px'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <Button
+            type="text"
+            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            onClick={() => setCollapsed(!collapsed)}
+            style={{
+              fontSize: '16px',
+              width: 48,
+              height: 48,
+              color: isDarkMode ? 'white' : undefined,
+            }}
           />
-        </Sider>
-        <Layout style={{ marginLeft: collapsed ? 80 : 256, transition: 'all 0.2s', background: 'transparent' }}>
-          <Header style={{ 
-            padding: '0 16px', 
-            background: isDarkMode ? '#161616' : '#fff',
-            boxShadow: '0 1px 4px rgba(0, 21, 41, 0.08)',
-            position: 'sticky',
-            top: 0,
-            zIndex: 9,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+          <span style={{ 
+            marginLeft: 12,
+            fontSize: '16px',
+            fontWeight: 'bold',
+            color: isDarkMode ? 'white' : undefined
           }}>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <Button
-                type="text"
-                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-                onClick={() => setCollapsed(!collapsed)}
-                style={{
-                  fontSize: '16px',
-                  width: 48,
-                  height: 48,
-                  color: isDarkMode ? 'white' : undefined,
-                }}
-              />
-              <span style={{ 
-                marginLeft: 12,
-                fontSize: '16px',
-                fontWeight: 'bold',
-                color: isDarkMode ? 'white' : undefined
-              }}>
-                {getContentTitle()}
-              </span>
-            </div>
-            <Space>
-              <ThemeSwitch isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
-              <NotificationsMenu />
-              <UserProfile />
-            </Space>
-          </Header>
-          {/* No Content section - the actual content will be rendered by Rails */}
-        </Layout>
-      </Layout>
+            {getContentTitle()}
+          </span>
+        </div>
+        <Space>
+          <ThemeSwitch isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
+          <NotificationsMenu />
+          <UserProfile />
+        </Space>
+      </Header>
     </ConfigProvider>
   );
 };
 
-// Function to handle any layout-related errors
+// Función para manejar cualquier error relacionado con el layout
 const handleLayoutError = (error) => {
-  console.error('Error in layout component:', error);
-  const container = document.getElementById('layout-container');
+  console.error('Error en componente de layout:', error);
+  const container = document.getElementById('app');
   if (container) {
     container.innerHTML = `
       <div style="padding: 20px; border: 1px solid #ff4d4f; margin: 20px; background: #fff2f0;">
-        <h2 style="color: #ff4d4f;">Error loading layout component</h2>
+        <h2 style="color: #ff4d4f;">Error cargando componente de layout</h2>
         <p>${error.message}</p>
         <pre style="background: #f5f5f5; padding: 10px; overflow: auto;">${error.stack || error.message}</pre>
-        <p>Check the browser console for more details.</p>
+        <p>Revisa la consola del navegador para más detalles.</p>
       </div>
     `;
   }
 };
 
-// Mount the React app when the document is ready
+// Montar la aplicación React cuando el documento esté listo
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('DOM loaded, mounting layout component...');
+  console.log('DOM cargado, montando componente de layout...');
   
-  const container = document.getElementById('layout-container');
+  const container = document.getElementById('app');
   
   if (!container) {
-    console.error('Could not find #layout-container element');
+    console.error('No se pudo encontrar el elemento #app');
     return;
   }
 
   try {
-    // Get the current path from data attribute
-    const currentPath = container.getAttribute('data-current-path') || window.currentPath || '/';
-    
-    console.log('Mounting layout component with currentPath:', currentPath);
-    
     const root = createRoot(container);
-    root.render(<AppLayout currentPath={currentPath} />);
+    root.render(<LayoutComponent />);
     
-    console.log('Layout component mounted successfully');
+    console.log('Componente de layout montado exitosamente');
   } catch (error) {
     handleLayoutError(error);
   }
