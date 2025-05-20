@@ -342,8 +342,15 @@ const LayoutComponent = () => {
     });
   }, []);
 
-  // Actualizar posición del contenedor de contenido cuando se colapsa/expande la barra lateral
+  // Actualizar la clase del body cuando el sidebar cambia
   useEffect(() => {
+    if (collapsed) {
+      document.body.classList.add('sidebar-collapsed');
+    } else {
+      document.body.classList.remove('sidebar-collapsed');
+    }
+    
+    // Actualizar posición del contenedor de contenido
     const contentContainer = document.getElementById('main-content');
     if (contentContainer) {
       if (collapsed) {
@@ -402,7 +409,8 @@ const LayoutComponent = () => {
         alignItems: 'center',
         justifyContent: 'space-between',
         transition: 'left 0.2s',
-        height: '64px'
+        height: '64px',
+        width: 'auto'
       }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <Button
