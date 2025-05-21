@@ -23,8 +23,14 @@ Rails.application.routes.draw do
       get :health
       get :api_limits
       get :latency
+      get :api_health
+      get :api_info
     end
   end
+  
+  # API proxy routes for frontend components
+  get "/health", to: "system#api_health"
+  get "/api/v1/info", to: "system#api_info"
   
   # Data quality analysis
   resource :data_quality, controller: 'data_quality', only: [:show] do

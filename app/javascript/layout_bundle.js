@@ -32,9 +32,11 @@ import {
   BulbFilled,
   CheckCircleOutlined,
   WarningOutlined,
-  SwapOutlined
+  SwapOutlined,
+  ApiOutlined
 } from '@ant-design/icons';
 import themeManager from './utils/theme_manager';
+import ApiStatusIndicator from './components/common/ApiStatusIndicator';
 
 const { Header, Sider } = Layout;
 const { defaultAlgorithm, darkAlgorithm } = theme;
@@ -424,6 +426,7 @@ const LayoutComponent = () => {
           </span>
         </div>
         <Space>
+          <ApiStatusIndicator />
           <ThemeSwitch isDarkMode={isDarkMode} toggleTheme={toggleTheme} />
           <NotificationsMenu />
           <UserProfile />

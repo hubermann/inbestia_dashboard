@@ -26,6 +26,7 @@
     // Configuración global del dashboard
     window.debugMode = <%= Rails.env.development? %>;
     window.currentPath = "<%= request.path %>";
+    window.USE_MOCK_API = <%= Rails.application.config.use_mock_api %>;
   </script>
   
   <style>
