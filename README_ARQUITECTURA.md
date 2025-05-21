@@ -192,6 +192,65 @@ end
 4. **Transiciones fluidas**: Usa Turbo para navegación entre páginas
 5. **Tema coherente**: Asegúrate de que todas las páginas manejen correctamente el tema claro/oscuro
 
+## Sistema de Gestión de Temas
+
+La aplicación utiliza un sistema centralizado de gestión de temas que permite cambiar entre tema claro y oscuro de manera consistente en todos los componentes.
+
+### Estructura de Archivos para Temas
+
+```
+app/javascript/
+├── utils/
+│   ├── theme_manager.js    # Singleton que gestiona el estado del tema a nivel global
+│   └── theme_provider.js   # Componente Provider y hook para React
+└── layout_bundle.js        # Implementa el switch de tema en el header
+```
+
+### Componentes del Sistema de Temas
+
+1. **ThemeManager**: Implementa el patrón singleton para mantener un estado global del tema.
+   - Guarda preferencias en localStorage y cookies para persistencia
+   - Proporciona métodos para obtener y cambiar el tema
+   - Emite eventos para notificar cambios de tema a todos los componentes
+   - Se encarga de añadir/quitar la clase 'dark-theme' al body
+
+2. **ThemeProvider/useTheme**: Implementa el patrón provider/context de React.
+   - Proporciona un contexto React para acceder al tema desde cualquier componente
+   - Ofrece un hook `useTheme()` para consumir el contexto fácilmente
+   - Se sincroniza automáticamente con el ThemeManager global
+   - Configura el ConfigProvider de Ant Design con el algoritmo de tema correcto
+
+### Uso del Sistema de Temas en Componentes
+
+Para que un componente use el sistema de temas:
+
+1. Envuelve tu componente principal con ThemeProvider:
+
+```javascript
+root.render(
+  <ThemeProvider>
+    <TuComponente initialData={initialData} />
+  </ThemeProvider>
+);
+```
+
+2. Usa el hook useTheme dentro de tu componente:
+
+```javascript
+const MiComponente = () => {
+  const { isDarkMode, toggleTheme } = useTheme();
+  
+  return (
+    <div style={{ background: isDarkMode ? '#141414' : '#fff' }}>
+      <button onClick={toggleTheme}>Cambiar tema</button>
+      {/* resto del componente */}
+    </div>
+  );
+};
+```
+
+Este sistema garantiza que todos los componentes reaccionen instantáneamente a los cambios de tema, independientemente de dónde se origine el cambio, y que la preferencia del usuario se mantenga entre sesiones.
+
 ## Manejo del Layout
 
 El layout principal está definido en `app/views/layouts/inbestia_dashboard.html.erb` y contiene:
@@ -239,6 +298,8 @@ Si el tema no se aplica correctamente:
 1. Asegúrate de que el componente obtenga el estado del tema del body: `document.body.classList.contains('dark-theme')`
 2. Usa el algoritmo correcto de Ant Design: `theme.darkAlgorithm` o `theme.defaultAlgorithm`
 3. Verifica que `layout_bundle.js` esté aplicando la clase `dark-theme` al body
+4. Comprueba que estás usando el ThemeProvider y el hook useTheme correctamente
+5. Verifica que el ThemeManager esté inicializado correctamente
 
 ## Migración desde el SPA Anterior
 

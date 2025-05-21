@@ -1,9 +1,8 @@
 // Dashboard page component
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ThemeProvider, useTheme } from '../utils/theme_provider';
 import { 
-  ConfigProvider, 
-  theme, 
   Card, 
   Row, 
   Col, 
@@ -34,12 +33,14 @@ const { TabPane } = Tabs;
 
 // Helper component for content sections
 const ContentSection = ({ title, subtitle, children, extra }) => {
+  const { isDarkMode } = useTheme();
+  
   return (
     <div
       style={{
         padding: 24,
         minHeight: 200,
-        background: '#fff',
+        background: isDarkMode ? '#141414' : '#fff',
         borderRadius: 8,
         marginBottom: 24,
         boxShadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px',
@@ -71,6 +72,7 @@ const DownloadOutlined = () => (
 const Dashboard = ({ initialData }) => {
   const [loading, setLoading] = useState(!initialData);
   const [data, setData] = useState(initialData || null);
+  const { isDarkMode } = useTheme();
   
   // Table columns for top assets
   const tableColumns = [
@@ -81,8 +83,8 @@ const Dashboard = ({ initialData }) => {
       width: 80,
       render: (rank) => (
         <div style={{ 
-          backgroundColor: rank <= 3 ? '#f6ffed' : undefined,
-          border: rank <= 3 ? '1px solid #b7eb8f' : undefined,
+          backgroundColor: rank <= 3 ? (isDarkMode ? '#162312' : '#f6ffed') : undefined,
+          border: rank <= 3 ? `1px solid ${isDarkMode ? '#274916' : '#b7eb8f'}` : undefined,
           color: rank <= 3 ? '#52c41a' : undefined,
           borderRadius: '20px',
           width: '30px',
@@ -293,7 +295,7 @@ const Dashboard = ({ initialData }) => {
                   display: 'flex', 
                   alignItems: 'center', 
                   justifyContent: 'center', 
-                  background: '#f0f2f5',
+                  background: isDarkMode ? '#1f1f1f' : '#f0f2f5',
                   borderRadius: '6px'
                 }}>
                   [Daily trend chart]
@@ -305,7 +307,7 @@ const Dashboard = ({ initialData }) => {
                   display: 'flex', 
                   alignItems: 'center', 
                   justifyContent: 'center', 
-                  background: '#f0f2f5',
+                  background: isDarkMode ? '#1f1f1f' : '#f0f2f5',
                   borderRadius: '6px'
                 }}>
                   [Weekly trend chart]
@@ -317,7 +319,7 @@ const Dashboard = ({ initialData }) => {
                   display: 'flex', 
                   alignItems: 'center', 
                   justifyContent: 'center', 
-                  background: '#f0f2f5',
+                  background: isDarkMode ? '#1f1f1f' : '#f0f2f5',
                   borderRadius: '6px'
                 }}>
                   [Monthly trend chart]
@@ -403,21 +405,11 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error('Error parsing initial data:', error);
     }
     
-    // Get the theme from the body class
-    const isDarkMode = document.body.classList.contains('dark-theme');
-    
+    // Wrap everything in our ThemeProvider
     root.render(
-      <ConfigProvider
-        theme={{
-          algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
-          token: {
-            colorPrimary: '#1677ff',
-            borderRadius: 6,
-          },
-        }}
-      >
+      <ThemeProvider>
         <Dashboard initialData={initialData} />
-      </ConfigProvider>
+      </ThemeProvider>
     );
   }
 });

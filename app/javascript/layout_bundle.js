@@ -34,39 +34,29 @@ import {
   WarningOutlined,
   SwapOutlined
 } from '@ant-design/icons';
+import themeManager from './utils/theme_manager';
 
 const { Header, Sider } = Layout;
 const { defaultAlgorithm, darkAlgorithm } = theme;
 
 // Hook para gestionar el tema y guardarlo en localStorage
 const useTheme = () => {
-  // Verificar si hay un tema guardado, por defecto tema claro
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const savedTheme = localStorage.getItem('inbestia-theme') || document.cookie.includes('theme=dark');
-    return savedTheme === 'dark';
-  });
+  // Usar el ThemeManager para obtener el estado inicial
+  const [isDarkMode, setIsDarkMode] = useState(() => themeManager.getTheme());
 
-  // Guardar cambio de tema en localStorage y cookies
+  // Suscribirse a los cambios del ThemeManager
   useEffect(() => {
-    localStorage.setItem('inbestia-theme', isDarkMode ? 'dark' : 'light');
+    const unsubscribe = themeManager.subscribe((darkMode) => {
+      setIsDarkMode(darkMode);
+    });
     
-    // Establecer cookie para renderizado del lado del servidor
-    document.cookie = `theme=${isDarkMode ? 'dark' : 'light'}; path=/; max-age=31536000`;
-    
-    // Actualizar color de fondo del body según el tema
-    document.body.style.backgroundColor = isDarkMode ? '#161616' : '#f5f5f5';
-    
-    // Añadir/quitar clase para aplicar estilos CSS
-    if (isDarkMode) {
-      document.body.classList.add('dark-theme');
-    } else {
-      document.body.classList.remove('dark-theme');
-    }
-  }, [isDarkMode]);
+    // Limpieza al desmontar
+    return unsubscribe;
+  }, []);
 
   return {
     isDarkMode,
-    toggleTheme: () => setIsDarkMode(!isDarkMode)
+    toggleTheme: () => themeManager.toggleTheme()
   };
 };
 
