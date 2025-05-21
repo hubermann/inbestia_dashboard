@@ -17,25 +17,23 @@ Este dashboard está en fase de desarrollo activo:
 - Estructura principal de vistas y controladores
 - Configuración de middleware para caché y compresión
 - Scripts de pruebas de rendimiento con Puppeteer y Lighthouse
-- Integración inicial de Ant Design
-  - Componentes base implementados
-  - Tema personalizado configurado
+- Migración de SPA a arquitectura híbrida Rails + React
+  - Cada página tiene su propio JavaScript independiente
+  - Layout compartido y consistente
+- Implementación de componentes con Ant Design
   - Layout principal responsive
+  - Tema personalizado con soporte dark/light
 
 🔄 **En Progreso**:
 - Optimización de rendimiento y caché
-- Pruebas de carga y rendimiento en entorno Docker
+- Pruebas de carga y rendimiento
 - Mejora de métricas Web Vitals
-- Migración completa a componentes Ant Design
-  - Conversión de formularios existentes
-  - Implementación de tablas dinámicas
-  - Optimización de componentes de gráficos
+- Limpieza de código y archivos obsoletos
 
 📝 **Pendiente**:
 - Implementar más funcionalidades de conexión real con la API de inBestia
 - Completar la funcionalidad de todas las secciones
 - Añadir tests exhaustivos
-- Finalizar la migración de componentes legacy
 
 ## Requisitos previos
 
@@ -164,6 +162,9 @@ Si experimentas errores 404 al conectar con la API:
 - `app/` - Código principal de la aplicación
   - `assets/` - JavaScript, CSS e imágenes
   - `controllers/` - Controladores de la aplicación
+  - `javascript/` - Código JavaScript
+    - `pages/` - Componentes React específicos de cada página
+    - `controllers/` - Controladores Stimulus (si se usan)
   - `models/` - Modelos de datos
   - `views/` - Vistas y templates
   - `services/` - Servicios para lógica de negocio (incluye ApiClient)
@@ -174,6 +175,17 @@ Si experimentas errores 404 al conectar con la API:
 - `lib/` - Bibliotecas y tareas personalizadas
 - `scripts/` - Scripts de utilidad para diagnóstico
 - `public/assets/` - Archivos generados por esbuild (chunks, assets, etc.)
+
+## Nueva Arquitectura de la Aplicación
+
+La aplicación ha migrado de una Aplicación de Página Única (SPA) a un enfoque híbrido Rails + React, donde:
+
+- Cada página es servida por Rails y carga su propio JavaScript específico
+- Los componentes React se montan individualmente en cada página
+- La navegación utiliza Turbo para transiciones fluidas
+- El layout general (encabezado y barra lateral) es compartido por todas las páginas
+
+Para más detalles sobre la arquitectura y cómo implementar nuevas páginas, consulta `README_ARQUITECTURA.md`.
 
 ## Convenciones de Rutas y Controladores
 
@@ -229,7 +241,7 @@ Accede a estadísticas históricas y rendimiento en `/analytics`.
 ### Compilación de assets
 
 Este proyecto utiliza:
-- Ant Design para componentes UI (migración de Tailwind en proceso)
+- Ant Design para componentes UI
 - esbuild para JavaScript
 
 Para compilar los assets:
@@ -355,9 +367,11 @@ Si experimentas errores al cargar los chunks generados por esbuild:
    docker-compose exec rails yarn build:dev
    ```
 4. **Verifica que el HTML carga el JavaScript correctamente**:
-   - Asegúrate que en `application.html.erb` el script se carga como módulo:
-   ```html
-   <script type="module" src="/assets/application.js"></script>
+   - Asegúrate que en la vista se carga el script correcto para cada página:
+   ```erb
+   <% content_for :page_bundle do %>
+     <script type="module" src="/assets/nombre_pagina.js"></script>
+   <% end %>
    ```
 5. **Reinicia el contenedor** si los problemas persisten:
    ```bash
@@ -410,7 +424,7 @@ docker-compose logs rails | grep "CONFIGURACIÓN API INBESTIA"
 docker-compose exec rails ruby /app/scripts/test_connectivity.rb
 ```
 
-## indicadores
+## Indicadores
 
 Indicador API | ¿Lo estás mostrando ahora? | Detalle
 EMA | ✅ | Ya lo tenés en el dashboard.
@@ -467,129 +481,3 @@ Las pruebas incluyen:
 - Tiempos de carga de recursos
 - Rendimiento en múltiples rutas
 - Análisis con Lighthouse
-
-## Implementación de Ant Design
-
-### Plan de Fases y Progreso Actual
-
-#### Fase 1: Configuración y Estructura Base ✅
-- [x] Preparación del Entorno Docker
-  - Dockerfile actualizado y configurado
-  - Node.js y Yarn instalados
-  - Variables de entorno configuradas
-  - docker-compose.yml actualizado
-- [x] Configuración de Dependencias
-  - package.json actualizado con antd y dependencias
-  - Dependencias instaladas correctamente
-- [x] Configuración de Build
-  - esbuild configurado para desarrollo y producción
-  - Optimización implementada
-  - Scripts de build configurados
-  - Problema de chunks solucionado
-- [x] Estructura de Archivos
-  - Estructura de directorios establecida
-  - Sistema de rutas configurado
-
-#### Fase 2: Implementación de Componentes 🔄
-- [x] Componentes Base
-  - Layout principal implementado
-  - Componentes base de Ant Design configurados
-  - Sistema de rutas implementado
-  - Lazy loading configurado
-- [x] Integración de Redux
-  - Store configurado
-  - Servicios API implementados con RTK Query
-  - Slices creados
-- [x] Componentes Específicos (En Progreso)
-  - Dashboard principal implementado
-  - Indicadores de estado de proveedores implementados
-  - Barras de progreso para límites de API implementadas
-  - Layout responsive implementado
-- [ ] Integración con WebSockets (Pendiente)
-  - Configuración de ActionCable pendiente
-  - Integración con Redux pendiente
-
-#### Fase 3: Optimización y Testing 🔄
-- [x] Optimización de Performance
-  - Sistema de caché implementado
-  - Code splitting configurado
-  - Compresión gzip implementada
-- [ ] Testing (En Progreso)
-  - Entorno de testing configurado
-  - Tests de componentes en desarrollo
-  - Tests de rendimiento implementados
-- [x] Documentación (En Progreso)
-  - Documentación actualizada en app/docs/ant_design_update.md
-  - Guías de uso en desarrollo
-
-#### Fase 4: Despliegue y Monitoreo 📝
-- [ ] Preparación para Producción (Pendiente)
-  - Configuración de variables de entorno pendiente
-  - Optimización de builds en proceso
-- [x] Monitoreo
-  - Herramientas de monitoreo configuradas
-  - Logging implementado
-  - Métricas de rendimiento establecidas
-
-### Últimos Cambios Implementados
-
-1. **Configuración de esbuild mejorada**
-   - Cambiamos la salida de archivos a `public/assets` en lugar de `app/assets/builds`
-   - Implementamos nombres específicos para chunks y assets
-   - Añadimos mejor logging para identificar problemas de compilación
-   - Solucionado el problema de carga de chunks generados
-
-2. **Layout con Ant Design**
-   - Implementado layout completo con sidebar colapsable
-   - Añadido header con menú de usuario y notificaciones
-   - Implementado sistema de indicadores visuales para proveedores
-   - Creadas secciones de contenido según los requisitos del dashboard
-
-### Pasos a seguir después de actualizar el proyecto
-
-Al hacer pull de los últimos cambios o actualizar el proyecto, sigue estos pasos:
-
-1. **Verificar la estructura de directorios**:
-   ```bash
-   node scripts/verify-assets.js
-   ```
-
-2. **Limpiar los assets antiguos**:
-   ```bash
-   yarn clean
-   ```
-
-3. **Reconstruir los assets con la nueva configuración**:
-   ```bash
-   yarn build:dev
-   yarn build:css
-   ```
-
-4. **Reiniciar el servidor** si estás en desarrollo local:
-   ```bash
-   bin/dev
-   ```
-   
-   O reiniciar el contenedor si estás usando Docker:
-   ```bash
-   docker-compose restart rails
-   ```
-
-5. **Verificar que el layout con Ant Design se carga correctamente** accediendo a la aplicación en el navegador
-
-### Próximos Pasos
-
-1. **Completar Fase 2**:
-   - Finalizar implementación de componentes específicos
-   - Completar integración con WebSockets
-   - Validar funcionamiento de componentes existentes
-
-2. **Avanzar en Fase 3**:
-   - Continuar con la implementación de tests
-   - Completar la documentación de componentes
-   - Realizar pruebas de rendimiento adicionales
-
-3. **Preparar para Fase 4**:
-   - Iniciar configuración de variables de producción
-   - Optimizar builds para producción
-   - Validar estrategias de caché
