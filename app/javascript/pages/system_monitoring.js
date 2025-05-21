@@ -46,9 +46,98 @@ const SystemMonitoring = ({ initialData }) => {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshInterval, setRefreshInterval] = useState(30000); // 30 seconds
 
+  // Mock data para desarrollo
+  const mockProviders = [
+    { 
+      name: 'Alpha Vantage', 
+      status: 'operational', 
+      api_usage: 78, 
+      avg_response_time: 231
+    },
+    { 
+      name: 'Yahoo Finance', 
+      status: 'degraded', 
+      api_usage: 45, 
+      avg_response_time: 452
+    },
+    { 
+      name: 'Polygon.io', 
+      status: 'operational', 
+      api_usage: 92, 
+      avg_response_time: 187
+    }
+  ];
+
+  const mockAlerts = [
+    {
+      id: 1,
+      title: 'API Rate Limit Warning',
+      message: 'Alpha Vantage API rate limit is at 78% of daily allowance',
+      severity: 'warning',
+      timestamp: new Date().toISOString()
+    },
+    {
+      id: 2,
+      title: 'Yahoo Finance Degraded',
+      message: 'Yahoo Finance API is experiencing higher than normal latency',
+      severity: 'error',
+      timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString()
+    },
+    {
+      id: 3,
+      title: 'System Update Completed',
+      message: 'System maintenance update completed successfully',
+      severity: 'info',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString()
+    },
+    {
+      id: 4,
+      title: 'Database Backup Complete',
+      message: 'Daily database backup completed successfully',
+      severity: 'info',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString()
+    },
+    {
+      id: 5,
+      title: 'Memory Usage Alert',
+      message: 'System memory usage exceeded 80% threshold',
+      severity: 'warning',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString()
+    }
+  ];
+
+  const mockPerformance = {
+    response_times: Array(24).fill().map((_, i) => ({ 
+      time: `${i}:00`, 
+      value: Math.floor(Math.random() * 300) + 100 
+    })),
+    error_rates: Array(24).fill().map((_, i) => ({ 
+      time: `${i}:00`, 
+      value: (Math.random() * 2).toFixed(2) 
+    })),
+    api_usage: Array(24).fill().map((_, i) => ({ 
+      time: `${i}:00`, 
+      value: Math.floor(Math.random() * 100) 
+    }))
+  };
+
   // Fetch real-time data
   const fetchRealtimeData = async () => {
     try {
+      // En desarrollo, usamos datos mock
+      if (window.useMockApi) {
+        setData({
+          system_metrics: {
+            uptime: 99.9,
+            avg_response_time: 243,
+            error_rate: 0.31,
+            active_connections: 42
+          },
+          providers_status: mockProviders
+        });
+        return;
+      }
+
       const response = await fetch('/monitoring/realtime');
       const result = await response.json();
       
@@ -57,12 +146,30 @@ const SystemMonitoring = ({ initialData }) => {
       }
     } catch (error) {
       console.error('Error fetching realtime data:', error);
+      // En caso de error, usar datos mock en desarrollo
+      if (window.debugMode) {
+        setData({
+          system_metrics: {
+            uptime: 99.9,
+            avg_response_time: 243,
+            error_rate: 0.31,
+            active_connections: 42
+          },
+          providers_status: mockProviders
+        });
+      }
     }
   };
 
   // Fetch alerts
   const fetchAlerts = async () => {
     try {
+      // En desarrollo, usamos datos mock
+      if (window.useMockApi) {
+        setAlerts(mockAlerts);
+        return;
+      }
+
       const response = await fetch('/monitoring/alerts');
       const result = await response.json();
       
@@ -71,12 +178,22 @@ const SystemMonitoring = ({ initialData }) => {
       }
     } catch (error) {
       console.error('Error fetching alerts:', error);
+      // En caso de error, usar datos mock en desarrollo
+      if (window.debugMode) {
+        setAlerts(mockAlerts);
+      }
     }
   };
 
   // Fetch performance data
   const fetchPerformance = async () => {
     try {
+      // En desarrollo, usamos datos mock
+      if (window.useMockApi) {
+        setPerformance(mockPerformance);
+        return;
+      }
+
       const response = await fetch('/monitoring/performance');
       const result = await response.json();
       
@@ -85,6 +202,10 @@ const SystemMonitoring = ({ initialData }) => {
       }
     } catch (error) {
       console.error('Error fetching performance data:', error);
+      // En caso de error, usar datos mock en desarrollo
+      if (window.debugMode) {
+        setPerformance(mockPerformance);
+      }
     }
   };
 
@@ -102,6 +223,9 @@ const SystemMonitoring = ({ initialData }) => {
 
   // Initial data load
   useEffect(() => {
+    if (!data) {
+      fetchRealtimeData();
+    }
     fetchAlerts();
     fetchPerformance();
   }, []);
@@ -114,14 +238,14 @@ const SystemMonitoring = ({ initialData }) => {
       fetchPerformance()
     ]).finally(() => {
       setLoading(false);
-      message.success('Data refreshed');
+      message.success('Datos actualizados');
     });
   };
 
   const getProviderStatus = (status) => {
     const statusConfig = {
-      operational: { color: 'success', icon: <CheckCircleOutlined />, text: 'Operational' },
-      degraded: { color: 'warning', icon: <WarningOutlined />, text: 'Degraded' },
+      operational: { color: 'success', icon: <CheckCircleOutlined />, text: 'Operativo' },
+      degraded: { color: 'warning', icon: <WarningOutlined />, text: 'Degradado' },
       error: { color: 'error', icon: <CloseCircleOutlined />, text: 'Error' }
     };
     
@@ -146,21 +270,21 @@ const SystemMonitoring = ({ initialData }) => {
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
-              title="Uptime"
+              title="Tiempo Activo"
               value={metrics.uptime || '99.9'}
               suffix="%"
               prefix={<CheckCircleOutlined />}
               valueStyle={{ color: '#52c41a' }}
             />
             <div style={{ marginTop: 8 }}>
-              <Text type="secondary">Last 30 days</Text>
+              <Text type="secondary">Últimos 30 días</Text>
             </div>
           </Card>
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
-              title="API Response Time"
+              title="Tiempo de Respuesta API"
               value={metrics.avg_response_time || 243}
               suffix="ms"
               prefix={<ClockCircleOutlined />}
@@ -177,7 +301,7 @@ const SystemMonitoring = ({ initialData }) => {
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
-              title="Error Rate"
+              title="Tasa de Error"
               value={metrics.error_rate || 0.31}
               suffix="%"
               prefix={<AlertOutlined />}
@@ -194,13 +318,13 @@ const SystemMonitoring = ({ initialData }) => {
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
-              title="Active Connections"
+              title="Conexiones Activas"
               value={metrics.active_connections || 42}
               prefix={<ApiOutlined />}
               valueStyle={{ color: '#1677ff' }}
             />
             <div style={{ marginTop: 8 }}>
-              <Text type="secondary">Current</Text>
+              <Text type="secondary">Actual</Text>
             </div>
           </Card>
         </Col>
@@ -212,7 +336,7 @@ const SystemMonitoring = ({ initialData }) => {
     const providers = data?.providers_status || [];
     
     return (
-      <Card title="Provider Status" extra={<Button size="small" icon={<ReloadOutlined />} onClick={fetchRealtimeData}>Refresh</Button>}>
+      <Card title="Estado de Proveedores" extra={<Button size="small" icon={<ReloadOutlined />} onClick={fetchRealtimeData}>Actualizar</Button>}>
         <List
           dataSource={providers}
           renderItem={(provider) => {
@@ -228,13 +352,13 @@ const SystemMonitoring = ({ initialData }) => {
                       <Progress 
                         percent={provider.api_usage || 0} 
                         size="small" 
-                        format={percent => `${percent}% API Usage`}
+                        format={percent => `${percent}% Uso API`}
                       />
                     </Space>
                   }
                 />
                 <div style={{ textAlign: 'right' }}>
-                  <Text type="secondary">Response: {provider.avg_response_time || 'N/A'}ms</Text>
+                  <Text type="secondary">Respuesta: {provider.avg_response_time || 'N/A'}ms</Text>
                 </div>
               </List.Item>
             );
@@ -247,10 +371,10 @@ const SystemMonitoring = ({ initialData }) => {
   const renderAlerts = () => {
     return (
       <Card 
-        title="System Alerts" 
+        title="Alertas del Sistema" 
         extra={
           <Badge count={alerts.filter(a => a.severity === 'error').length} offset={[0, 5]}>
-            <Button size="small" icon={<AlertOutlined />} onClick={fetchAlerts}>View All</Button>
+            <Button size="small" icon={<AlertOutlined />} onClick={fetchAlerts}>Ver Todo</Button>
           </Badge>
         }
       >
@@ -285,9 +409,9 @@ const SystemMonitoring = ({ initialData }) => {
     if (!performance) return null;
 
     return (
-      <Card title="Performance Metrics">
+      <Card title="Métricas de Rendimiento">
         <Tabs defaultActiveKey="response">
-          <TabPane tab="Response Times" key="response">
+          <TabPane tab="Tiempos de Respuesta" key="response">
             <div style={{ 
               height: 300, 
               display: 'flex', 
@@ -296,10 +420,10 @@ const SystemMonitoring = ({ initialData }) => {
               background: '#f0f2f5',
               borderRadius: 8
             }}>
-              <Text type="secondary">Response time chart data available: {performance.response_times?.length} points</Text>
+              <Text type="secondary">Datos de gráfico disponibles: {performance.response_times?.length} puntos</Text>
             </div>
           </TabPane>
-          <TabPane tab="Error Rates" key="errors">
+          <TabPane tab="Tasas de Error" key="errors">
             <div style={{ 
               height: 300, 
               display: 'flex', 
@@ -308,10 +432,10 @@ const SystemMonitoring = ({ initialData }) => {
               background: '#f0f2f5',
               borderRadius: 8
             }}>
-              <Text type="secondary">Error rate chart data available: {performance.error_rates?.length} points</Text>
+              <Text type="secondary">Datos de gráfico disponibles: {performance.error_rates?.length} puntos</Text>
             </div>
           </TabPane>
-          <TabPane tab="API Usage" key="usage">
+          <TabPane tab="Uso de API" key="usage">
             <div style={{ 
               height: 300, 
               display: 'flex', 
@@ -320,7 +444,7 @@ const SystemMonitoring = ({ initialData }) => {
               background: '#f0f2f5',
               borderRadius: 8
             }}>
-              <Text type="secondary">API usage chart data available: {performance.api_usage?.length} points</Text>
+              <Text type="secondary">Datos de gráfico disponibles: {performance.api_usage?.length} puntos</Text>
             </div>
           </TabPane>
         </Tabs>
@@ -334,13 +458,13 @@ const SystemMonitoring = ({ initialData }) => {
         <Card>
           <Row justify="space-between" align="middle">
             <Col>
-              <Title level={4} style={{ margin: 0 }}>System Monitoring</Title>
+              <Title level={4} style={{ margin: 0 }}>Monitoreo del Sistema</Title>
             </Col>
             <Col>
               <Space>
                 <Switch
-                  checkedChildren="Auto-refresh ON"
-                  unCheckedChildren="Auto-refresh OFF"
+                  checkedChildren="Auto-actualización ON"
+                  unCheckedChildren="Auto-actualización OFF"
                   checked={autoRefresh}
                   onChange={setAutoRefresh}
                 />
@@ -349,7 +473,7 @@ const SystemMonitoring = ({ initialData }) => {
                   onClick={handleRefresh}
                   loading={loading}
                 >
-                  Refresh Now
+                  Actualizar Ahora
                 </Button>
               </Space>
             </Col>
@@ -359,7 +483,7 @@ const SystemMonitoring = ({ initialData }) => {
         <Spin spinning={loading}>
           {renderSystemMetrics()}
           
-          <Row gutter={[24, 24]}>
+          <Row gutter={[24, 24]} style={{ marginTop: 24 }}>
             <Col xs={24} lg={12}>
               {renderProviderStatus()}
             </Col>
@@ -368,7 +492,9 @@ const SystemMonitoring = ({ initialData }) => {
             </Col>
           </Row>
           
-          {renderPerformanceCharts()}
+          <div style={{ marginTop: 24 }}>
+            {renderPerformanceCharts()}
+          </div>
         </Spin>
       </Space>
     </div>
@@ -377,7 +503,7 @@ const SystemMonitoring = ({ initialData }) => {
 
 // Mount the component when the document is ready
 document.addEventListener('DOMContentLoaded', () => {
-  const container = document.getElementById('system_monitoring-container');
+  const container = document.getElementById('monitoring-root');
   
   if (container) {
     const root = createRoot(container);
@@ -409,5 +535,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <SystemMonitoring initialData={initialData} />
       </ConfigProvider>
     );
+  } else {
+    console.error('Container element "monitoring-root" not found');
   }
 });
