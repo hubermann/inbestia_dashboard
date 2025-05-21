@@ -157,30 +157,68 @@ const Dashboard = ({ initialData }) => {
     { key: 5, rank: 5, symbol: 'TSLA', score: 71, change: -1.2 },
   ];
 
-  // Provider data for status cards
-  const providerData = [
-    { 
-      name: 'Alpha Vantage', 
-      status: 'operational', 
-      usage: 78, 
-      tag: 'success',
-      icon: <CheckCircleOutlined />,
-    },
-    { 
-      name: 'Yahoo Finance', 
-      status: 'degraded', 
-      usage: 45, 
-      tag: 'warning',
-      icon: <WarningOutlined />,
-    },
-    { 
-      name: 'Polygon.io', 
-      status: 'operational', 
-      usage: 92, 
-      tag: 'success',
-      icon: <CheckCircleOutlined />,
+  // Transform provider status data from API
+  const getProviderData = (providerStatusData) => {
+    console.log('Provider status data:', providerStatusData);
+    
+    // Check if data is in the expected format
+    if (!providerStatusData) {
+      console.log('No provider data available');
+      return [];
     }
-  ];
+    
+    // If it's wrapped in a data property (API response format)
+    if (providerStatusData.data && Array.isArray(providerStatusData.data)) {
+      providerStatusData = providerStatusData.data;
+    }
+    
+    // Final check to ensure it's an array
+    if (!Array.isArray(providerStatusData)) {
+      console.log('Provider data is not an array:', typeof providerStatusData);
+      return [];
+    }
+    
+    // Log the actual data
+    console.log('Processing providers:', providerStatusData.length);
+    
+    // Map API data to component format
+    return providerStatusData.map(provider => {
+      // Check if provider has the required fields
+      if (!provider || typeof provider !== 'object') {
+        console.log('Invalid provider data:', provider);
+        return null;
+      }
+      
+      // Check if provider has name
+      if (!provider.name) {
+        console.log('Provider missing name:', provider);
+        return null;
+      }
+      
+      const isOperational = provider.available !== false && provider.active !== false;
+      
+      // Calculate usage percentage (if available)
+      let usagePercent = 0;
+      if (provider.rate_limit_remaining !== null && provider.rate_limit_remaining !== undefined) {
+        // If we have rate limit info, calculate percentage
+        const maxLimit = 10000; // Default max limit
+        usagePercent = Math.max(0, Math.min(100, ((maxLimit - provider.rate_limit_remaining) / maxLimit) * 100));
+      } else if (provider.response_time_ms) {
+        // If no rate limit info, use response time as a proxy for usage
+        // Higher response time = higher usage (just an approximation)
+        usagePercent = Math.min(99, provider.response_time_ms / 20); 
+      }
+      
+      return {
+        name: provider.name,
+        status: isOperational ? 'operational' : 'degraded',
+        usage: usagePercent / 100, // Convert to 0-1 range for Progress component
+        tag: isOperational ? 'success' : 'warning',
+        icon: isOperational ? <CheckCircleOutlined /> : <WarningOutlined />,
+        response_time_ms: provider.response_time_ms || 0
+      };
+    }).filter(Boolean); // Remove any null entries
+  };
   
   // Fetch data on component mount if not pre-loaded
   useEffect(() => {
@@ -209,7 +247,24 @@ const Dashboard = ({ initialData }) => {
   
   // Extract metrics from data
   const systemMetrics = data?.system_metrics || {};
-  const providerStatus = data?.providers_status || [];
+  
+  // Extract provider status, handling different data structures
+  let providerStatus = data?.providers_status || [];
+  
+  // If providers_status contains a data array (from API response), extract it
+  if (providerStatus && providerStatus.data && Array.isArray(providerStatus.data)) {
+    console.log('Providers data wrapped in data property, extracting...');
+    providerStatus = providerStatus.data;
+  }
+  
+  console.log('Provider status data structure:', 
+    Array.isArray(providerStatus) 
+      ? `Array with ${providerStatus.length} items` 
+      : typeof providerStatus
+  );
+  
+  // Get formatted provider data for display
+  const providerData = getProviderData(providerStatus);
 
   return (
     <div className="dashboard-content">
@@ -335,7 +390,7 @@ const Dashboard = ({ initialData }) => {
             subtitle="Current status and API quotas"
           >
             <div style={{ padding: 8 }}>
-              {providerData.map((provider, index) => (
+              {providerData.length > 0 ? providerData.map((provider, index) => (
                 <div key={provider.name} style={{ marginBottom: index === providerData.length - 1 ? 0 : 24 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <span><b>{provider.name}</b></span>
@@ -344,8 +399,8 @@ const Dashboard = ({ initialData }) => {
                     </Tag>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: 4 }}>
-                    <span>Usage: {provider.usage * 100} / 10,000</span>
-                    <span>{provider.usage}%</span>
+                    <span>Response: {provider.response_time_ms}ms</span>
+                    <span>{Math.round(provider.usage * 100)}%</span>
                   </div>
                   <Progress 
                     percent={provider.usage} 
@@ -354,7 +409,12 @@ const Dashboard = ({ initialData }) => {
                     size="small" 
                   />
                 </div>
-              ))}
+              )) : (
+                <div style={{ textAlign: 'center', padding: '20px' }}>
+                  <WarningOutlined style={{ fontSize: '24px', color: '#faad14', marginBottom: '8px' }} />
+                  <p>No provider data available</p>
+                </div>
+              )}
             </div>
           </ContentSection>
         </Col>

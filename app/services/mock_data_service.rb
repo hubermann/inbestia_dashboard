@@ -6,7 +6,7 @@ class MockDataService
           data: [
             {
               'name' => 'Alpha Vantage',
-              'type' => 'alpha_vantage',
+              'type_code' => 'AlphaVantage',
               'available' => true,
               'active' => true,
               'rate_limit_remaining' => rand(400..500),
@@ -15,7 +15,7 @@ class MockDataService
             },
             {
               'name' => 'Yahoo Finance',
-              'type' => 'yahoo_finance',
+              'type_code' => 'YahooFinance',
               'available' => true,
               'active' => true,
               'rate_limit_remaining' => rand(80..100),
@@ -24,12 +24,30 @@ class MockDataService
             },
             {
               'name' => 'Polygon.io',
-              'type' => 'polygon',
+              'type_code' => 'Polygon',
               'available' => [true, false].sample,
               'active' => true,
               'rate_limit_remaining' => rand(0..100),
               'rate_limit_reset' => (Time.now + 2.hours).to_i,
               'response_time_ms' => rand(400..600)
+            },
+            {
+              'name' => 'finnhub',
+              'type_code' => 'Finnhub',
+              'available' => true,
+              'active' => true,
+              'rate_limit_remaining' => rand(300..400),
+              'rate_limit_reset' => (Time.now + 1.5.hours).to_i,
+              'response_time_ms' => rand(300..500)
+            },
+            {
+              'name' => 'fmp',
+              'type_code' => 'FMP',
+              'available' => true,
+              'active' => true,
+              'rate_limit_remaining' => rand(200..300),
+              'rate_limit_reset' => (Time.now + 1.5.hours).to_i,
+              'response_time_ms' => rand(400..700)
             }
           ]
         }
