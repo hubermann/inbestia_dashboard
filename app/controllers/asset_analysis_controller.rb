@@ -23,23 +23,20 @@ class AssetAnalysisController < ApplicationController
     
     # Get parameters
     symbol = params[:symbol]&.upcase
-    timeframe = params[:timeframe] || 'daily'
-    include_fundamental = params[:include_fundamental] == 'true'
+    timeframe = params[:timeframe] || '1h'
     
     return render json: { success: false, error: "Symbol is required" } if symbol.blank?
     
-    # Perform analysis
-    analysis_data = @api_service.get_asset_data(symbol, timeframe: timeframe)
+    Rails.logger.info "Analyzing asset: #{symbol} with timeframe: #{timeframe}"
+    
+    # Perform analysis using the new analyze endpoint
+    analysis_data = @api_service.analyze_asset(symbol, timeframe: timeframe)
     
     if analysis_data && !analysis_data[:error]
-      # Get technical indicators
-      indicators_data = @api_service.get_technical_indicators(symbol, timeframe: timeframe)
-      
-      # Return JSON with analysis and technical data
+      # Return JSON with analysis data
       render json: {
         success: true,
-        analysis: analysis_data,
-        indicators: indicators_data,
+        data: analysis_data,
         timestamp: Time.current
       }
     else

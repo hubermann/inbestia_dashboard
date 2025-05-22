@@ -1,3 +1,5 @@
+require 'cgi'
+
 class InbestiaApiService
     include Singleton
     
@@ -53,18 +55,191 @@ class InbestiaApiService
       get('api/v1/metrics/reconciliation')
     end
     
-    def get_asset_data(symbol, timeframe: 'daily')
-      get("api/v1/assets/#{symbol}", params: { timeframe: timeframe })
+    def get_asset_data(symbol, timeframe: '1h')
+      # Deprecado: usar analyze_asset en su lugar
+      analyze_asset(symbol, timeframe: timeframe)
     end
     
-    def get_technical_indicators(symbol, timeframe: 'daily')
-      get("api/v1/indicators/#{symbol}", params: { timeframe: timeframe })
+    def get_technical_indicators(symbol, timeframe: '1h')
+      # Deprecado: usar get_indicators en su lugar
+      get_indicators(symbol, timeframe: timeframe)
+    end
+    
+    def analyze_asset(symbol, timeframe: '1h')
+      Rails.logger.info "Making analysis request for #{symbol} with timeframe #{timeframe}"
+      
+      begin
+        # Mapear timeframes del frontend a los que espera la API
+        api_timeframe = map_timeframe_to_api(timeframe)
+        
+        body = {
+          symbol: symbol,
+          timeframe: api_timeframe,
+          include_fundamental: true
+        }
+        
+        response = post("api/v1/analyze", body: body)
+        
+        # Log the response for debugging
+        Rails.logger.info "Analysis response: #{response.inspect}"
+        
+        # Handle error responses
+        if response.is_a?(Hash) && (response[:error] || response["error"])
+          Rails.logger.error "Analysis API error: #{response[:error] || response["error"]}"
+          return { error: true, message: response[:error] || response["error"] }
+        end
+        
+        return response
+      rescue => e
+        Rails.logger.error "Analysis API request failed: #{e.message}"
+        return { error: true, message: e.message }
+      end
+    end
+    
+    def get_historical_data(symbol, timeframe: '1h', limit: 100)
+      Rails.logger.info "Getting historical data for #{symbol} with timeframe #{timeframe}"
+      
+      begin
+        api_timeframe = map_timeframe_to_api(timeframe)
+        
+        body = {
+          symbol: symbol,
+          timeframe: api_timeframe,
+          limit: limit
+        }
+        
+        response = post("api/v1/historical", body: body)
+        
+        if response.is_a?(Hash) && (response[:error] || response["error"])
+          Rails.logger.error "Historical API error: #{response[:error] || response["error"]}"
+          return { error: true, message: response[:error] || response["error"] }
+        end
+        
+        return response
+      rescue => e
+        Rails.logger.error "Historical API request failed: #{e.message}"
+        return { error: true, message: e.message }
+      end
+    end
+    
+    def get_indicators(symbol, timeframe: '1h', indicators: nil)
+      Rails.logger.info "Getting indicators for #{symbol} with timeframe #{timeframe}"
+      
+      begin
+        api_timeframe = map_timeframe_to_api(timeframe)
+        
+        body = {
+          symbol: symbol,
+          timeframe: api_timeframe,
+          include_fundamental: true
+        }
+        
+        # Si se especifican indicadores específicos, agregarlos
+        if indicators && indicators.any?
+          body[:indicators] = indicators
+        end
+        
+        response = post("api/v1/indicators", body: body)
+        
+        if response.is_a?(Hash) && (response[:error] || response["error"])
+          Rails.logger.error "Indicators API error: #{response[:error] || response["error"]}"
+          return { error: true, message: response[:error] || response["error"] }
+        end
+        
+        return response
+      rescue => e
+        Rails.logger.error "Indicators API request failed: #{e.message}"
+        return { error: true, message: e.message }
+      end
+    end
+    
+    def compare_assets(symbols, timeframe: '1h')
+      Rails.logger.info "Comparing assets: #{symbols.join(', ')} with timeframe #{timeframe}"
+      
+      begin
+        api_timeframe = map_timeframe_to_api(timeframe)
+        
+        body = {
+          symbols: symbols,
+          timeframe: api_timeframe,
+          include_fundamental: true
+        }
+        
+        response = post("api/v1/compare", body: body)
+        
+        if response.is_a?(Hash) && (response[:error] || response["error"])
+          Rails.logger.error "Compare API error: #{response[:error] || response["error"]}"
+          return { error: true, message: response[:error] || response["error"] }
+        end
+        
+        return response
+      rescue => e
+        Rails.logger.error "Compare API request failed: #{e.message}"
+        return { error: true, message: e.message }
+      end
+    end
+    
+    def post(endpoint, body: {})
+      url = "#{@base_url}/#{endpoint}"
+      uri = URI.parse(url)
+      http = Net::HTTP.new(uri.host, uri.port)
+      http.use_ssl = uri.scheme == 'https'
+      http.verify_mode = OpenSSL::SSL::VERIFY_NONE if Rails.env.development?
+      
+      request = Net::HTTP::Post.new(uri)
+      request['Authorization'] = "Bearer #{@api_key}"
+      request['Content-Type'] = 'application/json'
+      request['Accept'] = 'application/json'
+      request.body = body.to_json
+      
+      begin
+        response = http.request(request)
+        Rails.logger.info "POST API raw response: #{response.code} - #{response.body}"
+        
+        if response.is_a?(Net::HTTPSuccess)
+          begin
+            parsed_response = JSON.parse(response.body)
+            return parsed_response
+          rescue JSON::ParserError => e
+            Rails.logger.error("Failed to parse JSON: #{e.message}")
+            return { error: true, message: "Invalid JSON response" }
+          end
+        else
+          Rails.logger.error("POST API error: #{response.code} - #{response.body}")
+          return { error: true, code: response.code, message: response.message }
+        end
+      rescue => e
+        Rails.logger.error("POST API request failed: #{e.message}")
+        return { error: true, message: e.message }
+      end
     end
     
     private
     
-    def get(endpoint)
-      uri = URI.parse("#{@base_url}/#{endpoint}")
+    def map_timeframe_to_api(frontend_timeframe)
+      # Mapear timeframes del frontend a los que espera la API
+      case frontend_timeframe
+      when '1m' then 'minute1'
+      when '5m' then 'minute5' 
+      when '15m' then 'minute15'
+      when '1h' then 'hour1'
+      when '4h' then 'hour4'
+      when '1d' then 'daily'
+      when '1w' then 'weekly'
+      when '1M' then 'monthly'
+      else 'hour1' # default
+      end
+    end
+    
+    def get(endpoint, params: {})
+      # Construir URL con parámetros de query
+      url = "#{@base_url}/#{endpoint}"
+      if params.any?
+        query_string = params.map { |k, v| "#{k}=#{CGI.escape(v.to_s)}" }.join('&')
+        url += "?#{query_string}"
+      end
+      
+      uri = URI.parse(url)
       http = Net::HTTP.new(uri.host, uri.port)
       http.use_ssl = uri.scheme == 'https'
       http.verify_mode = OpenSSL::SSL::VERIFY_NONE if Rails.env.development?
