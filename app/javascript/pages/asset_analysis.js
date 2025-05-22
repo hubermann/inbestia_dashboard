@@ -285,9 +285,11 @@ const AssetAnalysis = ({ initialData }) => {
                 onChange={setTimeframe}
                 style={{ width: 120 }}
               >
-                <Option value="1min">1 Minute</Option>
-                <Option value="5min">5 Minutes</Option>
-                <Option value="15min">15 Minutes</Option>
+                <Option value="minute1">1 Minute</Option>
+                <Option value="minute5">5 Minutes</Option>
+                <Option value="minute15">15 Minutes</Option>
+                <Option value="hour1">1 Hour</Option>
+                <Option value="hour4">4 Hours</Option>
                 <Option value="daily">Daily</Option>
                 <Option value="weekly">Weekly</Option>
                 <Option value="monthly">Monthly</Option>

@@ -124,40 +124,42 @@ const SystemMonitoring = ({ initialData }) => {
   // Fetch real-time data
   const fetchRealtimeData = async () => {
     try {
-      // En desarrollo, usamos datos mock
-      if (window.useMockApi) {
-        setData({
-          system_metrics: {
-            uptime: 99.9,
-            avg_response_time: 243,
-            error_rate: 0.31,
-            active_connections: 42
-          },
-          providers_status: mockProviders
-        });
-        return;
-      }
-
-      const response = await fetch('/monitoring/realtime');
-      const result = await response.json();
+      setLoading(true);
       
-      if (result.success) {
-        setData(result.data);
-      }
+      // Fetch providers status
+      const providersResponse = await fetch('/api/v1/providers/status');
+      const providersData = await providersResponse.json();
+      
+      // Fetch system metrics
+      const metricsResponse = await fetch('/api/v1/metrics/system');
+      const metricsData = await metricsResponse.json();
+      
+      // Ensure we have all providers, even if some are not in the current response
+      const currentProviders = data?.providers_status || [];
+      const newProviders = providersData || [];
+      
+      // Merge existing and new providers, keeping all providers
+      const mergedProviders = [...currentProviders];
+      newProviders.forEach(newProvider => {
+        const existingIndex = mergedProviders.findIndex(p => p.name === newProvider.name);
+        if (existingIndex >= 0) {
+          mergedProviders[existingIndex] = newProvider;
+        } else {
+          mergedProviders.push(newProvider);
+        }
+      });
+      
+      // Combine the data
+      setData({
+        providers_status: mergedProviders,
+        system_metrics: metricsData
+      });
+      
     } catch (error) {
       console.error('Error fetching realtime data:', error);
-      // En caso de error, usar datos mock en desarrollo
-      if (window.debugMode) {
-        setData({
-          system_metrics: {
-            uptime: 99.9,
-            avg_response_time: 243,
-            error_rate: 0.31,
-            active_connections: 42
-          },
-          providers_status: mockProviders
-        });
-      }
+      message.error('Error al cargar los datos');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -242,14 +244,14 @@ const SystemMonitoring = ({ initialData }) => {
     });
   };
 
-  const getProviderStatus = (status) => {
-    const statusConfig = {
-      operational: { color: 'success', icon: <CheckCircleOutlined />, text: 'Operativo' },
-      degraded: { color: 'warning', icon: <WarningOutlined />, text: 'Degradado' },
-      error: { color: 'error', icon: <CloseCircleOutlined />, text: 'Error' }
-    };
+  const getProviderStatus = (provider) => {
+    const isOperational = provider.available && provider.active;
     
-    return statusConfig[status] || statusConfig.error;
+    return {
+      color: isOperational ? 'success' : 'error',
+      icon: isOperational ? <CheckCircleOutlined /> : <CloseCircleOutlined />,
+      text: isOperational ? 'Operativo' : 'Offline'
+    };
   };
 
   const getAlertSeverityConfig = (severity) => {
@@ -340,7 +342,7 @@ const SystemMonitoring = ({ initialData }) => {
         <List
           dataSource={providers}
           renderItem={(provider) => {
-            const status = getProviderStatus(provider.status);
+            const status = getProviderStatus(provider);
             return (
               <List.Item>
                 <List.Item.Meta
@@ -349,17 +351,15 @@ const SystemMonitoring = ({ initialData }) => {
                   description={
                     <Space direction="vertical" size="small">
                       <Tag color={status.color} icon={status.icon}>{status.text}</Tag>
-                      <Progress 
-                        percent={provider.api_usage || 0} 
-                        size="small" 
-                        format={percent => `${percent}% Uso API`}
-                      />
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
+                        <span>response_time_ms: {provider.response_time_ms}</span>
+                        {provider.rate_limit_remaining !== null && (
+                          <span>Límite restante: {provider.rate_limit_remaining}</span>
+                        )}
+                      </div>
                     </Space>
                   }
                 />
-                <div style={{ textAlign: 'right' }}>
-                  <Text type="secondary">Respuesta: {provider.avg_response_time || 'N/A'}ms</Text>
-                </div>
               </List.Item>
             );
           }}
