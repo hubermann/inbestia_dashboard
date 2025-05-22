@@ -22,7 +22,7 @@ services:
       - INBESTIA_API_URL=http://host.docker.internal:8080
       - INBESTIA_API_KEY=inbestia2025key
       - INBESTIA_API_TIMEOUT=30
-      - USE_MOCK_API=true
+      - USE_MOCK_API=false
       # Variables para desarrollo de React/Ant Design
       - NODE_ENV=development
       - REACT_APP_API_URL=http://localhost:3000

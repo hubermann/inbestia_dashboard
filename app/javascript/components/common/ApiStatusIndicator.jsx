@@ -10,9 +10,10 @@ import { ApiOutlined } from '@ant-design/icons';
 const ApiStatusIndicator = () => {
   const [apiStatus, setApiStatus] = useState({
     isOnline: false,
-    dataMode: null,
     loading: true,
     lastChecked: null,
+    dataMode: null,
+    error: null
   });
 
   // Function to fetch API status
@@ -20,28 +21,32 @@ const ApiStatusIndicator = () => {
     try {
       // First try the /api/v1/info endpoint through our proxy
       const response = await fetch('/api/v1/info');
-      
+
       if (response.ok) {
         const data = await response.json();
+        console.log('API Response:', data);
         setApiStatus({
           isOnline: data.status !== 'offline',
           dataMode: data.data_mode || 'unknown',
           loading: false,
           lastChecked: new Date(),
+          error: null
         });
       } else {
         // If info endpoint fails, try the /health endpoint through our proxy
         const healthResponse = await fetch('/health');
         if (healthResponse.ok) {
           const text = await healthResponse.text();
+          console.log('Health Response:', text);
           setApiStatus({
             isOnline: text.includes('inBestia API funcionando correctamente'),
-            dataMode: window.USE_MOCK_API ? 'mock' : 'real', // Get from environment or fallback
+            dataMode: window.USE_MOCK_API ? 'mock' : 'real',
             loading: false,
             lastChecked: new Date(),
+            error: null
           });
         } else {
-          throw new Error('API is offline');
+          throw new Error(`API is offline (Status: ${healthResponse.status})`);
         }
       }
     } catch (error) {
@@ -51,6 +56,7 @@ const ApiStatusIndicator = () => {
         dataMode: null,
         loading: false,
         lastChecked: new Date(),
+        error: error.message
       });
     }
   };
@@ -58,12 +64,12 @@ const ApiStatusIndicator = () => {
   // Check API status on component mount and every 30 seconds
   useEffect(() => {
     checkApiStatus();
-    
+
     // Set up interval to check status every 30 seconds
     const intervalId = setInterval(() => {
       checkApiStatus();
     }, 30000);
-    
+
     // Clean up interval on unmount
     return () => clearInterval(intervalId);
   }, []);
@@ -71,25 +77,30 @@ const ApiStatusIndicator = () => {
   // Format last checked time
   const getLastCheckedTime = () => {
     if (!apiStatus.lastChecked) return '';
-    
     return apiStatus.lastChecked.toLocaleTimeString();
   };
 
   // Get tooltip text based on API status
   const getTooltipText = () => {
+    console.log('Current API Status:', apiStatus);
+
     if (apiStatus.loading) {
       return 'Comprobando estado de la API...';
     }
-    
+
     if (!apiStatus.isOnline) {
-      return 'API offline o no disponible';
+      return `API offline o no disponible${apiStatus.error ? ` (${apiStatus.error})` : ''}`;
     }
-    
-    // API is online
-    const dataModeText = apiStatus.dataMode === 'real' 
-      ? 'Usando datos reales' 
-      : (apiStatus.dataMode === 'mock' ? 'Usando datos simulados' : 'Modo de datos desconocido');
-      
+
+    let dataModeText;
+    if (apiStatus.dataMode === 'real') {
+      dataModeText = 'Usando datos reales';
+    } else if (apiStatus.dataMode === 'mock') {
+      dataModeText = 'Usando datos simulados (API no accesible)';
+    } else {
+      dataModeText = 'Modo de datos desconocido';
+    }
+
     return `API online. ${dataModeText}. Última comprobación: ${getLastCheckedTime()}`;
   };
 
@@ -97,14 +108,12 @@ const ApiStatusIndicator = () => {
   const getBadgeStatus = () => {
     if (apiStatus.loading) return 'processing';
     if (!apiStatus.isOnline) return 'error';
-    
-    // If using mock data, show warning, otherwise success
     return apiStatus.dataMode === 'mock' ? 'warning' : 'success';
   };
 
   return (
     <Tooltip title={getTooltipText()} placement="bottom">
-      <Badge status={getBadgeStatus()} 
+      <Badge status={getBadgeStatus()}
         style={{ cursor: 'pointer' }}
         onClick={checkApiStatus}
       >

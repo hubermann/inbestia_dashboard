@@ -159,39 +159,25 @@ const Dashboard = ({ initialData }) => {
 
   // Transform provider status data from API
   const getProviderData = (providerStatusData) => {
-    console.log('Provider status data:', providerStatusData);
-    
     // Check if data is in the expected format
     if (!providerStatusData) {
-      console.log('No provider data available');
       return [];
-    }
-    
-    // If it's wrapped in a data property (API response format)
-    if (providerStatusData.data && Array.isArray(providerStatusData.data)) {
-      providerStatusData = providerStatusData.data;
     }
     
     // Final check to ensure it's an array
     if (!Array.isArray(providerStatusData)) {
-      console.log('Provider data is not an array:', typeof providerStatusData);
       return [];
     }
-    
-    // Log the actual data
-    console.log('Processing providers:', providerStatusData.length);
     
     // Map API data to component format
     return providerStatusData.map(provider => {
       // Check if provider has the required fields
       if (!provider || typeof provider !== 'object') {
-        console.log('Invalid provider data:', provider);
         return null;
       }
       
       // Check if provider has name
       if (!provider.name) {
-        console.log('Provider missing name:', provider);
         return null;
       }
       
@@ -251,17 +237,6 @@ const Dashboard = ({ initialData }) => {
   // Extract provider status, handling different data structures
   let providerStatus = data?.providers_status || [];
   
-  // If providers_status contains a data array (from API response), extract it
-  if (providerStatus && providerStatus.data && Array.isArray(providerStatus.data)) {
-    console.log('Providers data wrapped in data property, extracting...');
-    providerStatus = providerStatus.data;
-  }
-  
-  console.log('Provider status data structure:', 
-    Array.isArray(providerStatus) 
-      ? `Array with ${providerStatus.length} items` 
-      : typeof providerStatus
-  );
   
   // Get formatted provider data for display
   const providerData = getProviderData(providerStatus);
