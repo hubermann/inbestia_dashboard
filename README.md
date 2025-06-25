@@ -233,6 +233,47 @@ Observa la actividad reciente y alertas del sistema en `/monitoring`.
 ### Análisis financiero
 Analiza puntuaciones y comparativas de activos en `/financial`.
 
+### 📊 Análisis de Activos (Asset Analysis)
+**Ruta**: `/asset_analysis`
+
+Esta es la funcionalidad más avanzada del dashboard, que incluye:
+
+#### 📋 Análisis Básico
+- Puntuación general de activos (0-10)
+- Análisis técnico y fundamental
+- Recomendaciones de operación (Compra/Venta/Mantener)
+- Métricas de momentum, volatilidad y volumen
+
+#### 📊 Indicadores Técnicos
+- **RSI (Relative Strength Index)**: Detecta sobrecompra/sobreventa
+- **ADX (Average Directional Index)**: Mide fuerza y dirección de tendencia
+- Visualización intuitiva con barras de progreso y códigos de color
+
+#### ⏰ **Análisis Multi-Temporal** (NUEVO)
+La funcionalidad más avanzada que analiza tendencias en **7 timeframes simultáneamente**:
+
+**Timeframes analizados**:
+- **Largo plazo**: Mensual, Semanal, Diario
+- **Medio plazo**: 4 Horas, 1 Hora  
+- **Corto plazo**: 15 Minutos, 5 Minutos
+
+**Características**:
+- ✅ **Score de Confluencia**: Algoritmo que calcula un puntaje de -100 a +100
+- ✅ **Visualización intuitiva**: Tarjetas coloreadas según tendencia y fuerza
+- ✅ **Interpretación automática**: Recomendaciones claras según confluencia
+- ✅ **Educativo**: Explica qué significa cada indicador y cuándo operar
+
+**Cómo usar**:
+1. Ir a `/asset_analysis`
+2. Buscar un activo (ej: AAPL, YPF, MSFT)
+3. En los resultados, hacer clic en la pestaña "Multi-Temporal"
+4. Revisar el score de confluencia y análisis por timeframe
+
+**Interpretación del Score**:
+- 🚀 **+30 a +100**: Señal Alcista Fuerte - Considerar posiciones largas
+- 📉 **-30 a -100**: Señal Bajista Fuerte - Considerar posiciones cortas  
+- ⚠️ **-30 a +30**: Mercado Indeciso - Esperar señal más clara
+
 ### Analíticas
 Accede a estadísticas históricas y rendimiento en `/analytics`.
 
@@ -424,27 +465,58 @@ docker-compose logs rails | grep "CONFIGURACIÓN API INBESTIA"
 docker-compose exec rails ruby /app/scripts/test_connectivity.rb
 ```
 
-## Indicadores
+## Indicadores Técnicos Implementados
 
-Indicador API | ¿Lo estás mostrando ahora? | Detalle
-EMA | ✅ | Ya lo tenés en el dashboard.
-SMA | ✅ | Ya lo tenés en el dashboard.
-RSI | ✅ | Ya lo tenés.
-MACD | ✅ | Ya lo tenés.
-Bollinger Bands | ✅ | Ya lo tenés.
-ADX | ✅ | Ya lo tenés.
-Stochastic (K y D) | ✅ | Ya lo tenés.
-ATR (Average True Range) | ✅ | Ya lo tenés.
-OBV (On-Balance Volume) | ✅ | Ya lo tenés.
-CCI (Commodity Channel Index) | ✅ | Ya lo tenés.
-Acc/Dist (Accumulation/Distribution Line) | ✅ | Ya lo tenés.
+### Estado de Implementación
 
-Todos los indicadores técnicos están implementados y se muestran en el dashboard. Cada indicador tiene su propia visualización y se actualiza automáticamente con los datos más recientes.
+| Indicador API | Estado Dashboard | Implementación | Visualización |
+|---------------|------------------|----------------|----------------|
+| EMA | ✅ Activo | Básica | Datos disponibles |
+| SMA | ✅ Activo | Básica | Datos disponibles |
+| **RSI** | ✅ **Completo** | **Avanzada** | **Tarjeta visual completa** |
+| MACD | ✅ Activo | Básica | Datos disponibles |
+| Bollinger Bands | ✅ Activo | Básica | Datos disponibles |
+| **ADX** | ✅ **Completo** | **Avanzada** | **Tarjeta visual completa** |
+| Stochastic (K y D) | ✅ Activo | Básica | Datos disponibles |
+| ATR (Average True Range) | ✅ Activo | Básica | Datos disponibles |
+| OBV (On-Balance Volume) | ✅ Activo | Básica | Datos disponibles |
+| CCI (Commodity Channel Index) | ✅ Activo | Básica | Datos disponibles |
+| Acc/Dist (Accumulation/Distribution Line) | ✅ Activo | Básica | Datos disponibles |
 
-En la pagina /debug mostramos si el dashboard esta trabajndo con datos reales o mock. 
-Se agrego en la api al endpoint api/v1/info que muestre si la api esta mostrando datos reales o mock para tambien informarlo. 
-```
-"data_mode": "mock", ...
+### Indicadores con Visualización Avanzada
+
+#### 📈 RSI (Relative Strength Index)
+- **Interpretación automática**: Sobrecompra (>70), Sobreventa (<30), Neutral (30-70)
+- **Visualización**: Barra de progreso con zonas coloreadas
+- **Indicador de posición**: Punto negro que muestra valor actual
+- **Recomendaciones**: Mensajes claros según el valor
+
+#### 🎯 ADX (Average Directional Index)  
+- **Fuerza de tendencia**: Débil (<25), Fuerte (25-50), Muy Fuerte (>50)
+- **Dirección**: +DI vs -DI para determinar alcista/bajista
+- **Visualización**: Estadísticas con colores dinámicos
+- **Tags informativos**: Nivel de fuerza con colores
+
+### Uso en Análisis Multi-Temporal
+
+Todos los indicadores se utilizan en el **Análisis Multi-Temporal** para:
+- Calcular confluencia entre timeframes
+- Generar recomendaciones automáticas
+- Proporcionar interpretación educativa
+- Visualizar tendencias en múltiples horizontes temporales
+
+### Configuración de Datos
+
+En la página `/debug` se muestra si el dashboard está trabajando con:
+- **Datos reales**: Conexión directa con la API de inBestia
+- **Datos mock**: Datos simulados para desarrollo/testing
+
+La API en el endpoint `api/v1/info` incluye el campo:
+```json
+{
+  "data_mode": "mock", // o "real"
+  ...
+}
 ```
 
 ## Configuración de rendimiento
