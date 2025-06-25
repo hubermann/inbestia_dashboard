@@ -28,8 +28,10 @@ import {
   StockOutlined,
   RiseOutlined,
   FallOutlined,
-  InfoCircleOutlined
+  InfoCircleOutlined,
+  ClockCircleOutlined
 } from '@ant-design/icons';
+import MultiTemporalAnalysis from '../components/analysis/MultiTemporalAnalysis';
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
@@ -121,11 +123,7 @@ const AssetAnalysis = ({ initialData }) => {
   };
 
   const fetchIndicators = async (symbol) => {
-    console.log('fetchIndicators called with symbol:', symbol);
-    
     try {
-      console.log('Making request to /api/v1/indicators');
-      
       const response = await fetch('/api/v1/indicators', {
         method: 'POST',
         headers: {
@@ -138,20 +136,12 @@ const AssetAnalysis = ({ initialData }) => {
           indicators: ['rsi', 'macd', 'bollinger', 'ema', 'sma', 'stochastic', 'adx']
         })
       });
-
-      console.log('Response status:', response.status);
-      console.log('Response headers:', response.headers);
       
       const result = await response.json();
-      console.log('API response:', result);
       
       if (result.success || result.indicators) {
         const indicators = result.indicators || result;
-        console.log('Setting indicatorsData to:', indicators);
         setIndicatorsData(indicators);
-      } else {
-        console.warn('No indicators data received:', result);
-        console.warn('Full result structure:', JSON.stringify(result, null, 2));
       }
     } catch (error) {
       console.error('Error fetching indicators:', error);
@@ -199,20 +189,14 @@ const AssetAnalysis = ({ initialData }) => {
 
   // Función para renderizar la tarjeta del RSI
   const renderRSICard = () => {
-    console.log('renderRSICard called');
-    console.log('indicatorsData:', indicatorsData);
-    
     if (!indicatorsData) {
-      console.log('No indicatorsData');
       return <Card title="RSI Debug" size="small"><Text>No indicatorsData</Text></Card>;
     }
     
     // Buscar RSI en diferentes ubicaciones posibles
     let rsiData = indicatorsData.rsi || indicatorsData.indicators?.rsi;
-    console.log('rsiData found:', rsiData);
     
     if (!rsiData) {
-      console.log('No RSI data found');
       return (
         <Card title="RSI - No disponible" size="small" style={{ marginBottom: 16 }}>
           <div style={{ textAlign: 'center', color: '#999', padding: '20px' }}>
@@ -237,7 +221,6 @@ const AssetAnalysis = ({ initialData }) => {
       // Formato directo: 65.34
       rsiValue = rsiData;
     } else {
-      console.log('RSI data format not recognized:', rsiData);
       return (
         <Card title="RSI - Formato no reconocido" size="small" style={{ marginBottom: 16 }}>
           <Text>Formato de datos RSI no reconocido: {JSON.stringify(rsiData)}</Text>
@@ -245,10 +228,7 @@ const AssetAnalysis = ({ initialData }) => {
       );
     }
     
-    console.log('rsiValue processed:', rsiValue);
-    
     if (!rsiValue || rsiValue === 0 || isNaN(rsiValue)) {
-      console.log('Invalid RSI value:', rsiValue);
       return (
         <Card title="RSI - Valor inválido" size="small" style={{ marginBottom: 16 }}>
           <Text>Valor de RSI inválido: {String(rsiValue)}</Text>
@@ -257,7 +237,6 @@ const AssetAnalysis = ({ initialData }) => {
     }
     
     const interpretation = getRSIInterpretation(rsiValue);
-    console.log('interpretation:', interpretation);
     
     return (
       <Card 
@@ -878,6 +857,10 @@ const AssetAnalysis = ({ initialData }) => {
               </Col>
             </Row>
           </TabPane>
+          
+          <TabPane tab={<span><ClockCircleOutlined /> Multi-Temporal</span>} key="multitemporal">
+            <MultiTemporalAnalysis symbol={symbol} />
+          </TabPane>
         </Tabs>
       </Card>
     );
@@ -945,24 +928,7 @@ const AssetAnalysis = ({ initialData }) => {
           <div style={{ marginTop: 24 }}>
             <Title level={4} style={{ marginBottom: 16 }}>Indicadores Técnicos</Title>
             
-            {/* Debug: Mostrar estructura de datos */}
-            <Card size="small" style={{ marginBottom: 16, background: '#f8f9fa' }}>
-              <Text strong>Debug - Datos recibidos:</Text>
-              <pre style={{ fontSize: '12px', marginTop: 8, overflow: 'auto', maxHeight: '200px' }}>
-                {JSON.stringify(indicatorsData, null, 2)}
-              </pre>
-              
-              <div style={{ marginTop: 12, padding: 8, background: '#fff', border: '1px solid #ddd' }}>
-                <Text strong>Debug - Análisis de indicadores:</Text>
-                <div style={{ fontSize: '12px', marginTop: 4 }}>
-                  <div>Indicadores disponibles: {Object.keys(indicatorsData.indicators || indicatorsData).join(', ')}</div>
-                  <div>¿Tiene RSI?: {(indicatorsData.indicators?.rsi || indicatorsData.rsi) ? '✅ SÍ' : '❌ NO'}</div>
-                  {(indicatorsData.indicators?.rsi || indicatorsData.rsi) && (
-                    <div>Datos RSI: {JSON.stringify(indicatorsData.indicators?.rsi || indicatorsData.rsi)}</div>
-                  )}
-                </div>
-              </div>
-            </Card>
+
             
             {renderRSICard()}
             {renderADXCard()}
