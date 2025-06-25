@@ -1,0 +1,1 @@
+chmod +x /Users/gabrielhubermann/Development/inbestia_dashboard/compile_debug_v2.sh

@@ -42,6 +42,7 @@ const AssetAnalysis = ({ initialData }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [timeframe, setTimeframe] = useState('1h');
   const [analysisData, setAnalysisData] = useState(null);
+  const [indicatorsData, setIndicatorsData] = useState(null);
 
   // Featured assets columns
   const featuredColumns = [
@@ -105,6 +106,8 @@ const AssetAnalysis = ({ initialData }) => {
       
       if (result.success) {
         setAnalysisData(result);
+        // También obtener los indicadores técnicos
+        await fetchIndicators(symbol);
         message.success(`Analysis completed for ${symbol}`);
       } else {
         message.error(result.error || 'Failed to analyze asset');
@@ -117,10 +120,380 @@ const AssetAnalysis = ({ initialData }) => {
     }
   };
 
+  const fetchIndicators = async (symbol) => {
+    console.log('fetchIndicators called with symbol:', symbol);
+    
+    try {
+      console.log('Making request to /api/v1/indicators');
+      
+      const response = await fetch('/api/v1/indicators', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+        },
+        body: JSON.stringify({
+          symbol: symbol,
+          timeframe: timeframe,
+          indicators: ['rsi', 'macd', 'bollinger', 'ema', 'sma', 'stochastic', 'adx']
+        })
+      });
+
+      console.log('Response status:', response.status);
+      console.log('Response headers:', response.headers);
+      
+      const result = await response.json();
+      console.log('API response:', result);
+      
+      if (result.success || result.indicators) {
+        const indicators = result.indicators || result;
+        console.log('Setting indicatorsData to:', indicators);
+        setIndicatorsData(indicators);
+      } else {
+        console.warn('No indicators data received:', result);
+        console.warn('Full result structure:', JSON.stringify(result, null, 2));
+      }
+    } catch (error) {
+      console.error('Error fetching indicators:', error);
+    }
+  };
+
   const handleSearch = () => {
     if (searchQuery.trim()) {
       analyzeAsset(searchQuery.trim().toUpperCase());
     }
+  };
+
+  // Funciones auxiliares para interpretar indicadores
+  const getRSIInterpretation = (rsiValue) => {
+    if (rsiValue >= 70) {
+      return {
+        status: 'overbought',
+        message: 'Sobrecompra - Posible corrección a la baja',
+        color: '#ff4d4f',
+        icon: '⚠️'
+      };
+    } else if (rsiValue <= 30) {
+      return {
+        status: 'oversold',
+        message: 'Sobreventa - Posible rebote al alza',
+        color: '#52c41a',
+        icon: '📈'
+      };
+    } else if (rsiValue > 50) {
+      return {
+        status: 'bullish',
+        message: 'Territorio alcista - Momentum positivo',
+        color: '#1677ff',
+        icon: '📊'
+      };
+    } else {
+      return {
+        status: 'bearish',
+        message: 'Territorio bajista - Momentum negativo',
+        color: '#faad14',
+        icon: '📉'
+      };
+    }
+  };
+
+  // Función para renderizar la tarjeta del RSI
+  const renderRSICard = () => {
+    console.log('renderRSICard called');
+    console.log('indicatorsData:', indicatorsData);
+    
+    if (!indicatorsData) {
+      console.log('No indicatorsData');
+      return <Card title="RSI Debug" size="small"><Text>No indicatorsData</Text></Card>;
+    }
+    
+    // Buscar RSI en diferentes ubicaciones posibles
+    let rsiData = indicatorsData.rsi || indicatorsData.indicators?.rsi;
+    console.log('rsiData found:', rsiData);
+    
+    if (!rsiData) {
+      console.log('No RSI data found');
+      return (
+        <Card title="RSI - No disponible" size="small" style={{ marginBottom: 16 }}>
+          <div style={{ textAlign: 'center', color: '#999', padding: '20px' }}>
+            <div>El RSI no está disponible en la respuesta de la API</div>
+            <div style={{ fontSize: '12px', marginTop: 8 }}>
+              Indicadores disponibles: {Object.keys(indicatorsData.indicators || indicatorsData).join(', ')}
+            </div>
+            <div style={{ fontSize: '12px', marginTop: 8, color: '#666' }}>
+              Asegúrate de que el RSI esté incluido en la solicitud a la API
+            </div>
+          </div>
+        </Card>
+      );
+    }
+    
+    // Manejar diferentes formatos de RSI
+    let rsiValue;
+    if (Array.isArray(rsiData)) {
+      // Formato: [0, 65.34] - tomar el último valor
+      rsiValue = rsiData[rsiData.length - 1];
+    } else if (typeof rsiData === 'number') {
+      // Formato directo: 65.34
+      rsiValue = rsiData;
+    } else {
+      console.log('RSI data format not recognized:', rsiData);
+      return (
+        <Card title="RSI - Formato no reconocido" size="small" style={{ marginBottom: 16 }}>
+          <Text>Formato de datos RSI no reconocido: {JSON.stringify(rsiData)}</Text>
+        </Card>
+      );
+    }
+    
+    console.log('rsiValue processed:', rsiValue);
+    
+    if (!rsiValue || rsiValue === 0 || isNaN(rsiValue)) {
+      console.log('Invalid RSI value:', rsiValue);
+      return (
+        <Card title="RSI - Valor inválido" size="small" style={{ marginBottom: 16 }}>
+          <Text>Valor de RSI inválido: {String(rsiValue)}</Text>
+        </Card>
+      );
+    }
+    
+    const interpretation = getRSIInterpretation(rsiValue);
+    console.log('interpretation:', interpretation);
+    
+    return (
+      <Card 
+        title={
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <span style={{ marginRight: 8, fontSize: '18px' }}>{interpretation.icon}</span>
+            <span>RSI (Relative Strength Index)</span>
+          </div>
+        }
+        size="small"
+        style={{ marginBottom: 16 }}
+        extra={
+          <Tag color={interpretation.status === 'overbought' ? 'red' : interpretation.status === 'oversold' ? 'green' : 'blue'}>
+            {interpretation.status.toUpperCase()}
+          </Tag>
+        }
+      >
+        <Row gutter={16} align="middle">
+          <Col xs={24} sm={8}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ 
+                fontSize: '32px', 
+                fontWeight: 'bold', 
+                color: interpretation.color,
+                marginBottom: 4
+              }}>
+                {rsiValue.toFixed(2)}
+              </div>
+              <div style={{ color: '#666', fontSize: '12px' }}>Valor actual</div>
+            </div>
+          </Col>
+          
+          <Col xs={24} sm={16}>
+            <div style={{ marginBottom: 12 }}>
+              <Text strong>Interpretación:</Text>
+              <div style={{ color: interpretation.color, marginTop: 4 }}>
+                {interpretation.message}
+              </div>
+            </div>
+            
+            {/* Indicador visual del RSI */}
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: '12px', color: '#666' }}>
+                <span>Sobreventa (≤30)</span>
+                <span>Neutral (30-70)</span>
+                <span>Sobrecompra (≥70)</span>
+              </div>
+              <div style={{ position: 'relative', height: '8px', background: '#f0f0f0', borderRadius: '4px' }}>
+                {/* Zona de sobreventa */}
+                <div style={{
+                  position: 'absolute',
+                  left: '0%',
+                  width: '30%',
+                  height: '100%',
+                  background: '#52c41a',
+                  borderRadius: '4px 0 0 4px'
+                }}></div>
+                
+                {/* Zona neutral */}
+                <div style={{
+                  position: 'absolute',
+                  left: '30%',
+                  width: '40%',
+                  height: '100%',
+                  background: '#1677ff'
+                }}></div>
+                
+                {/* Zona de sobrecompra */}
+                <div style={{
+                  position: 'absolute',
+                  left: '70%',
+                  width: '30%',
+                  height: '100%',
+                  background: '#ff4d4f',
+                  borderRadius: '0 4px 4px 0'
+                }}></div>
+                
+                {/* Indicador de posición actual */}
+                <div style={{
+                  position: 'absolute',
+                  left: `${rsiValue}%`,
+                  top: '-2px',
+                  width: '12px',
+                  height: '12px',
+                  background: '#000',
+                  borderRadius: '50%',
+                  border: '2px solid white',
+                  transform: 'translateX(-50%)'
+                }}></div>
+              </div>
+            </div>
+            
+            {/* Información adicional */}
+            <div style={{ fontSize: '12px', color: '#999' }}>
+              El RSI mide la velocidad y magnitud de los cambios de precio. 
+              Valores por encima de 70 indican sobrecompra, por debajo de 30 sobreventa.
+            </div>
+          </Col>
+        </Row>
+      </Card>
+    );
+  };
+
+  // Función para renderizar ADX (que vimos que sí viene en los datos)
+  const renderADXCard = () => {
+    const adxData = indicatorsData?.indicators?.adx || indicatorsData?.adx;
+    
+    if (!adxData) {
+      return null; // No mostrar si no hay datos
+    }
+    
+    // ADX viene con estructura: { adx: [values], plus_di: [values], minus_di: [values] }
+    const currentADX = adxData.adx ? adxData.adx[adxData.adx.length - 1] : null;
+    const currentPlusDI = adxData.plus_di ? adxData.plus_di[adxData.plus_di.length - 1] : null;
+    const currentMinusDI = adxData.minus_di ? adxData.minus_di[adxData.minus_di.length - 1] : null;
+    
+    if (!currentADX) return null;
+    
+    let trendStrength;
+    if (currentADX > 50) {
+      trendStrength = { level: 'Muy fuerte', color: '#52c41a' };
+    } else if (currentADX > 25) {
+      trendStrength = { level: 'Fuerte', color: '#1677ff' };
+    } else {
+      trendStrength = { level: 'Débil', color: '#faad14' };
+    }
+    
+    const trendDirection = (currentPlusDI && currentMinusDI) ? 
+      (currentPlusDI > currentMinusDI ? 'Alcista' : 'Bajista') : 'Indefinido';
+    
+    return (
+      <Card 
+        title="🎯 ADX - Fuerza de Tendencia" 
+        size="small" 
+        style={{ marginBottom: 16 }}
+        extra={<Tag color={trendStrength.level === 'Muy fuerte' ? 'green' : trendStrength.level === 'Fuerte' ? 'blue' : 'orange'}>{trendStrength.level}</Tag>}
+      >
+        <Row gutter={16}>
+          <Col span={8}>
+            <Statistic
+              title="ADX"
+              value={currentADX.toFixed(2)}
+              valueStyle={{ color: trendStrength.color, fontSize: '20px' }}
+            />
+          </Col>
+          {currentPlusDI && (
+            <Col span={8}>
+              <Statistic
+                title="+DI"
+                value={currentPlusDI.toFixed(2)}
+                valueStyle={{ color: currentPlusDI > (currentMinusDI || 0) ? '#52c41a' : '#999', fontSize: '16px' }}
+              />
+            </Col>
+          )}
+          {currentMinusDI && (
+            <Col span={8}>
+              <Statistic
+                title="-DI"
+                value={currentMinusDI.toFixed(2)}
+                valueStyle={{ color: currentMinusDI > (currentPlusDI || 0) ? '#ff4d4f' : '#999', fontSize: '16px' }}
+              />
+            </Col>
+          )}
+        </Row>
+        
+        <div style={{ marginTop: 12 }}>
+          <Text strong>Tendencia:</Text>
+          <div style={{ marginTop: 4 }}>
+            <Tag color={currentPlusDI > currentMinusDI ? 'green' : 'red'}>
+              {trendDirection}
+            </Tag>
+            <span style={{ marginLeft: 8, color: trendStrength.color }}>
+              Fuerza: {trendStrength.level}
+            </span>
+          </div>
+        </div>
+        
+        <div style={{ fontSize: '12px', color: '#999', marginTop: 8 }}>
+          ADX mide la fuerza de la tendencia. Valores > 25 indican tendencia fuerte.
+        </div>
+      </Card>
+    );
+  };
+  
+  // Función para mostrar todos los indicadores disponibles
+  const renderAvailableIndicatorsCard = () => {
+    const indicators = indicatorsData?.indicators || indicatorsData;
+    const availableIndicators = Object.keys(indicators || {});
+    
+    if (availableIndicators.length === 0) {
+      return null;
+    }
+    
+    return (
+      <Card title="📊 Indicadores Disponibles" size="small" style={{ marginBottom: 16 }}>
+        <div style={{ marginBottom: 12 }}>
+          <Text strong>Indicadores recibidos de la API:</Text>
+        </div>
+        
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {availableIndicators.map(indicator => {
+            const hasImplementation = indicator === 'adx'; // Solo ADX implementado por ahora
+            
+            return (
+              <Tag 
+                key={indicator} 
+                color={hasImplementation ? 'green' : 'default'}
+                style={{ marginBottom: 4 }}
+              >
+                {indicator.toUpperCase()}
+                {hasImplementation && ' ✓'}
+              </Tag>
+            );
+          })}
+        </div>
+        
+        <div style={{ fontSize: '12px', color: '#999', marginTop: 12 }}>
+          ✓ = Implementado | Los demás indicadores estarán disponibles próximamente
+        </div>
+        
+        {!availableIndicators.includes('rsi') && (
+          <div style={{ 
+            marginTop: 12, 
+            padding: 8, 
+            background: '#fff7e6', 
+            border: '1px solid #ffd591',
+            borderRadius: 4
+          }}>
+            <Text strong style={{ color: '#d48806' }}>Nota:</Text>
+            <div style={{ fontSize: '12px', color: '#d48806', marginTop: 2 }}>
+              El RSI no está incluido en la respuesta de la API. Verifica la configuración del backend.
+            </div>
+          </div>
+        )}
+      </Card>
+    );
   };
 
   const renderAnalysisResults = () => {
@@ -566,6 +939,36 @@ const AssetAnalysis = ({ initialData }) => {
       {/* Resultados del Análisis - Directamente debajo del formulario */}
       <Spin spinning={loading}>
         {renderAnalysisResults()}
+        
+        {/* Indicadores Técnicos */}
+        {indicatorsData && (
+          <div style={{ marginTop: 24 }}>
+            <Title level={4} style={{ marginBottom: 16 }}>Indicadores Técnicos</Title>
+            
+            {/* Debug: Mostrar estructura de datos */}
+            <Card size="small" style={{ marginBottom: 16, background: '#f8f9fa' }}>
+              <Text strong>Debug - Datos recibidos:</Text>
+              <pre style={{ fontSize: '12px', marginTop: 8, overflow: 'auto', maxHeight: '200px' }}>
+                {JSON.stringify(indicatorsData, null, 2)}
+              </pre>
+              
+              <div style={{ marginTop: 12, padding: 8, background: '#fff', border: '1px solid #ddd' }}>
+                <Text strong>Debug - Análisis de indicadores:</Text>
+                <div style={{ fontSize: '12px', marginTop: 4 }}>
+                  <div>Indicadores disponibles: {Object.keys(indicatorsData.indicators || indicatorsData).join(', ')}</div>
+                  <div>¿Tiene RSI?: {(indicatorsData.indicators?.rsi || indicatorsData.rsi) ? '✅ SÍ' : '❌ NO'}</div>
+                  {(indicatorsData.indicators?.rsi || indicatorsData.rsi) && (
+                    <div>Datos RSI: {JSON.stringify(indicatorsData.indicators?.rsi || indicatorsData.rsi)}</div>
+                  )}
+                </div>
+              </div>
+            </Card>
+            
+            {renderRSICard()}
+            {renderADXCard()}
+            {renderAvailableIndicatorsCard()}
+          </div>
+        )}
       </Spin>
 
       {/* 

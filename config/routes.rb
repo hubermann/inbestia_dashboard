@@ -111,4 +111,5 @@ Rails.application.routes.draw do
   get "/debug/test_js", to: "debug#test_js"
   get "/debug/test_api", to: "debug#test_api"
   get "/debug/test_analyze", to: "debug#test_analyze"
+  get "/debug/test_indicators", to: "debug#test_indicators"
 end

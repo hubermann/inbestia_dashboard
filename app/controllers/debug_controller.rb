@@ -47,4 +47,31 @@ class DebugController < ApplicationController
       }
     end
   end
+  
+  def test_indicators
+    # Probar el endpoint de indicadores directamente
+    api_service = InbestiaApiService.instance
+    
+    begin
+      result = api_service.get_indicators('YPF', timeframe: '1h', indicators: ['rsi', 'macd'])
+      
+      render json: {
+        success: !result[:error],
+        result: result,
+        timestamp: Time.now.iso8601,
+        test_info: {
+          api_url: Rails.application.config.inbestia_api_url,
+          api_key_present: Rails.application.config.inbestia_api_key.present?,
+          use_mock: Rails.application.config.use_mock_api
+        }
+      }
+    rescue => e
+      render json: {
+        success: false,
+        error: e.message,
+        backtrace: e.backtrace.first(10),
+        timestamp: Time.now.iso8601
+      }
+    end
+  end
 end
