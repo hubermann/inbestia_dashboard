@@ -71,6 +71,10 @@ module Api
       def generate_mock_indicators(requested_indicators)
         result = {}
         
+        # Generar tendencia base para consistencia
+        base_trend = ['bullish', 'bearish', 'neutral'].sample
+        trend_strength = rand(15..45) # Fuerza de la tendencia
+        
         requested_indicators.each do |indicator|
           case indicator
           when 'macd'
@@ -80,8 +84,16 @@ module Api
               histogram: generate_random_array(30, -1, 1)
             }
           when 'rsi'
-            # Generar un RSI realista (entre 30 y 70 mayormente)
-            result[:rsi] = [0, rand(30.0..70.0).round(2)]
+            # RSI basado en la tendencia base
+            case base_trend
+            when 'bullish'
+              rsi_value = rand(55.0..75.0).round(2)
+            when 'bearish'
+              rsi_value = rand(25.0..45.0).round(2)
+            else
+              rsi_value = rand(40.0..60.0).round(2)
+            end
+            result[:rsi] = [0, rsi_value]
           when 'bollinger'
             middle_line = generate_random_array(30, 100, 150)
             upper_line = middle_line.map { |val| val * 1.02 }
@@ -92,10 +104,29 @@ module Api
               lower: lower_line
             }
           when 'adx'
+            # ADX realista basado en tendencia
+            adx_values = generate_random_array(30, trend_strength - 5, trend_strength + 10)
+            
+            case base_trend
+            when 'bullish'
+              # +DI mayor que -DI para tendencia alcista
+              plus_di = generate_random_array(30, 25, 40)
+              minus_di = generate_random_array(30, 10, 25)
+            when 'bearish'
+              # -DI mayor que +DI para tendencia bajista
+              plus_di = generate_random_array(30, 10, 25)
+              minus_di = generate_random_array(30, 25, 40)
+            else
+              # Valores similares para lateral
+              base_di = rand(18..28)
+              plus_di = generate_random_array(30, base_di - 3, base_di + 3)
+              minus_di = generate_random_array(30, base_di - 3, base_di + 3)
+            end
+            
             result[:adx] = {
-              adx: generate_random_array(30, 10, 40),
-              plus_di: generate_random_array(30, 15, 35),
-              minus_di: generate_random_array(30, 15, 35)
+              adx: adx_values,
+              plus_di: plus_di,
+              minus_di: minus_di
             }
           when 'stochastic'
             result[:stochastic] = {
@@ -111,12 +142,41 @@ module Api
           when 'acc_dist'
             result[:acc_dist] = generate_random_array(30, -500000, 500000).map(&:floor)
           when 'ema'
-            result[:ema] = generate_random_array(30, 100, 150)
+            # EMA con tendencia direccional
+            base_price = rand(100..150)
+            ema_values = []
+            30.times do |i|
+              case base_trend
+              when 'bullish'
+                base_price += rand(-0.5..1.5)
+              when 'bearish'
+                base_price += rand(-1.5..0.5)
+              else
+                base_price += rand(-0.8..0.8)
+              end
+              ema_values << base_price.round(2)
+            end
+            result[:ema] = ema_values
           when 'sma'
-            result[:sma] = generate_random_array(30, 100, 150)
+            # SMA similar a EMA pero menos suave
+            base_price = rand(100..150)
+            sma_values = []
+            30.times do |i|
+              case base_trend
+              when 'bullish'
+                base_price += rand(-0.3..1.2)
+              when 'bearish'
+                base_price += rand(-1.2..0.3)
+              else
+                base_price += rand(-0.6..0.6)
+              end
+              sma_values << base_price.round(2)
+            end
+            result[:sma] = sma_values
           end
         end
         
+        Rails.logger.info "Generated mock trend: #{base_trend} with strength: #{trend_strength}"
         result
       end
       

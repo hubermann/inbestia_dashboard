@@ -43,12 +43,17 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
   const fetchMultiTemporalData = async () => {
     if (!symbol) return;
     
+    console.log('=== STARTING MULTI-TEMPORAL ANALYSIS ===');
+    console.log('Symbol:', symbol);
+    
     setLoading(true);
     const results = {};
     
     try {
       // Hacer peticiones en paralelo para todos los timeframes
       const promises = timeframes.map(async (tf) => {
+        console.log(`Fetching data for ${tf.key}...`);
+        
         try {
           const response = await fetch('/api/v1/indicators', {
             method: 'POST',
@@ -63,18 +68,24 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
             })
           });
 
+          console.log(`Response for ${tf.key}:`, response.status);
+          
           const data = await response.json();
+          console.log(`Data for ${tf.key}:`, data);
           
           if (data.success || data.indicators) {
             const indicators = data.indicators || data;
+            console.log(`Indicators for ${tf.key}:`, indicators);
             
             return {
               timeframe: tf.key,
               data: analyzeTrendForTimeframe(indicators, tf)
             };
+          } else {
+            console.warn(`No valid data for ${tf.key}:`, data);
+            return { timeframe: tf.key, data: null };
           }
           
-          return { timeframe: tf.key, data: null };
         } catch (error) {
           console.error(`Error fetching ${tf.key}:`, error);
           return { timeframe: tf.key, data: null };
@@ -82,6 +93,7 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
       });
 
       const responses = await Promise.all(promises);
+      console.log('All responses:', responses);
       
       // Procesar resultados
       responses.forEach(({ timeframe, data }) => {
@@ -90,6 +102,7 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
         }
       });
 
+      console.log('Final results:', results);
       setTimeframeData(results);
       calculateConfluence(results);
       
@@ -102,6 +115,9 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
 
   // Analizar tendencia para un timeframe específico
   const analyzeTrendForTimeframe = (indicators, timeframe) => {
+    console.log(`=== ANALYZING ${timeframe.key} ===`);
+    console.log('Raw indicators:', indicators);
+    
     const analysis = {
       timeframe: timeframe.key,
       category: timeframe.category,
@@ -113,53 +129,162 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
       confidence: 0
     };
 
-    // Analizar ADX
-    if (indicators.adx) {
-      const adx = indicators.adx.adx;
-      const plusDI = indicators.adx.plus_di;
-      const minusDI = indicators.adx.minus_di;
-      
-      if (adx && adx.length > 0) {
-        const currentADX = adx[adx.length - 1];
-        analysis.adx = currentADX;
-        analysis.strength = currentADX;
-        
-        if (plusDI && minusDI && plusDI.length > 0 && minusDI.length > 0) {
-          const currentPlusDI = plusDI[plusDI.length - 1];
-          const currentMinusDI = minusDI[minusDI.length - 1];
-          
-          if (currentPlusDI > currentMinusDI) {
-            analysis.trend = 'bullish';
-          } else if (currentMinusDI > currentPlusDI) {
-            analysis.trend = 'bearish';
-          }
-          
-          // Calcular confianza basada en la diferencia entre DI
-          const difference = Math.abs(currentPlusDI - currentMinusDI);
-          analysis.confidence = Math.min(difference * 2, 100);
-        }
-      }
-    }
-
-    // Analizar RSI
+    // Analizar RSI primero
     if (indicators.rsi) {
       let rsiValue;
       if (Array.isArray(indicators.rsi)) {
-        rsiValue = indicators.rsi[indicators.rsi.length - 1];
-      } else {
+        // Encontrar el último valor válido (no cero)
+        const validRSI = indicators.rsi.filter(val => val > 0);
+        if (validRSI.length > 0) {
+          rsiValue = validRSI[validRSI.length - 1];
+        }
+      } else if (typeof indicators.rsi === 'number' && indicators.rsi > 0) {
         rsiValue = indicators.rsi;
       }
       
       if (rsiValue && !isNaN(rsiValue)) {
         analysis.rsi = rsiValue;
+        console.log(`${timeframe.key} RSI:`, rsiValue);
       }
     }
 
-    // Analizar EMAs para confirmar tendencia
-    if (indicators.ema) {
-      // Aquí podrías añadir lógica adicional para EMAs
-      // Por ahora, usamos principalmente ADX y RSI
+    // Analizar ADX - este es el indicador clave
+    let adxTrend = 'neutral';
+    let adxConfidence = 0;
+    
+    if (indicators.adx) {
+      console.log(`${timeframe.key} ADX raw data:`, {
+        adx: indicators.adx.adx,
+        plus_di: indicators.adx.plus_di,
+        minus_di: indicators.adx.minus_di
+      });
+      
+      const adxArray = indicators.adx.adx;
+      const plusDIArray = indicators.adx.plus_di;
+      const minusDIArray = indicators.adx.minus_di;
+      
+      if (adxArray && plusDIArray && minusDIArray) {
+        // Encontrar los últimos valores válidos (no cero)
+        const validADX = adxArray.filter(val => val > 0);
+        const validPlusDI = plusDIArray.filter(val => val > 0);
+        const validMinusDI = minusDIArray.filter(val => val > 0);
+        
+        console.log(`${timeframe.key} Valid values:`, {
+          adx: validADX.slice(-3),
+          plus_di: validPlusDI.slice(-3),
+          minus_di: validMinusDI.slice(-3)
+        });
+        
+        if (validADX.length > 0 && validPlusDI.length > 0 && validMinusDI.length > 0) {
+          const currentADX = validADX[validADX.length - 1];
+          const currentPlusDI = validPlusDI[validPlusDI.length - 1];
+          const currentMinusDI = validMinusDI[validMinusDI.length - 1];
+          
+          analysis.adx = currentADX;
+          analysis.strength = currentADX;
+          
+          console.log(`${timeframe.key} Final values:`, {
+            adx: currentADX,
+            plus_di: currentPlusDI,
+            minus_di: currentMinusDI
+          });
+          
+          const difference = Math.abs(currentPlusDI - currentMinusDI);
+          console.log(`${timeframe.key} DI difference:`, difference);
+          
+          // Determinar tendencia basada en DI
+          if (difference >= 1) { // Reducimos el umbral a 1 punto
+            if (currentPlusDI > currentMinusDI) {
+              adxTrend = 'bullish';
+            } else {
+              adxTrend = 'bearish';
+            }
+            adxConfidence = Math.min(difference * 5, 100); // Más sensible
+          }
+          
+          console.log(`${timeframe.key} ADX analysis:`, {
+            trend: adxTrend,
+            confidence: adxConfidence,
+            difference: difference
+          });
+        } else {
+          console.warn(`${timeframe.key} No valid ADX data found`);
+        }
+      }
     }
+
+    // Analizar EMAs para tendencia adicional
+    let emaTrend = 'neutral';
+    let emaConfidence = 0;
+    
+    if (indicators.ema && Array.isArray(indicators.ema)) {
+      const validEMA = indicators.ema.filter(val => val > 0);
+      console.log(`${timeframe.key} Valid EMA values:`, validEMA.slice(-5));
+      
+      if (validEMA.length >= 3) {
+        const lastEMA = validEMA[validEMA.length - 1];
+        const prevEMA = validEMA[validEMA.length - 2];
+        const oldEMA = validEMA[validEMA.length - 3];
+        
+        // Calcular tendencia en las últimas 3 lecturas
+        const change1 = ((lastEMA - prevEMA) / prevEMA) * 100;
+        const change2 = ((prevEMA - oldEMA) / oldEMA) * 100;
+        const avgChange = (change1 + change2) / 2;
+        
+        console.log(`${timeframe.key} EMA changes:`, {
+          change1: change1.toFixed(3),
+          change2: change2.toFixed(3),
+          avgChange: avgChange.toFixed(3)
+        });
+        
+        if (Math.abs(avgChange) > 0.05) { // Umbral más bajo
+          emaTrend = avgChange > 0 ? 'bullish' : 'bearish';
+          emaConfidence = Math.min(Math.abs(avgChange) * 30, 50);
+        }
+      }
+    }
+    
+    // Combinar señales con nueva lógica
+    let bullishSignals = 0;
+    let bearishSignals = 0;
+    let totalConfidence = 0;
+    
+    // ADX tiene el mayor peso
+    if (adxTrend === 'bullish') {
+      bullishSignals += 3;
+      totalConfidence += adxConfidence * 0.7;
+    } else if (adxTrend === 'bearish') {
+      bearishSignals += 3;
+      totalConfidence += adxConfidence * 0.7;
+    }
+    
+    // EMA tiene peso medio
+    if (emaTrend === 'bullish') {
+      bullishSignals += 2;
+      totalConfidence += emaConfidence * 0.3;
+    } else if (emaTrend === 'bearish') {
+      bearishSignals += 2;
+      totalConfidence += emaConfidence * 0.3;
+    }
+    
+    // Determinar tendencia final con umbral más bajo
+    if (bullishSignals > bearishSignals && bullishSignals >= 1) {
+      analysis.trend = 'bullish';
+    } else if (bearishSignals > bullishSignals && bearishSignals >= 1) {
+      analysis.trend = 'bearish';
+    } else {
+      analysis.trend = 'neutral';
+    }
+    
+    analysis.confidence = Math.min(Math.max(totalConfidence, 10), 100); // Mínimo 10% de confianza
+    
+    console.log(`${timeframe.key} === FINAL RESULT ===`, {
+      trend: analysis.trend,
+      confidence: analysis.confidence.toFixed(1),
+      adx: analysis.adx?.toFixed(1),
+      rsi: analysis.rsi?.toFixed(1),
+      signals: { bullish: bullishSignals, bearish: bearishSignals }
+    });
 
     return analysis;
   };
@@ -316,7 +441,7 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
                   <Card 
                     size="small"
                     style={{ 
-                      height: '180px',
+                      height: '220px',
                       border: data ? `2px solid ${getTrendColor(data.trend, data.strength)}` : undefined
                     }}
                   >
@@ -332,41 +457,70 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
                       {/* Contenido */}
                       {data ? (
                         <div style={{ flex: 1 }}>
-                          {/* Tendencia principal */}
-                          <div style={{ marginBottom: 8 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 4 }}>
-                              <span style={{ color: getTrendColor(data.trend, data.strength) }}>
+                          {/* Tendencia principal con indicador visual más prominente */}
+                          <div style={{ marginBottom: 12, textAlign: 'center' }}>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              justifyContent: 'center',
+                              marginBottom: 8,
+                              padding: '8px 12px',
+                              borderRadius: '8px',
+                              background: data.trend === 'bullish' ? 'rgba(82, 196, 26, 0.1)' :
+                                         data.trend === 'bearish' ? 'rgba(255, 77, 79, 0.1)' : 'rgba(217, 217, 217, 0.1)',
+                              border: `2px solid ${getTrendColor(data.trend, data.strength)}`
+                            }}>
+                              <span style={{ 
+                                color: getTrendColor(data.trend, data.strength),
+                                fontSize: '20px',
+                                marginRight: 8
+                              }}>
                                 {getTrendIcon(data.trend)}
                               </span>
-                              <Text strong style={{ marginLeft: 4, textTransform: 'capitalize' }}>
-                                {data.trend === 'bullish' ? 'Alcista' : 
-                                 data.trend === 'bearish' ? 'Bajista' : 'Neutral'}
+                              <Text strong style={{ 
+                                color: getTrendColor(data.trend, data.strength),
+                                fontSize: '16px',
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.5px'
+                              }}>
+                                {data.trend === 'bullish' ? 'ALCISTA' : 
+                                 data.trend === 'bearish' ? 'BAJISTA' : 'LATERAL'}
                               </Text>
                             </div>
+                            
+                            {/* Indicador de fuerza de tendencia */}
+                            {data.adx && (
+                              <div style={{ fontSize: '12px', color: '#666' }}>
+                                Fuerza: <span style={{ color: getTrendColor(data.trend, data.strength), fontWeight: 'bold' }}>
+                                  {data.adx > 50 ? 'MUY FUERTE' : data.adx > 25 ? 'FUERTE' : 'DÉBIL'}
+                                </span>
+                              </div>
+                            )}
                           </div>
 
-                          {/* ADX */}
+                          {/* ADX - Compacto */}
                           {data.adx && (
-                            <div style={{ marginBottom: 8 }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                                <span>Fuerza (ADX)</span>
-                                <span>{data.adx.toFixed(1)}</span>
+                            <div style={{ marginBottom: 6 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: 2 }}>
+                                <span>ADX</span>
+                                <span>{data.adx.toFixed(0)}</span>
                               </div>
                               <Progress 
                                 percent={Math.min(data.adx * 2, 100)} 
                                 strokeColor={data.adx > 25 ? '#52c41a' : '#faad14'}
                                 showInfo={false}
                                 size="small"
+                                strokeWidth={4}
                               />
                             </div>
                           )}
 
-                          {/* RSI */}
+                          {/* RSI - Compacto */}
                           {data.rsi && (
-                            <div style={{ marginBottom: 8 }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
+                            <div style={{ marginBottom: 6 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: 2 }}>
                                 <span>RSI</span>
-                                <span>{data.rsi.toFixed(1)}</span>
+                                <span>{data.rsi.toFixed(0)}</span>
                               </div>
                               <Progress 
                                 percent={data.rsi} 
@@ -376,6 +530,7 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
                                 }
                                 showInfo={false}
                                 size="small"
+                                strokeWidth={4}
                               />
                             </div>
                           )}
