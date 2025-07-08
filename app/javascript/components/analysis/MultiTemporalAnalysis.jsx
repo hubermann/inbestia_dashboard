@@ -192,14 +192,20 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
           const difference = Math.abs(currentPlusDI - currentMinusDI);
           console.log(`${timeframe.key} DI difference:`, difference);
           
-          // Determinar tendencia basada en DI
-          if (difference >= 1) { // Reducimos el umbral a 1 punto
+          // Determinar tendencia basada en DI - usando umbral muy bajo
+          if (difference >= 0.5) { // Umbral extremadamente bajo
             if (currentPlusDI > currentMinusDI) {
               adxTrend = 'bullish';
             } else {
               adxTrend = 'bearish';
             }
-            adxConfidence = Math.min(difference * 5, 100); // Más sensible
+            adxConfidence = Math.min(Math.max(difference * 3, 15), 100); // Mínimo 15% de confianza
+          } else {
+            // Incluso con diferencias muy pequeñas, usar la dirección
+            if (Math.abs(currentPlusDI - currentMinusDI) > 0.1) {
+              adxTrend = currentPlusDI > currentMinusDI ? 'bullish' : 'bearish';
+              adxConfidence = 10; // Confianza mínima
+            }
           }
           
           console.log(`${timeframe.key} ADX analysis:`, {
@@ -237,10 +243,24 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
           avgChange: avgChange.toFixed(3)
         });
         
-        if (Math.abs(avgChange) > 0.05) { // Umbral más bajo
+        if (Math.abs(avgChange) > 0.01) { // Umbral extremadamente bajo
           emaTrend = avgChange > 0 ? 'bullish' : 'bearish';
-          emaConfidence = Math.min(Math.abs(avgChange) * 30, 50);
+          emaConfidence = Math.min(Math.abs(avgChange) * 20, 40);
         }
+      }
+    }
+    
+    // Añadir RSI al análisis
+    let rsiTrend = 'neutral';
+    let rsiConfidence = 0;
+    
+    if (analysis.rsi) {
+      if (analysis.rsi > 55) {
+        rsiTrend = 'bullish';
+        rsiConfidence = Math.min((analysis.rsi - 50) * 2, 30);
+      } else if (analysis.rsi < 45) {
+        rsiTrend = 'bearish';
+        rsiConfidence = Math.min((50 - analysis.rsi) * 2, 30);
       }
     }
     
@@ -252,10 +272,10 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
     // ADX tiene el mayor peso
     if (adxTrend === 'bullish') {
       bullishSignals += 3;
-      totalConfidence += adxConfidence * 0.7;
+      totalConfidence += adxConfidence * 0.6;
     } else if (adxTrend === 'bearish') {
       bearishSignals += 3;
-      totalConfidence += adxConfidence * 0.7;
+      totalConfidence += adxConfidence * 0.6;
     }
     
     // EMA tiene peso medio
@@ -265,6 +285,15 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
     } else if (emaTrend === 'bearish') {
       bearishSignals += 2;
       totalConfidence += emaConfidence * 0.3;
+    }
+    
+    // RSI tiene peso menor pero ayuda
+    if (rsiTrend === 'bullish') {
+      bullishSignals += 1;
+      totalConfidence += rsiConfidence * 0.1;
+    } else if (rsiTrend === 'bearish') {
+      bearishSignals += 1;
+      totalConfidence += rsiConfidence * 0.1;
     }
     
     // Determinar tendencia final con umbral más bajo
