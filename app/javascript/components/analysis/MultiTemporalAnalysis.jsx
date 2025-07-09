@@ -20,6 +20,7 @@ import {
   ClockCircleOutlined,
   InfoCircleOutlined
 } from '@ant-design/icons';
+import { TimeframeHelper, MULTI_TEMPORAL_SETS } from '../../config/timeframes';
 
 const { Title, Text } = Typography;
 
@@ -28,16 +29,62 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
   const [timeframeData, setTimeframeData] = useState({});
   const [confluenceScore, setConfluenceScore] = useState(0);
 
-  // Definir timeframes de análisis
-  const timeframes = [
-    { key: '1M', label: 'Mensual', category: 'largo', weight: 3 },
-    { key: '1w', label: 'Semanal', category: 'largo', weight: 3 },
-    { key: '1d', label: 'Diario', category: 'largo', weight: 2.5 },
-    { key: '4h', label: '4 Horas', category: 'medio', weight: 2 },
-    { key: '1h', label: '1 Hora', category: 'medio', weight: 1.5 },
-    { key: '15m', label: '15 Min', category: 'corto', weight: 1 },
-    { key: '5m', label: '5 Min', category: 'corto', weight: 0.5 }
-  ];
+  // Obtener timeframes del servicio centralizado
+  const [timeframes, setTimeframes] = useState([]);
+  
+  // Cargar configuración de timeframes al montar el componente
+  useEffect(() => {
+    const loadTimeframes = async () => {
+      try {
+        // Usar TimeframeHelper para cargar configuración
+        const loaded = await TimeframeHelper.loadFromServer();
+        if (loaded) {
+          // Usar el set completo para análisis multi-temporal
+          const completeSet = TimeframeHelper.getMultiTemporalSet('complete');
+          const timeframesConfig = completeSet.map(tf => {
+            const config = TimeframeHelper.getConfig(tf);
+            return {
+              key: tf,
+              label: config.label,
+              category: config.category,
+              weight: config.weight,
+              description: config.description
+            };
+          });
+          setTimeframes(timeframesConfig);
+        } else {
+          // Fallback a configuración local
+          console.warn('Failed to load timeframes config from server, using local config');
+          const completeSet = MULTI_TEMPORAL_SETS.complete;
+          const timeframesConfig = completeSet.map(tf => {
+            const config = TimeframeHelper.getConfig(tf);
+            return {
+              key: tf,
+              label: config.label,
+              category: config.category,
+              weight: config.weight,
+              description: config.description
+            };
+          });
+          setTimeframes(timeframesConfig);
+        }
+      } catch (error) {
+        console.error('Error loading timeframes config:', error);
+        // Fallback a configuración hardcodeada
+        setTimeframes([
+          { key: '1M', label: 'Mensual', category: 'long', weight: 6 },
+          { key: '1w', label: 'Semanal', category: 'long', weight: 5 },
+          { key: '1d', label: 'Diario', category: 'long', weight: 4 },
+          { key: '4h', label: '4 Horas', category: 'medium', weight: 3 },
+          { key: '1h', label: '1 Hora', category: 'medium', weight: 2.5 },
+          { key: '15m', label: '15 Min', category: 'short', weight: 1.5 },
+          { key: '5m', label: '5 Min', category: 'short', weight: 1 }
+        ]);
+      }
+    };
+    
+    loadTimeframes();
+  }, []);
 
   // Función para obtener datos de múltiples timeframes
   const fetchMultiTemporalData = async () => {

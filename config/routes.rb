@@ -100,6 +100,11 @@ Rails.application.routes.draw do
       post 'historical', to: 'historical#fetch'
       get 'technical_indicators', to: 'technical_indicators#index'
       get 'info', to: 'info#index'
+      
+      # Timeframes configuration endpoints
+      get 'timeframes/config', to: 'timeframes#config'
+      get 'timeframes/available', to: 'timeframes#available'
+      get 'timeframes/validate', to: 'timeframes#validate'
     end
   end
   

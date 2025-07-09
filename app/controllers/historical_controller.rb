@@ -64,16 +64,7 @@ class HistoricalController < ApplicationController
   end
   
   def get_available_timeframes
-    [
-      { value: '1min', label: '1 Minute' },
-      { value: '5min', label: '5 Minutes' },
-      { value: '15min', label: '15 Minutes' },
-      { value: '30min', label: '30 Minutes' },
-      { value: '60min', label: '1 Hour' },
-      { value: 'daily', label: 'Daily' },
-      { value: 'weekly', label: 'Weekly' },
-      { value: 'monthly', label: 'Monthly' }
-    ]
+    TimeframeService.instance.timeframes_for_ui
   end
   
   def generate_historical_data(symbol, timeframe, period)

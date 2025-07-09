@@ -76,10 +76,10 @@
         <div class="mb-4">
           <%= form.label :timeframes, "Timeframes", class: "block text-sm font-medium text-gray-700 mb-1" %>
           <div class="flex flex-wrap gap-2">
-            <% ['daily', 'weekly', 'monthly'].each do |tf| %>
+            <% available_timeframes.select { |tf| ['1d', '1w', '1M'].include?(tf[:value]) }.each do |tf| %>
               <label class="inline-flex items-center">
-                <%= form.check_box :timeframes, { multiple: true }, tf, nil, class: "focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded" %>
-                <span class="ml-2 text-sm text-gray-700"><%= tf.capitalize %></span>
+                <%= form.check_box :timeframes, { multiple: true }, tf[:value], nil, class: "focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded" %>
+                <span class="ml-2 text-sm text-gray-700"><%= tf[:label] %></span>
               </label>
             <% end %>
           </div>

@@ -7,6 +7,7 @@ class InbestiaApiService
       @base_url = Rails.application.config.inbestia_api_url
       @api_key = Rails.application.config.inbestia_api_key
       @timeout = Rails.application.config.inbestia_api_timeout || 30
+      @timeframe_service = TimeframeService.instance
       Rails.logger.info "API Service initialized with URL: #{@base_url}"
     end
     
@@ -69,8 +70,14 @@ class InbestiaApiService
       Rails.logger.info "Making analysis request for #{symbol} with timeframe #{timeframe}"
       
       begin
-        # Mapear timeframes del frontend a los que espera la API
-        api_timeframe = map_timeframe_to_api(timeframe)
+        # Validar timeframe usando TimeframeService
+        unless @timeframe_service.valid_timeframe?(timeframe)
+          Rails.logger.warn "Invalid timeframe '#{timeframe}', using default"
+          timeframe = @timeframe_service.default_timeframe
+        end
+        
+        # Mapear timeframes usando TimeframeService
+        api_timeframe = @timeframe_service.map_to_api(timeframe)
         
         body = {
           symbol: symbol,
@@ -100,7 +107,13 @@ class InbestiaApiService
       Rails.logger.info "Getting historical data for #{symbol} with timeframe #{timeframe}"
       
       begin
-        api_timeframe = map_timeframe_to_api(timeframe)
+        # Validar timeframe usando TimeframeService
+        unless @timeframe_service.valid_timeframe?(timeframe)
+          Rails.logger.warn "Invalid timeframe '#{timeframe}', using default"
+          timeframe = @timeframe_service.default_timeframe
+        end
+        
+        api_timeframe = @timeframe_service.map_to_api(timeframe)
         
         body = {
           symbol: symbol,
@@ -126,7 +139,13 @@ class InbestiaApiService
       Rails.logger.info "Getting indicators for #{symbol} with timeframe #{timeframe}"
       
       begin
-        api_timeframe = map_timeframe_to_api(timeframe)
+        # Validar timeframe usando TimeframeService
+        unless @timeframe_service.valid_timeframe?(timeframe)
+          Rails.logger.warn "Invalid timeframe '#{timeframe}', using default"
+          timeframe = @timeframe_service.default_timeframe
+        end
+        
+        api_timeframe = @timeframe_service.map_to_api(timeframe)
         
         body = {
           symbol: symbol,
@@ -157,7 +176,13 @@ class InbestiaApiService
       Rails.logger.info "Comparing assets: #{symbols.join(', ')} with timeframe #{timeframe}"
       
       begin
-        api_timeframe = map_timeframe_to_api(timeframe)
+        # Validar timeframe usando TimeframeService
+        unless @timeframe_service.valid_timeframe?(timeframe)
+          Rails.logger.warn "Invalid timeframe '#{timeframe}', using default"
+          timeframe = @timeframe_service.default_timeframe
+        end
+        
+        api_timeframe = @timeframe_service.map_to_api(timeframe)
         
         body = {
           symbols: symbols,
@@ -215,21 +240,6 @@ class InbestiaApiService
     end
     
     private
-    
-    def map_timeframe_to_api(frontend_timeframe)
-      # Mapear timeframes del frontend a los que espera la API
-      case frontend_timeframe
-      when '1m' then 'minute1'
-      when '5m' then 'minute5' 
-      when '15m' then 'minute15'
-      when '1h' then 'hour1'
-      when '4h' then 'hour4'
-      when '1d' then 'daily'
-      when '1w' then 'weekly'
-      when '1M' then 'monthly'
-      else 'hour1' # default
-      end
-    end
     
     def get(endpoint, params: {})
       # Construir URL con parámetros de query

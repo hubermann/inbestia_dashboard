@@ -30,6 +30,7 @@ import {
   ReloadOutlined,
   InfoCircleOutlined
 } from '@ant-design/icons';
+import { TimeframeHelper, DEFAULT_TIMEFRAME } from '../config/timeframes';
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
@@ -40,7 +41,7 @@ const TechnicalIndicators = ({ initialData }) => {
   const [data, setData] = useState(initialData || null);
   const [selectedSymbol, setSelectedSymbol] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [timeframe, setTimeframe] = useState('daily');
+  const [timeframe, setTimeframe] = useState(DEFAULT_TIMEFRAME);
   const [selectedIndicators, setSelectedIndicators] = useState(['sma', 'ema', 'rsi', 'macd']);
   const [indicatorData, setIndicatorData] = useState(null);
   const [indicatorCategory, setIndicatorCategory] = useState('all');

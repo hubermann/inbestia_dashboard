@@ -29,6 +29,7 @@ import {
   InfoCircleOutlined,
   BarChartOutlined
 } from '@ant-design/icons';
+import { TimeframeHelper, DEFAULT_TIMEFRAME } from '../config/timeframes';
 
 const { Title, Text, Paragraph } = Typography;
 const { Option } = Select;
@@ -38,7 +39,7 @@ const HistoricalData = ({ initialData }) => {
   const [data, setData] = useState(initialData || null);
   const [loading, setLoading] = useState(false);
   const [selectedSymbol, setSelectedSymbol] = useState('');
-  const [timeframe, setTimeframe] = useState('daily');
+  const [timeframe, setTimeframe] = useState(DEFAULT_TIMEFRAME);
   const [period, setPeriod] = useState('30d');
   const [historicalData, setHistoricalData] = useState(null);
   const [chartType, setChartType] = useState('candlestick');

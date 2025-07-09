@@ -1,9 +1,9 @@
 services:
   rails:
-    image: ruby:3.2.2-slim
+    image: ruby:3.2.7-slim
     command: >
       bash -c "apt-get update -qq &&
-      apt-get install -y build-essential libpq-dev nodejs npm git curl iputils-ping net-tools &&
+      apt-get install -y build-essential libpq-dev nodejs npm git curl iputils-ping net-tools libyaml-dev libffi-dev libssl-dev zlib1g-dev &&
       npm install -g yarn &&
       rm -f tmp/pids/server.pid &&
       bundle install &&

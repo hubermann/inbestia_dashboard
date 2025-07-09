@@ -32,6 +32,7 @@ import {
   ClockCircleOutlined
 } from '@ant-design/icons';
 import MultiTemporalAnalysis from '../components/analysis/MultiTemporalAnalysis';
+import { TimeframeHelper, DEFAULT_TIMEFRAME } from '../config/timeframes';
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
@@ -42,7 +43,7 @@ const AssetAnalysis = ({ initialData }) => {
   const [data, setData] = useState(initialData || null);
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [timeframe, setTimeframe] = useState('1h');
+  const [timeframe, setTimeframe] = useState(DEFAULT_TIMEFRAME);
   const [analysisData, setAnalysisData] = useState(null);
   const [indicatorsData, setIndicatorsData] = useState(null);
 
@@ -415,7 +416,7 @@ const AssetAnalysis = ({ initialData }) => {
         </div>
         
         <div style={{ fontSize: '12px', color: '#999', marginTop: 8 }}>
-          ADX mide la fuerza de la tendencia. Valores > 25 indican tendencia fuerte.
+          ADX mide la fuerza de la tendencia. Valores &gt; 25 indican tendencia fuerte.
         </div>
       </Card>
     );
