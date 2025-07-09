@@ -32,7 +32,7 @@ import {
   ClockCircleOutlined
 } from '@ant-design/icons';
 import MultiTemporalAnalysis from '../components/analysis/MultiTemporalAnalysis';
-import { TimeframeHelper, DEFAULT_TIMEFRAME } from '../config/timeframes';
+import TimeframeService, { DEFAULT_TIMEFRAME } from '../config/timeframes';
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
@@ -92,6 +92,8 @@ const AssetAnalysis = ({ initialData }) => {
     setSelectedAsset(symbol);
     
     try {
+      console.log(`Starting analysis for ${symbol}...`);
+      
       const response = await fetch('/api/v1/asset_analysis/analyze', {
         method: 'POST',
         headers: {
@@ -105,19 +107,59 @@ const AssetAnalysis = ({ initialData }) => {
         })
       });
 
+      console.log('Analysis response received:', response.status);
       const result = await response.json();
+      console.log('Analysis result:', result);
       
       if (result.success) {
         setAnalysisData(result);
         // También obtener los indicadores técnicos
         await fetchIndicators(symbol);
-        message.success(`Analysis completed for ${symbol}`);
+        message.success({
+          content: `Éxito: Análisis completado para ${symbol}`,
+          duration: 3,
+          style: { marginTop: '20vh' }
+        });
       } else {
-        message.error(result.error || 'Failed to analyze asset');
+        const errorMsg = result.error || result.message || 'Error desconocido en el análisis';
+        console.error('Analysis failed:', errorMsg);
+        
+        message.error({
+          content: (
+            <div>
+              <strong>Error en el análisis de {symbol}</strong>
+              <br />
+              <small>{errorMsg}</small>
+              <br />
+              <small style={{ color: '#999' }}>Intentando cargar datos de ejemplo...</small>
+            </div>
+          ),
+          duration: 5,
+          style: { marginTop: '20vh' }
+        });
+        
+        // Intentar cargar indicadores como fallback
+        await fetchIndicators(symbol);
       }
     } catch (error) {
-      console.error('Error analyzing asset:', error);
-      message.error('Failed to analyze asset');
+      console.error('Network error analyzing asset:', error);
+      
+      message.error({
+        content: (
+          <div>
+            <strong>Error de conexión para {symbol}</strong>
+            <br />
+            <small>No se pudo conectar con el servidor</small>
+            <br />
+            <small style={{ color: '#999' }}>Cargando datos de ejemplo...</small>
+          </div>
+        ),
+        duration: 5,
+        style: { marginTop: '20vh' }
+      });
+      
+      // Cargar indicadores como fallback
+      await fetchIndicators(symbol);
     } finally {
       setLoading(false);
     }
@@ -125,6 +167,8 @@ const AssetAnalysis = ({ initialData }) => {
 
   const fetchIndicators = async (symbol) => {
     try {
+      console.log(`Fetching indicators for ${symbol}...`);
+      
       const response = await fetch('/api/v1/indicators', {
         method: 'POST',
         headers: {
@@ -138,14 +182,55 @@ const AssetAnalysis = ({ initialData }) => {
         })
       });
       
+      console.log('Indicators response:', response.status);
       const result = await response.json();
+      console.log('Indicators result:', result);
       
       if (result.success || result.indicators) {
         const indicators = result.indicators || result;
-        setIndicatorsData(indicators);
+        setIndicatorsData({
+          ...indicators,
+          source: result.source || 'unknown',
+          timestamp: result.timestamp || new Date().toISOString()
+        });
+        
+        console.log('Indicators loaded successfully:', Object.keys(indicators));
+        
+        // Mostrar mensaje informativo sobre la fuente de datos
+        if (result.source === 'fallback') {
+          message.info({
+            content: (
+              <div>
+                <strong>Datos de ejemplo cargados</strong>
+                <br />
+                <small>Los indicadores mostrados son simulados para propósitos de demostración</small>
+              </div>
+            ),
+            duration: 4,
+            style: { marginTop: '20vh' }
+          });
+        }
+      } else {
+        console.warn('No indicators data received');
+        message.warning({
+          content: 'No se pudieron cargar los indicadores técnicos',
+          duration: 3,
+          style: { marginTop: '20vh' }
+        });
       }
     } catch (error) {
       console.error('Error fetching indicators:', error);
+      message.warning({
+        content: (
+          <div>
+            <strong>Error cargando indicadores</strong>
+            <br />
+            <small>Verifica tu conexión e inténtalo de nuevo</small>
+          </div>
+        ),
+        duration: 4,
+        style: { marginTop: '20vh' }
+      });
     }
   };
 
@@ -869,6 +954,17 @@ const AssetAnalysis = ({ initialData }) => {
 
   return (
     <div className="asset-analysis-content">
+      {/* Banner informativo */}
+      <Alert
+        message="Modo de Demostración"
+        description="Los datos mostrados son simulados para propósitos de demostración. En producción se conectaría con fuentes de datos reales."
+        type="info"
+        showIcon
+        closable
+        style={{ marginBottom: 24 }}
+        icon={<InfoCircleOutlined />}
+      />
+      
       {/* Formulario de Búsqueda */}
       <Card title="Análisis de Activos" style={{ marginBottom: 24 }}>
         <Space direction="vertical" size="large" style={{ width: '100%' }}>

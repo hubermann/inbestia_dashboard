@@ -1,14 +1,17 @@
 require 'cgi'
+require 'net/http'
+require 'timeout'
 
 class InbestiaApiService
     include Singleton
     
     def initialize
-      @base_url = Rails.application.config.inbestia_api_url
-      @api_key = Rails.application.config.inbestia_api_key
-      @timeout = Rails.application.config.inbestia_api_timeout || 30
-      @timeframe_service = TimeframeService.instance
-      Rails.logger.info "API Service initialized with URL: #{@base_url}"
+    @base_url = Rails.application.config.inbestia_api_url
+    @api_key = Rails.application.config.inbestia_api_key
+    @timeout = Rails.application.config.inbestia_api_timeout || 5  # Reducido de 30 a 5 segundos
+    @read_timeout = 3  # Timeout de lectura agresivo
+    @open_timeout = 2  # Timeout de conexión agresivo
+    Rails.logger.info "API Service initialized with URL: #{@base_url}, timeout: #{@timeout}s"
     end
     
     def get_system_metrics
@@ -71,13 +74,13 @@ class InbestiaApiService
       
       begin
         # Validar timeframe usando TimeframeService
-        unless @timeframe_service.valid_timeframe?(timeframe)
+        unless TimeframeService.valid_timeframe?(timeframe)
           Rails.logger.warn "Invalid timeframe '#{timeframe}', using default"
-          timeframe = @timeframe_service.default_timeframe
+          timeframe = TimeframeService.normalize_timeframe(timeframe)
         end
         
         # Mapear timeframes usando TimeframeService
-        api_timeframe = @timeframe_service.map_to_api(timeframe)
+        api_timeframe = TimeframeService.api_format(timeframe)
         
         body = {
           symbol: symbol,
@@ -108,12 +111,12 @@ class InbestiaApiService
       
       begin
         # Validar timeframe usando TimeframeService
-        unless @timeframe_service.valid_timeframe?(timeframe)
+        unless TimeframeService.valid_timeframe?(timeframe)
           Rails.logger.warn "Invalid timeframe '#{timeframe}', using default"
-          timeframe = @timeframe_service.default_timeframe
+          timeframe = TimeframeService.normalize_timeframe(timeframe)
         end
         
-        api_timeframe = @timeframe_service.map_to_api(timeframe)
+        api_timeframe = TimeframeService.api_format(timeframe)
         
         body = {
           symbol: symbol,
@@ -140,12 +143,12 @@ class InbestiaApiService
       
       begin
         # Validar timeframe usando TimeframeService
-        unless @timeframe_service.valid_timeframe?(timeframe)
+        unless TimeframeService.valid_timeframe?(timeframe)
           Rails.logger.warn "Invalid timeframe '#{timeframe}', using default"
-          timeframe = @timeframe_service.default_timeframe
+          timeframe = TimeframeService.normalize_timeframe(timeframe)
         end
         
-        api_timeframe = @timeframe_service.map_to_api(timeframe)
+        api_timeframe = TimeframeService.api_format(timeframe)
         
         body = {
           symbol: symbol,
@@ -177,12 +180,12 @@ class InbestiaApiService
       
       begin
         # Validar timeframe usando TimeframeService
-        unless @timeframe_service.valid_timeframe?(timeframe)
+        unless TimeframeService.valid_timeframe?(timeframe)
           Rails.logger.warn "Invalid timeframe '#{timeframe}', using default"
-          timeframe = @timeframe_service.default_timeframe
+          timeframe = TimeframeService.normalize_timeframe(timeframe)
         end
         
-        api_timeframe = @timeframe_service.map_to_api(timeframe)
+        api_timeframe = TimeframeService.api_format(timeframe)
         
         body = {
           symbols: symbols,
@@ -207,19 +210,26 @@ class InbestiaApiService
     def post(endpoint, body: {})
       url = "#{@base_url}/#{endpoint}"
       uri = URI.parse(url)
-      http = Net::HTTP.new(uri.host, uri.port)
-      http.use_ssl = uri.scheme == 'https'
-      http.verify_mode = OpenSSL::SSL::VERIFY_NONE if Rails.env.development?
       
-      request = Net::HTTP::Post.new(uri)
-      request['Authorization'] = "Bearer #{@api_key}"
-      request['Content-Type'] = 'application/json'
-      request['Accept'] = 'application/json'
-      request.body = body.to_json
+      Rails.logger.info "POST request to: #{url}"
       
       begin
+        http = Net::HTTP.new(uri.host, uri.port)
+        http.use_ssl = uri.scheme == 'https'
+        http.verify_mode = OpenSSL::SSL::VERIFY_NONE if Rails.env.development?
+        
+        # Timeouts agresivos
+        http.open_timeout = @open_timeout
+        http.read_timeout = @read_timeout
+        
+        request = Net::HTTP::Post.new(uri)
+        request['Authorization'] = "Bearer #{@api_key}" if @api_key
+        request['Content-Type'] = 'application/json'
+        request['Accept'] = 'application/json'
+        request.body = body.to_json
+        
         response = http.request(request)
-        Rails.logger.info "POST API raw response: #{response.code} - #{response.body}"
+        Rails.logger.info "POST response: #{response.code} in #{Time.current}"
         
         if response.is_a?(Net::HTTPSuccess)
           begin
@@ -230,11 +240,17 @@ class InbestiaApiService
             return { error: true, message: "Invalid JSON response" }
           end
         else
-          Rails.logger.error("POST API error: #{response.code} - #{response.body}")
+          Rails.logger.error("POST API error: #{response.code} - #{response.message}")
           return { error: true, code: response.code, message: response.message }
         end
+      rescue Net::ReadTimeout, Net::OpenTimeout => e
+        Rails.logger.error("POST timeout error: #{e.message}")
+        return { error: true, message: "Request timeout - API too slow" }
+      rescue Timeout::Error => e
+        Rails.logger.error("POST timeout error: #{e.message}")
+        return { error: true, message: "Request timeout - API too slow" }
       rescue => e
-        Rails.logger.error("POST API request failed: #{e.message}")
+        Rails.logger.error("POST request failed: #{e.message}")
         return { error: true, message: e.message }
       end
     end
@@ -249,18 +265,25 @@ class InbestiaApiService
         url += "?#{query_string}"
       end
       
-      uri = URI.parse(url)
-      http = Net::HTTP.new(uri.host, uri.port)
-      http.use_ssl = uri.scheme == 'https'
-      http.verify_mode = OpenSSL::SSL::VERIFY_NONE if Rails.env.development?
+      Rails.logger.info "GET request to: #{url}"
       
-      request = Net::HTTP::Get.new(uri)
-      request['Authorization'] = "Bearer #{@api_key}"
-      request['Accept'] = 'application/json'
+      uri = URI.parse(url)
       
       begin
+        http = Net::HTTP.new(uri.host, uri.port)
+        http.use_ssl = uri.scheme == 'https'
+        http.verify_mode = OpenSSL::SSL::VERIFY_NONE if Rails.env.development?
+        
+        # Timeouts agresivos
+        http.open_timeout = @open_timeout
+        http.read_timeout = @read_timeout
+        
+        request = Net::HTTP::Get.new(uri)
+        request['Authorization'] = "Bearer #{@api_key}" if @api_key
+        request['Accept'] = 'application/json'
+        
         response = http.request(request)
-        Rails.logger.info "API raw response: #{response.code} - #{response.body}"
+        Rails.logger.info "GET response: #{response.code} in #{Time.current}"
         
         if response.is_a?(Net::HTTPSuccess)
           begin
@@ -283,11 +306,17 @@ class InbestiaApiService
             return { error: true, message: "Invalid JSON response" }
           end
         else
-          Rails.logger.error("API error: #{response.code} - #{response.body}")
+          Rails.logger.error("GET API error: #{response.code} - #{response.message}")
           return { error: true, code: response.code, message: response.message }
         end
+      rescue Net::ReadTimeout, Net::OpenTimeout => e
+        Rails.logger.error("GET timeout error: #{e.message}")
+        return { error: true, message: "Request timeout - API too slow" }
+      rescue Timeout::Error => e
+        Rails.logger.error("GET timeout error: #{e.message}")
+        return { error: true, message: "Request timeout - API too slow" }
       rescue => e
-        Rails.logger.error("API request failed: #{e.message}")
+        Rails.logger.error("GET request failed: #{e.message}")
         return { error: true, message: e.message }
       end
     end

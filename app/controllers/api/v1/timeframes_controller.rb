@@ -1,30 +1,17 @@
-module Api
-  module V1
-    class TimeframesController < ApplicationController
-      def config
-        render json: {
-          status: "ok",
-          message: "Timeframes config endpoint working",
-          timestamp: Time.current
-        }
-      end
-
-      def available
-        render json: {
-          timeframes: ['1m', '5m', '15m', '1h', '4h', '1d'],
-          status: "ok"
-        }
-      end
-
-      def validate
-        timeframe = params[:timeframe]
-        
-        render json: { 
-          valid: true, 
-          timeframe: timeframe,
-          status: "ok"
-        }
-      end
-    end
+class Api::V1::TimeframesController < ApplicationController
+  def config
+    render json: {
+      success: true,
+      data: TimeframeService.config,
+      timestamp: Time.current,
+      version: "1.0"
+    }
+  rescue StandardError => e
+    Rails.logger.error "Error in timeframes config: #{e.message}"
+    render json: {
+      success: false,
+      error: "Failed to load timeframe configuration",
+      timestamp: Time.current
+    }, status: :internal_server_error
   end
 end 

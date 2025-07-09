@@ -29,7 +29,7 @@ import {
   InfoCircleOutlined,
   BarChartOutlined
 } from '@ant-design/icons';
-import { TimeframeHelper, DEFAULT_TIMEFRAME } from '../config/timeframes';
+import TimeframeService, { DEFAULT_TIMEFRAME } from '../config/timeframes';
 
 const { Title, Text, Paragraph } = Typography;
 const { Option } = Select;

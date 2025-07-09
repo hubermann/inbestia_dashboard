@@ -1,5 +1,3 @@
-
-
 **Problema a Solucionar: Fragmentación de Timeframes en Ecosistema inBestia**
 
 ## **El Problema**
@@ -45,12 +43,77 @@ Crear **estándar unificado de timeframes** con:
 
 **Contexto**: Sistema de análisis financiero que necesita analizar múltiples timeframes simultáneamente para generar señales de trading precisas.
 
+---
+# Plan de Tareas Detallado por Proyecto
 
 
-----
+## 🦀 **INBESTIA (Rust API Core)**
 
+### **Fase 1: Standardización Interna (Semana 1)**
 
- **INBESTIA_DASHBOARD (Rails)**
+**Tarea 1.1: Auditar manejo actual de timeframes**
+
+- Revisar todos los archivos que usan `Timeframe` enum
+- Documentar dónde se hacen conversiones de string a enum
+- Identificar inconsistencias en parsing/validation
+- Crear lista de todos los aliases/formatos soportados actualmente
+
+**Tarea 1.2: Consolidar parsing de timeframes**
+
+- Centralizar toda la lógica de parsing en `domain/timeframes/mod.rs`
+- Agregar todos los aliases comunes (`1h`, `hour1`, `1hour`, etc.)
+- Crear tests exhaustivos para todos los formatos de entrada
+- Asegurar que FromStr sea robusto y consistente
+
+**Tarea 1.3: Agregar metadata a timeframes**
+
+- Extender `Timeframe` enum con métodos para duración en segundos
+- Agregar método para obtener "peso" de cada timeframe (para confluence)
+- Agregar categorización (short_term, medium_term, long_term)
+- Crear método para obtener timeframes relacionados/recomendados
+
+### **Fase 2: API de Configuración (Semana 2)**
+
+**Tarea 2.1: Endpoint de configuración temporal**
+
+- Crear nuevo endpoint `/api/v1/timeframes/config`
+- Retornar JSON con toda la configuración de timeframes disponibles
+- Incluir: aliases, durations, weights, categories, display_names
+- Agregar documentación OpenAPI para el endpoint
+
+**Tarea 2.2: Validación mejorada en endpoints existentes**
+
+- Mejorar mensajes de error cuando timeframe es inválido
+- Retornar sugerencias de timeframes válidos en errores 400
+- Agregar logging detallado de conversiones de timeframe
+- Crear métricas para timeframes más usados
+
+**Tarea 2.3: Optimización de multi-timeframe requests**
+
+- Analizar si endpoints actuales pueden recibir array de timeframes
+- Evaluar viabilidad de batch requests para múltiples timeframes
+- Documentar limitaciones actuales de concurrencia
+- Proponer mejoras para requests paralelos
+
+### **Fase 3: Exportación de Schema (Semana 3)**
+
+**Tarea 3.1: Generador de schema JSON**
+
+- Crear función que exporte configuración completa como JSON
+- Incluir todos los metadatos necesarios para otros servicios
+- Versionar el schema para compatibility tracking
+- Agregar script/comando para regenerar schema
+
+**Tarea 3.2: Validación de consistency**
+
+- Crear tests que validen que todos los timeframes tienen metadata completa
+- Verificar que no hay aliases duplicados
+- Test de round-trip: string → enum → string = original
+- Benchmarks de performance para conversiones
+
+---
+
+## 🚀 **INBESTIA_DASHBOARD (Rails)**
 
 ### **Fase 1: Centralización Inmediata (Semana 1)**
 

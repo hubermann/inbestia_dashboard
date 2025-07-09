@@ -1,105 +1,76 @@
+# frozen_string_literal: true
+
 module TimeframeHelper
-  def timeframe_service
-    @timeframe_service ||= TimeframeService.instance
+  # Helper para generar opciones de select con timeframes
+  def timeframe_options_for_select(selected: nil)
+    options_for_select(TimeframeService.options_for_select, selected)
   end
-  
-  def available_timeframes
-    timeframe_service.timeframes_for_ui
+
+  # Helper para generar opciones agrupadas por categoría
+  def grouped_timeframe_options_for_select(selected: nil)
+    grouped_options_for_select(TimeframeService.grouped_options_for_select, selected)
   end
-  
-  def timeframes_grouped_by_category
-    timeframe_service.timeframes_grouped_for_ui
-  end
-  
+
+  # Helper para mostrar el label de un timeframe
   def timeframe_label(timeframe)
-    config = timeframe_service.get_timeframe_config(timeframe)
-    config[:label]
+    config = TimeframeService.timeframe_config(timeframe)
+    config&.dig(:label) || timeframe
   end
-  
-  def timeframe_category_label(category)
-    TimeframeService::CATEGORIES[category.to_s]&.dig(:label) || category.to_s.titleize
+
+  # Helper para mostrar el nombre de display de un timeframe
+  def timeframe_display_name(timeframe)
+    config = TimeframeService.timeframe_config(timeframe)
+    config&.dig(:display_name) || timeframe_label(timeframe)
   end
-  
-  def timeframe_description(timeframe)
-    config = timeframe_service.get_timeframe_config(timeframe)
-    config[:description]
-  end
-  
+
+  # Helper para mostrar el peso de un timeframe
   def timeframe_weight(timeframe)
-    config = timeframe_service.get_timeframe_config(timeframe)
-    config[:weight]
+    TimeframeService.weight(timeframe)
   end
-  
+
+  # Helper para validar timeframe en formularios
   def valid_timeframe?(timeframe)
-    timeframe_service.valid_timeframe?(timeframe)
+    TimeframeService.valid_timeframe?(timeframe)
   end
-  
-  def default_timeframe
-    timeframe_service.default_timeframe
+
+  # Helper para generar data attributes con información del timeframe
+  def timeframe_data_attributes(timeframe)
+    config = TimeframeService.timeframe_config(timeframe)
+    return {} unless config
+
+    {
+      'data-timeframe' => timeframe,
+      'data-weight' => config[:weight],
+      'data-category' => config[:category],
+      'data-duration' => config[:duration_seconds]
+    }
   end
-  
-  def multi_temporal_sets
-    TimeframeService::MULTI_TEMPORAL_SETS
-  end
-  
-  def recommended_timeframes(trading_type)
-    timeframe_service.recommended_timeframes(trading_type)
-  end
-  
-  # Helper para generar opciones de select con timeframes agrupados
-  def timeframe_select_options(grouped: false)
-    if grouped
-      timeframes_grouped_by_category.map do |category, data|
-        [
-          data[:label],
-          data[:timeframes].map { |tf| [tf[:label], tf[:value]] }
-        ]
-      end
-    else
-      available_timeframes.map { |tf| [tf[:label], tf[:value]] }
-    end
-  end
-  
-  # Helper para generar opciones de checkbox con timeframes
-  def timeframe_checkbox_options
-    available_timeframes.map do |tf|
-      {
-        value: tf[:value],
-        label: tf[:label],
-        category: tf[:category],
-        weight: tf[:weight],
-        description: tf[:description]
-      }
-    end
-  end
-  
-  # Helper para mostrar badge de categoría de timeframe
-  def timeframe_category_badge(category)
-    color = case category.to_s
-    when 'short' then 'blue'
-    when 'medium' then 'green'
-    when 'long' then 'purple'
-    else 'default'
-    end
+
+  # Helper para generar CSS classes basadas en categoría
+  def timeframe_css_classes(timeframe)
+    config = TimeframeService.timeframe_config(timeframe)
+    return '' unless config
+
+    category = config[:category]
+    base_classes = ['timeframe-option']
     
-    content_tag :span, timeframe_category_label(category), 
-                class: "badge badge-#{color} text-xs"
-  end
-  
-  # Helper para mostrar peso de timeframe
-  def timeframe_weight_badge(timeframe)
-    weight = timeframe_weight(timeframe)
-    color = case weight
-    when 0..1 then 'gray'
-    when 1..2 then 'blue'
-    when 2..3 then 'green'
-    when 3..4 then 'yellow'
-    when 4..5 then 'orange'
-    else 'red'
+    case category
+    when 'short_term'
+      base_classes << 'timeframe-short'
+    when 'medium_term'
+      base_classes << 'timeframe-medium'  
+    when 'long_term'
+      base_classes << 'timeframe-long'
     end
-    
-    content_tag :span, weight.to_s, 
-                class: "badge badge-#{color} text-xs",
-                title: "Weight: #{weight}"
+
+    base_classes.join(' ')
   end
-end 
+
+  # Helper para mostrar tooltip con información del timeframe
+  def timeframe_tooltip(timeframe)
+    config = TimeframeService.timeframe_config(timeframe)
+    return '' unless config
+
+    "#{config[:display_name]} - Peso: #{config[:weight]} - Límite recomendado: #{config[:recommended_limit]} puntos"
+  end
+end

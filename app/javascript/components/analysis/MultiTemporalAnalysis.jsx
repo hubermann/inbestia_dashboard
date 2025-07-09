@@ -1,4 +1,4 @@
-// Componente React para análisis multi-temporal de tendencias
+// Componente React para análisis multi-temporal de tendencias - VERSIÓN CORREGIDA
 import React, { useState, useEffect } from 'react';
 import { 
   Card, 
@@ -20,7 +20,6 @@ import {
   ClockCircleOutlined,
   InfoCircleOutlined
 } from '@ant-design/icons';
-import { TimeframeHelper, MULTI_TEMPORAL_SETS } from '../../config/timeframes';
 
 const { Title, Text } = Typography;
 
@@ -29,79 +28,42 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
   const [timeframeData, setTimeframeData] = useState({});
   const [confluenceScore, setConfluenceScore] = useState(0);
 
-  // Obtener timeframes del servicio centralizado
+  // Configuración fija optimizada - timeframes que sabemos que funcionan
   const [timeframes, setTimeframes] = useState([]);
   
-  // Cargar configuración de timeframes al montar el componente
   useEffect(() => {
-    const loadTimeframes = async () => {
-      try {
-        // Usar TimeframeHelper para cargar configuración
-        const loaded = await TimeframeHelper.loadFromServer();
-        if (loaded) {
-          // Usar el set completo para análisis multi-temporal
-          const completeSet = TimeframeHelper.getMultiTemporalSet('complete');
-          const timeframesConfig = completeSet.map(tf => {
-            const config = TimeframeHelper.getConfig(tf);
-            return {
-              key: tf,
-              label: config.label,
-              category: config.category,
-              weight: config.weight,
-              description: config.description
-            };
-          });
-          setTimeframes(timeframesConfig);
-        } else {
-          // Fallback a configuración local
-          console.warn('Failed to load timeframes config from server, using local config');
-          const completeSet = MULTI_TEMPORAL_SETS.complete;
-          const timeframesConfig = completeSet.map(tf => {
-            const config = TimeframeHelper.getConfig(tf);
-            return {
-              key: tf,
-              label: config.label,
-              category: config.category,
-              weight: config.weight,
-              description: config.description
-            };
-          });
-          setTimeframes(timeframesConfig);
-        }
-      } catch (error) {
-        console.error('Error loading timeframes config:', error);
-        // Fallback a configuración hardcodeada
-        setTimeframes([
-          { key: '1M', label: 'Mensual', category: 'long', weight: 6 },
-          { key: '1w', label: 'Semanal', category: 'long', weight: 5 },
-          { key: '1d', label: 'Diario', category: 'long', weight: 4 },
-          { key: '4h', label: '4 Horas', category: 'medium', weight: 3 },
-          { key: '1h', label: '1 Hora', category: 'medium', weight: 2.5 },
-          { key: '15m', label: '15 Min', category: 'short', weight: 1.5 },
-          { key: '5m', label: '5 Min', category: 'short', weight: 1 }
-        ]);
-      }
-    };
+    // Usar configuración fija que sabemos que funciona
+    const optimizedTimeframes = [
+      { key: '15m', label: '15 Min', category: 'short', weight: 0.3, description: 'Análisis de corto plazo' },
+      { key: '1h', label: '1 Hora', category: 'medium', weight: 0.5, description: 'Tendencias de mediano plazo' },
+      { key: '4h', label: '4 Horas', category: 'medium', weight: 0.7, description: 'Análisis de mediano plazo' },
+      { key: '1d', label: 'Diario', category: 'long', weight: 1.0, description: 'Tendencias de largo plazo' },
+      { key: '1w', label: 'Semanal', category: 'long', weight: 1.5, description: 'Análisis de largo plazo' }
+    ];
     
-    loadTimeframes();
+    console.log('MultiTemporalAnalysis: Using optimized timeframes:', optimizedTimeframes.map(tf => tf.key));
+    setTimeframes(optimizedTimeframes);
   }, []);
 
-  // Función para obtener datos de múltiples timeframes
+  // Función para obtener datos de múltiples timeframes - SECUENCIAL
   const fetchMultiTemporalData = async () => {
     if (!symbol) return;
     
-    console.log('=== STARTING MULTI-TEMPORAL ANALYSIS ===');
+    console.log('=== STARTING MULTI-TEMPORAL ANALYSIS (SEQUENTIAL) ===');
     console.log('Symbol:', symbol);
+    console.log('Timeframes to analyze:', timeframes.map(tf => tf.key));
     
     setLoading(true);
     const results = {};
     
     try {
-      // Hacer peticiones en paralelo para todos los timeframes
-      const promises = timeframes.map(async (tf) => {
-        console.log(`Fetching data for ${tf.key}...`);
+      // Hacer peticiones SECUENCIALES para evitar sobrecargar la API
+      for (const tf of timeframes) {
+        console.log(`\n--- Fetching ${tf.key} ---`);
         
         try {
+          const startTime = Date.now();
+          
           const response = await fetch('/api/v1/indicators', {
             method: 'POST',
             headers: {
@@ -111,45 +73,44 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
             body: JSON.stringify({
               symbol: symbol,
               timeframe: tf.key,
-              indicators: ['adx', 'rsi', 'ema', 'sma']
+              indicators: ['adx', 'rsi', 'ema'] // Solo indicadores esenciales
             })
           });
 
-          console.log(`Response for ${tf.key}:`, response.status);
+          const duration = Date.now() - startTime;
+          console.log(`${tf.key} response in ${duration}ms:`, response.status);
+          
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
           
           const data = await response.json();
-          console.log(`Data for ${tf.key}:`, data);
+          console.log(`${tf.key} data:`, data);
           
           if (data.success || data.indicators) {
             const indicators = data.indicators || data;
-            console.log(`Indicators for ${tf.key}:`, indicators);
+            console.log(`${tf.key} indicators:`, Object.keys(indicators));
             
-            return {
-              timeframe: tf.key,
-              data: analyzeTrendForTimeframe(indicators, tf)
-            };
+            const analysis = analyzeTrendForTimeframe(indicators, tf);
+            if (analysis) {
+              results[tf.key] = analysis;
+              console.log(`${tf.key} analysis result:`, analysis);
+            }
           } else {
-            console.warn(`No valid data for ${tf.key}:`, data);
-            return { timeframe: tf.key, data: null };
+            console.warn(`${tf.key}: No valid data`);
           }
           
+          // Pequeña pausa entre requests para no sobrecargar
+          await new Promise(resolve => setTimeout(resolve, 100));
+          
         } catch (error) {
-          console.error(`Error fetching ${tf.key}:`, error);
-          return { timeframe: tf.key, data: null };
+          console.error(`${tf.key} error:`, error);
         }
-      });
+      }
 
-      const responses = await Promise.all(promises);
-      console.log('All responses:', responses);
+      console.log('\n=== FINAL RESULTS ===');
+      console.log('Successful analyses:', Object.keys(results));
       
-      // Procesar resultados
-      responses.forEach(({ timeframe, data }) => {
-        if (data) {
-          results[timeframe] = data;
-        }
-      });
-
-      console.log('Final results:', results);
       setTimeframeData(results);
       calculateConfluence(results);
       
@@ -160,10 +121,9 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
     }
   };
 
-  // Analizar tendencia para un timeframe específico
+  // Analizar tendencia para un timeframe específico - SIMPLIFICADO Y ROBUSTO
   const analyzeTrendForTimeframe = (indicators, timeframe) => {
     console.log(`=== ANALYZING ${timeframe.key} ===`);
-    console.log('Raw indicators:', indicators);
     
     const analysis = {
       timeframe: timeframe.key,
@@ -176,51 +136,35 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
       confidence: 0
     };
 
-    // Analizar RSI primero
-    if (indicators.rsi) {
-      let rsiValue;
-      if (Array.isArray(indicators.rsi)) {
-        // Encontrar el último valor válido (no cero)
-        const validRSI = indicators.rsi.filter(val => val > 0);
-        if (validRSI.length > 0) {
-          rsiValue = validRSI[validRSI.length - 1];
+    try {
+      // === ANALIZAR RSI ===
+      if (indicators.rsi) {
+        let rsiValue = null;
+        if (Array.isArray(indicators.rsi)) {
+          const validRSI = indicators.rsi.filter(val => val > 0 && val <= 100);
+          if (validRSI.length > 0) {
+            rsiValue = validRSI[validRSI.length - 1];
+          }
+        } else if (typeof indicators.rsi === 'number' && indicators.rsi > 0) {
+          rsiValue = indicators.rsi;
         }
-      } else if (typeof indicators.rsi === 'number' && indicators.rsi > 0) {
-        rsiValue = indicators.rsi;
-      }
-      
-      if (rsiValue && !isNaN(rsiValue)) {
-        analysis.rsi = rsiValue;
-        console.log(`${timeframe.key} RSI:`, rsiValue);
-      }
-    }
-
-    // Analizar ADX - este es el indicador clave
-    let adxTrend = 'neutral';
-    let adxConfidence = 0;
-    
-    if (indicators.adx) {
-      console.log(`${timeframe.key} ADX raw data:`, {
-        adx: indicators.adx.adx,
-        plus_di: indicators.adx.plus_di,
-        minus_di: indicators.adx.minus_di
-      });
-      
-      const adxArray = indicators.adx.adx;
-      const plusDIArray = indicators.adx.plus_di;
-      const minusDIArray = indicators.adx.minus_di;
-      
-      if (adxArray && plusDIArray && minusDIArray) {
-        // Encontrar los últimos valores válidos (no cero)
-        const validADX = adxArray.filter(val => val > 0);
-        const validPlusDI = plusDIArray.filter(val => val > 0);
-        const validMinusDI = minusDIArray.filter(val => val > 0);
         
-        console.log(`${timeframe.key} Valid values:`, {
-          adx: validADX.slice(-3),
-          plus_di: validPlusDI.slice(-3),
-          minus_di: validMinusDI.slice(-3)
-        });
+        if (rsiValue && !isNaN(rsiValue)) {
+          analysis.rsi = rsiValue;
+          console.log(`${timeframe.key} RSI: ${rsiValue.toFixed(2)}`);
+        }
+      }
+
+      // === ANALIZAR ADX ===
+      if (indicators.adx && indicators.adx.adx && indicators.adx.plus_di && indicators.adx.minus_di) {
+        const adxArray = indicators.adx.adx;
+        const plusDIArray = indicators.adx.plus_di;
+        const minusDIArray = indicators.adx.minus_di;
+        
+        // Obtener últimos valores válidos
+        const validADX = adxArray.filter(val => val > 0);
+        const validPlusDI = plusDIArray.filter(val => val >= 0);
+        const validMinusDI = minusDIArray.filter(val => val >= 0);
         
         if (validADX.length > 0 && validPlusDI.length > 0 && validMinusDI.length > 0) {
           const currentADX = validADX[validADX.length - 1];
@@ -230,139 +174,61 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
           analysis.adx = currentADX;
           analysis.strength = currentADX;
           
-          console.log(`${timeframe.key} Final values:`, {
-            adx: currentADX,
-            plus_di: currentPlusDI,
-            minus_di: currentMinusDI
-          });
-          
-          const difference = Math.abs(currentPlusDI - currentMinusDI);
-          console.log(`${timeframe.key} DI difference:`, difference);
-          
-          // Determinar tendencia basada en DI - usando umbral muy bajo
-          if (difference >= 0.5) { // Umbral extremadamente bajo
-            if (currentPlusDI > currentMinusDI) {
-              adxTrend = 'bullish';
-            } else {
-              adxTrend = 'bearish';
-            }
-            adxConfidence = Math.min(Math.max(difference * 3, 15), 100); // Mínimo 15% de confianza
-          } else {
-            // Incluso con diferencias muy pequeñas, usar la dirección
-            if (Math.abs(currentPlusDI - currentMinusDI) > 0.1) {
-              adxTrend = currentPlusDI > currentMinusDI ? 'bullish' : 'bearish';
-              adxConfidence = 10; // Confianza mínima
-            }
-          }
-          
-          console.log(`${timeframe.key} ADX analysis:`, {
-            trend: adxTrend,
-            confidence: adxConfidence,
-            difference: difference
-          });
-        } else {
-          console.warn(`${timeframe.key} No valid ADX data found`);
+          console.log(`${timeframe.key} ADX: ${currentADX.toFixed(2)}, +DI: ${currentPlusDI.toFixed(2)}, -DI: ${currentMinusDI.toFixed(2)}`);
         }
       }
-    }
 
-    // Analizar EMAs para tendencia adicional
-    let emaTrend = 'neutral';
-    let emaConfidence = 0;
-    
-    if (indicators.ema && Array.isArray(indicators.ema)) {
-      const validEMA = indicators.ema.filter(val => val > 0);
-      console.log(`${timeframe.key} Valid EMA values:`, validEMA.slice(-5));
+      // === DETERMINAR TENDENCIA SIMPLE ===
+      let signals = { bullish: 0, bearish: 0 };
       
-      if (validEMA.length >= 3) {
-        const lastEMA = validEMA[validEMA.length - 1];
-        const prevEMA = validEMA[validEMA.length - 2];
-        const oldEMA = validEMA[validEMA.length - 3];
+      // Señal ADX
+      if (analysis.adx && indicators.adx.plus_di && indicators.adx.minus_di) {
+        const plusDI = indicators.adx.plus_di[indicators.adx.plus_di.length - 1];
+        const minusDI = indicators.adx.minus_di[indicators.adx.minus_di.length - 1];
         
-        // Calcular tendencia en las últimas 3 lecturas
-        const change1 = ((lastEMA - prevEMA) / prevEMA) * 100;
-        const change2 = ((prevEMA - oldEMA) / oldEMA) * 100;
-        const avgChange = (change1 + change2) / 2;
-        
-        console.log(`${timeframe.key} EMA changes:`, {
-          change1: change1.toFixed(3),
-          change2: change2.toFixed(3),
-          avgChange: avgChange.toFixed(3)
-        });
-        
-        if (Math.abs(avgChange) > 0.01) { // Umbral extremadamente bajo
-          emaTrend = avgChange > 0 ? 'bullish' : 'bearish';
-          emaConfidence = Math.min(Math.abs(avgChange) * 20, 40);
+        if (plusDI > minusDI) {
+          signals.bullish += 2;
+        } else if (minusDI > plusDI) {
+          signals.bearish += 2;
         }
       }
-    }
-    
-    // Añadir RSI al análisis
-    let rsiTrend = 'neutral';
-    let rsiConfidence = 0;
-    
-    if (analysis.rsi) {
-      if (analysis.rsi > 55) {
-        rsiTrend = 'bullish';
-        rsiConfidence = Math.min((analysis.rsi - 50) * 2, 30);
-      } else if (analysis.rsi < 45) {
-        rsiTrend = 'bearish';
-        rsiConfidence = Math.min((50 - analysis.rsi) * 2, 30);
+      
+      // Señal RSI
+      if (analysis.rsi) {
+        if (analysis.rsi > 55) {
+          signals.bullish += 1;
+        } else if (analysis.rsi < 45) {
+          signals.bearish += 1;
+        }
       }
+      
+      // Determinar tendencia final
+      if (signals.bullish > signals.bearish) {
+        analysis.trend = 'bullish';
+        analysis.confidence = Math.min(40 + (signals.bullish * 10), 80);
+      } else if (signals.bearish > signals.bullish) {
+        analysis.trend = 'bearish';
+        analysis.confidence = Math.min(40 + (signals.bearish * 10), 80);
+      } else {
+        analysis.trend = 'neutral';
+        analysis.confidence = 20;
+      }
+      
+      console.log(`${timeframe.key} RESULT: ${analysis.trend} (confidence: ${analysis.confidence}%)`);
+      return analysis;
+      
+    } catch (error) {
+      console.error(`Error analyzing ${timeframe.key}:`, error);
+      return {
+        timeframe: timeframe.key,
+        category: timeframe.category,
+        weight: timeframe.weight,
+        trend: 'neutral',
+        strength: 0,
+        confidence: 0,
+        error: error.message
+      };
     }
-    
-    // Combinar señales con nueva lógica
-    let bullishSignals = 0;
-    let bearishSignals = 0;
-    let totalConfidence = 0;
-    
-    // ADX tiene el mayor peso
-    if (adxTrend === 'bullish') {
-      bullishSignals += 3;
-      totalConfidence += adxConfidence * 0.6;
-    } else if (adxTrend === 'bearish') {
-      bearishSignals += 3;
-      totalConfidence += adxConfidence * 0.6;
-    }
-    
-    // EMA tiene peso medio
-    if (emaTrend === 'bullish') {
-      bullishSignals += 2;
-      totalConfidence += emaConfidence * 0.3;
-    } else if (emaTrend === 'bearish') {
-      bearishSignals += 2;
-      totalConfidence += emaConfidence * 0.3;
-    }
-    
-    // RSI tiene peso menor pero ayuda
-    if (rsiTrend === 'bullish') {
-      bullishSignals += 1;
-      totalConfidence += rsiConfidence * 0.1;
-    } else if (rsiTrend === 'bearish') {
-      bearishSignals += 1;
-      totalConfidence += rsiConfidence * 0.1;
-    }
-    
-    // Determinar tendencia final con umbral más bajo
-    if (bullishSignals > bearishSignals && bullishSignals >= 1) {
-      analysis.trend = 'bullish';
-    } else if (bearishSignals > bullishSignals && bearishSignals >= 1) {
-      analysis.trend = 'bearish';
-    } else {
-      analysis.trend = 'neutral';
-    }
-    
-    analysis.confidence = Math.min(Math.max(totalConfidence, 10), 100); // Mínimo 10% de confianza
-    
-    console.log(`${timeframe.key} === FINAL RESULT ===`, {
-      trend: analysis.trend,
-      confidence: analysis.confidence.toFixed(1),
-      adx: analysis.adx?.toFixed(1),
-      rsi: analysis.rsi?.toFixed(1),
-      signals: { bullish: bullishSignals, bearish: bearishSignals }
-    });
-
-    return analysis;
   };
 
   // Calcular confluencia entre timeframes
@@ -415,18 +281,18 @@ const MultiTemporalAnalysis = ({ symbol, onRefresh }) => {
   // Obtener texto legible para la categoría
   const getCategoryLabel = (category) => {
     switch (category) {
-      case 'largo': return 'Largo Plazo';
-      case 'medio': return 'Medio Plazo';
-      case 'corto': return 'Corto Plazo';
+      case 'long': return 'Largo Plazo';
+      case 'medium': return 'Medio Plazo';
+      case 'short': return 'Corto Plazo';
       default: return category;
     }
   };
 
   useEffect(() => {
-    if (symbol) {
+    if (symbol && timeframes.length > 0) {
       fetchMultiTemporalData();
     }
-  }, [symbol]);
+  }, [symbol, timeframes]);
 
   if (!symbol) {
     return (

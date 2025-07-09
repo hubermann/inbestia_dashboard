@@ -1,44 +1,66 @@
+# frozen_string_literal: true
+
 require 'test_helper'
 
 class TimeframeServiceTest < ActiveSupport::TestCase
-  def setup
-    @service = TimeframeService.instance
+  test "config returns complete timeframe configuration" do
+    config = TimeframeService.config
+
+    assert_not_nil config
+    assert_includes config.keys, :timeframes
+    assert_includes config.keys, :categories
+    assert_includes config.keys, :multi_temporal_sets
+    assert_includes config.keys, :default_timeframe
+    assert_includes config.keys, :cache_config
+
+    # Verify timeframes structure
+    timeframes = config[:timeframes]
+    assert timeframes.is_a?(Array)
+    assert timeframes.length > 0
+
+    # Check first timeframe has required fields
+    first_tf = timeframes.first
+    assert_includes first_tf.keys, :value
+    assert_includes first_tf.keys, :label
+    assert_includes first_tf.keys, :category
+    assert_includes first_tf.keys, :weight
   end
 
-  test "should get timeframe config" do
-    config = @service.get_timeframe_config('1h')
-    assert_equal 'hour1', config[:api_value]
+  test "validates timeframes correctly" do
+    assert TimeframeService.valid_timeframe?('1h')
+    assert TimeframeService.valid_timeframe?('1d')
+    assert TimeframeService.valid_timeframe?('5m')
+    
+    refute TimeframeService.valid_timeframe?('invalid')
+    refute TimeframeService.valid_timeframe?('')
+    refute TimeframeService.valid_timeframe?(nil)
+  end
+
+  test "normalizes invalid timeframes to default" do
+    assert_equal '1h', TimeframeService.normalize_timeframe('invalid')
+    assert_equal '1d', TimeframeService.normalize_timeframe('invalid', default: '1d')
+    assert_equal '5m', TimeframeService.normalize_timeframe('5m') # Valid should remain unchanged
+  end
+
+  test "returns correct timeframe configuration" do
+    config = TimeframeService.timeframe_config('1h')
+    
+    assert_not_nil config
+    assert_equal '1h', config[:value]
     assert_equal '1 Hour', config[:label]
-    assert_equal 'medium', config[:category]
-    assert_equal 2.5, config[:weight]
+    assert_equal 'medium_term', config[:category]
+    assert_equal 0.5, config[:weight]
+    assert_equal 3600, config[:duration_seconds]
   end
 
-  test "should map timeframe to api format" do
-    assert_equal 'minute1', @service.map_to_api('1m')
-    assert_equal 'hour1', @service.map_to_api('1h')
-    assert_equal 'daily', @service.map_to_api('1d')
-    assert_equal 'weekly', @service.map_to_api('1w')
-    assert_equal 'monthly', @service.map_to_api('1M')
+  test "returns nil for invalid timeframe config" do
+    assert_nil TimeframeService.timeframe_config('invalid')
   end
 
-  test "should map api timeframe to frontend format" do
-    assert_equal '1m', @service.map_from_api('minute1')
-    assert_equal '1h', @service.map_from_api('hour1')
-    assert_equal '1d', @service.map_from_api('daily')
-    assert_equal '1w', @service.map_from_api('weekly')
-    assert_equal '1M', @service.map_from_api('monthly')
-  end
-
-  test "should validate timeframes" do
-    assert @service.valid_timeframe?('1m')
-    assert @service.valid_timeframe?('1h')
-    assert @service.valid_timeframe?('1d')
-    assert_not @service.valid_timeframe?('invalid')
-    assert_not @service.valid_timeframe?('2h')
-  end
-
-  test "should get available timeframes" do
-    timeframes = @service.available_timeframes
+  test "returns all timeframes" do
+    timeframes = TimeframeService.all_timeframes
+    
+    assert timeframes.is_a?(Array)
     assert_includes timeframes, '1m'
     assert_includes timeframes, '1h'
     assert_includes timeframes, '1d'
@@ -46,100 +68,118 @@ class TimeframeServiceTest < ActiveSupport::TestCase
     assert_includes timeframes, '1M'
   end
 
-  test "should get timeframes by category" do
-    short_timeframes = @service.timeframes_by_category('short')
-    assert_includes short_timeframes, '1m'
-    assert_includes short_timeframes, '5m'
-    assert_includes short_timeframes, '15m'
-    assert_includes short_timeframes, '30m'
+  test "returns timeframes by category" do
+    short_term = TimeframeService.timeframes_by_category('short_term')
+    medium_term = TimeframeService.timeframes_by_category('medium_term')
+    long_term = TimeframeService.timeframes_by_category('long_term')
     
-    medium_timeframes = @service.timeframes_by_category('medium')
-    assert_includes medium_timeframes, '1h'
-    assert_includes medium_timeframes, '4h'
+    assert_includes short_term, '1m'
+    assert_includes short_term, '5m'
+    assert_includes short_term, '15m'
     
-    long_timeframes = @service.timeframes_by_category('long')
-    assert_includes long_timeframes, '1d'
-    assert_includes long_timeframes, '1w'
-    assert_includes long_timeframes, '1M'
+    assert_includes medium_term, '30m'
+    assert_includes medium_term, '1h'
+    assert_includes medium_term, '4h'
+    
+    assert_includes long_term, '1d'
+    assert_includes long_term, '1w'
+    assert_includes long_term, '1M'
   end
 
-  test "should get multi temporal sets" do
-    complete_set = @service.get_multi_temporal_set('complete')
-    assert_includes complete_set, '1M'
-    assert_includes complete_set, '1w'
-    assert_includes complete_set, '1d'
-    assert_includes complete_set, '4h'
-    assert_includes complete_set, '1h'
-    assert_includes complete_set, '15m'
-    assert_includes complete_set, '5m'
-    
-    swing_set = @service.get_multi_temporal_set('swing')
-    assert_includes swing_set, '1d'
-    assert_includes swing_set, '4h'
-    assert_includes swing_set, '1h'
-    assert_includes swing_set, '15m'
+  test "returns correct API format" do
+    assert_equal 'hour1', TimeframeService.api_format('1h')
+    assert_equal 'daily', TimeframeService.api_format('1d')
+    assert_equal 'minute5', TimeframeService.api_format('5m')
+    assert_equal 'invalid', TimeframeService.api_format('invalid') # Fallback
   end
 
-  test "should get timeframes for UI" do
-    ui_timeframes = @service.timeframes_for_ui
-    assert ui_timeframes.is_a?(Array)
-    assert ui_timeframes.all? { |tf| tf.key?(:value) && tf.key?(:label) && tf.key?(:category) && tf.key?(:weight) }
-    
-    # Should be sorted by weight (descending)
-    weights = ui_timeframes.map { |tf| tf[:weight] }
-    assert_equal weights.sort.reverse, weights
+  test "returns correct weights" do
+    assert_equal 0.1, TimeframeService.weight('1m')
+    assert_equal 0.5, TimeframeService.weight('1h')
+    assert_equal 1.0, TimeframeService.weight('1d')
+    assert_equal 2.0, TimeframeService.weight('1M')
+    assert_equal 1.0, TimeframeService.weight('invalid') # Default fallback
   end
 
-  test "should get grouped timeframes for UI" do
-    grouped = @service.timeframes_grouped_for_ui
-    assert grouped.key?('short')
-    assert grouped.key?('medium')
-    assert grouped.key?('long')
+  test "generates correct cache keys" do
+    key = TimeframeService.cache_key('AAPL', '1h')
+    assert_equal 'data:AAPL:hour1', key
     
-    assert grouped['short'][:timeframes].all? { |tf| tf[:category] == 'short' }
-    assert grouped['medium'][:timeframes].all? { |tf| tf[:category] == 'medium' }
-    assert grouped['long'][:timeframes].all? { |tf| tf[:category] == 'long' }
+    # Test with invalid timeframe (should normalize to default)
+    key_invalid = TimeframeService.cache_key('AAPL', 'invalid')
+    assert_equal 'data:AAPL:hour1', key_invalid
   end
 
-  test "should generate cache keys" do
-    cache_key = @service.cache_key('AAPL', '1h', prefix: 'data')
-    assert_equal 'data:AAPL:hour1', cache_key
+  test "returns options for select" do
+    options = TimeframeService.options_for_select
     
-    cache_key = @service.cache_key('MSFT', '1d', prefix: 'indicators')
-    assert_equal 'indicators:MSFT:daily', cache_key
+    assert options.is_a?(Array)
+    assert options.length > 0
+    
+    # Check structure of first option
+    first_option = options.first
+    assert first_option.is_a?(Array)
+    assert_equal 2, first_option.length
+    assert first_option[0].is_a?(String) # Label
+    assert first_option[1].is_a?(String) # Value
   end
 
-  test "should get recommended timeframes" do
-    scalping = @service.recommended_timeframes('scalping')
-    assert_equal ['1m', '5m'], scalping
+  test "returns grouped options for select" do
+    grouped_options = TimeframeService.grouped_options_for_select
     
-    day_trading = @service.recommended_timeframes('day_trading')
-    assert_equal ['5m', '15m', '1h'], day_trading
+    assert grouped_options.is_a?(Hash)
+    assert grouped_options.keys.length > 0
     
-    swing_trading = @service.recommended_timeframes('swing_trading')
-    assert_equal ['1h', '4h', '1d'], swing_trading
-    
-    position_trading = @service.recommended_timeframes('position_trading')
-    assert_equal ['1d', '1w', '1M'], position_trading
+    # Check that categories exist
+    category_names = grouped_options.keys
+    assert_includes category_names, 'Short-term analysis'
+    assert_includes category_names, 'Medium-term trends'
+    assert_includes category_names, 'Long-term analysis'
   end
 
-  test "should calculate total weight" do
-    weight = @service.calculate_total_weight(['1h', '1d', '1w'])
-    expected = @service.get_timeframe_config('1h')[:weight] + 
-               @service.get_timeframe_config('1d')[:weight] + 
-               @service.get_timeframe_config('1w')[:weight]
-    assert_equal expected, weight
+  test "weights are consistent with Rust API" do
+    # Verify weights are in the 0.1 - 2.0 range as per Rust implementation
+    TimeframeService.all_timeframes.each do |tf|
+      weight = TimeframeService.weight(tf)
+      assert weight >= 0.1, "Weight for #{tf} should be >= 0.1, got #{weight}"
+      assert weight <= 2.0, "Weight for #{tf} should be <= 2.0, got #{weight}"
+    end
   end
 
-  test "should get default timeframe" do
-    assert_equal '1h', @service.default_timeframe
-  end
-
-  test "should handle invalid timeframes gracefully" do
-    config = @service.get_timeframe_config('invalid')
-    assert_equal @service.get_timeframe_config('1h'), config
+  test "categories are properly defined" do
+    config = TimeframeService.config
+    categories = config[:categories]
     
-    api_value = @service.map_to_api('invalid')
-    assert_equal 'hour1', api_value
+    # Check all expected categories exist
+    assert_includes categories.keys, 'short_term'
+    assert_includes categories.keys, 'medium_term'
+    assert_includes categories.keys, 'long_term'
+    
+    # Check each category has required fields
+    categories.each do |key, category|
+      assert_includes category.keys, :name
+      assert_includes category.keys, :description
+      assert_includes category.keys, :timeframes
+      assert category[:timeframes].is_a?(Array)
+    end
   end
-end 
+
+  test "multi temporal sets are properly defined" do
+    config = TimeframeService.config
+    sets = config[:multi_temporal_sets]
+    
+    # Check expected sets exist
+    assert_includes sets.keys, :comprehensive
+    assert_includes sets.keys, :standard
+    assert_includes sets.keys, :minimal
+    assert_includes sets.keys, :trading
+    assert_includes sets.keys, :investment
+    
+    # Verify all timeframes in sets are valid
+    sets.each do |set_name, timeframes|
+      timeframes.each do |tf|
+        assert TimeframeService.valid_timeframe?(tf), "Invalid timeframe '#{tf}' in set '#{set_name}'"
+      end
+    end
+  end
+end

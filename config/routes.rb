@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   
   # Main routes with SEO-friendly URLs
   get "/asset_analysis", to: "asset_analysis#index"
+  get "/asset_analysis/debug", to: "asset_analysis#debug_info"
   get "/asset_analysis/:id", to: "asset_analysis#show"
   get "/asset_comparison", to: "financial#comparison"
   get "/historical_data", to: "historical#index"
@@ -90,6 +91,10 @@ Rails.application.routes.draw do
   # API Routes for React components
   namespace :api do
     namespace :v1 do
+      # Debug endpoints
+      get 'debug/connectivity', to: 'debug#test_connectivity'
+      get 'debug/fallback', to: 'debug#force_fallback'
+      
       get 'system_metrics', to: 'metrics#system_metrics'
       get 'provider_status', to: 'metrics#provider_status'
       get 'metrics/system', to: 'metrics#system'
@@ -113,8 +118,14 @@ Rails.application.routes.draw do
   
   # Debug routes
   get "/debug", to: "debug#index"
+  get "/debug/config", to: "debug#config_debug"
+  get "/debug/asset_analysis", to: "debug#asset_analysis_debug"
+  get "/debug/test_indicators", to: "debug#test_indicators_endpoint"
+  get "/debug/test_frontend", to: "debug#test_frontend_load"
   get "/debug/test_js", to: "debug#test_js"
   get "/debug/test_api", to: "debug#test_api"
   get "/debug/test_analyze", to: "debug#test_analyze"
   get "/debug/test_indicators", to: "debug#test_indicators"
+  get "/debug/test_connectivity", to: "debug#test_connectivity"
+  get "/debug/test_timeframes_sync", to: "debug#test_timeframes_sync"
 end

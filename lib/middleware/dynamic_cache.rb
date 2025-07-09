@@ -6,8 +6,14 @@ class DynamicCache
   end
 
   def call(env)
-    status, headers, response = @app.call(env)
     request = Rack::Request.new(env)
+
+    # Skip cache for timeframes endpoints to avoid recursion
+    if request.path.start_with?('/api/v1/timeframes/')
+      return @app.call(env)
+    end
+
+    status, headers, response = @app.call(env)
 
     # Configurar headers de caché según el tipo de contenido y ruta
     if request.path.start_with?('/api/')
@@ -41,7 +47,7 @@ class DynamicCache
   def extract_content(response)
     case response
     when Array
-      response.join
+      response.map(&:to_s).join
     when String
       response
     else

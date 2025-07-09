@@ -1,239 +1,297 @@
-// Configuración centralizada de timeframes para el frontend
-// Esta configuración se sincroniza con el TimeframeService de Rails
+// config/timeframes.js - Single Source of Truth para timeframes en el frontend
+// Alineado con TimeframeService de Rails
 
-export const TIMEFRAME_CONFIG = {
-  // Timeframes cortos (intraday)
-  '1m': { 
-    apiValue: 'minute1', 
-    label: '1 Minute', 
-    category: 'short', 
+const TIMEFRAMES = {
+  '1m': {
+    value: '1m',
+    label: '1 Minute',
+    displayName: '1 Minuto',
+    category: 'short_term',
+    weight: 0.1,
+    durationSeconds: 60,
+    apiFormat: '1m',
+    recommendedLimit: 1440,
+    maxGapHours: 1
+  },
+  '5m': {
+    value: '5m',
+    label: '5 Minutes',
+    displayName: '5 Minutos',
+    category: 'short_term',
+    weight: 0.2,
+    durationSeconds: 300,
+    apiFormat: '5m',
+    recommendedLimit: 576,
+    maxGapHours: 1
+  },
+  '15m': {
+    value: '15m',
+    label: '15 Minutes',
+    displayName: '15 Minutos',
+    category: 'short_term',
+    weight: 0.3,
+    durationSeconds: 900,
+    apiFormat: '15m',
+    recommendedLimit: 192,
+    maxGapHours: 2
+  },
+  '30m': {
+    value: '30m',
+    label: '30 Minutes',
+    displayName: '30 Minutos',
+    category: 'medium_term',
+    weight: 0.4,
+    durationSeconds: 1800,
+    apiFormat: '30m',
+    recommendedLimit: 96,
+    maxGapHours: 2
+  },
+  '1h': {
+    value: '1h',
+    label: '1 Hour',
+    displayName: '1 Hora',
+    category: 'medium_term',
     weight: 0.5,
-    durationMinutes: 1,
-    description: 'Ultra short-term analysis'
+    durationSeconds: 3600,
+    apiFormat: '1h',
+    recommendedLimit: 168,
+    maxGapHours: 4
   },
-  '5m': { 
-    apiValue: 'minute5', 
-    label: '5 Minutes', 
-    category: 'short', 
+  '4h': {
+    value: '4h',
+    label: '4 Hours',
+    displayName: '4 Horas',
+    category: 'medium_term',
+    weight: 0.7,
+    durationSeconds: 14400,
+    apiFormat: '4h',
+    recommendedLimit: 180,
+    maxGapHours: 12
+  },
+  '1d': {
+    value: '1d',
+    label: 'Daily',
+    displayName: 'Diario',
+    category: 'long_term',
     weight: 1.0,
-    durationMinutes: 5,
-    description: 'Short-term momentum'
+    durationSeconds: 86400,
+    apiFormat: '1d',
+    recommendedLimit: 365,
+    maxGapHours: 48
   },
-  '15m': { 
-    apiValue: 'minute15', 
-    label: '15 Minutes', 
-    category: 'short', 
+  '1w': {
+    value: '1w',
+    label: 'Weekly',
+    displayName: 'Semanal',
+    category: 'long_term',
     weight: 1.5,
-    durationMinutes: 15,
-    description: 'Short-term trends'
+    durationSeconds: 604800,
+    apiFormat: '1w',
+    recommendedLimit: 260,
+    maxGapHours: 168
   },
-  '30m': { 
-    apiValue: 'minute30', 
-    label: '30 Minutes', 
-    category: 'short', 
+  '1M': {
+    value: '1M',
+    label: 'Monthly',
+    displayName: 'Mensual',
+    category: 'long_term',
     weight: 2.0,
-    durationMinutes: 30,
-    description: 'Short-term analysis'
-  },
-  
-  // Timeframes medios (swing trading)
-  '1h': { 
-    apiValue: 'hour1', 
-    label: '1 Hour', 
-    category: 'medium', 
-    weight: 2.5,
-    durationMinutes: 60,
-    description: 'Swing trading timeframe'
-  },
-  '4h': { 
-    apiValue: 'hour4', 
-    label: '4 Hours', 
-    category: 'medium', 
-    weight: 3.0,
-    durationMinutes: 240,
-    description: 'Medium-term trends'
-  },
-  
-  // Timeframes largos (position trading)
-  '1d': { 
-    apiValue: 'daily', 
-    label: 'Daily', 
-    category: 'long', 
-    weight: 4.0,
-    durationMinutes: 1440,
-    description: 'Position trading timeframe'
-  },
-  '1w': { 
-    apiValue: 'weekly', 
-    label: 'Weekly', 
-    category: 'long', 
-    weight: 5.0,
-    durationMinutes: 10080,
-    description: 'Long-term trends'
-  },
-  '1M': { 
-    apiValue: 'monthly', 
-    label: 'Monthly', 
-    category: 'long', 
-    weight: 6.0,
-    durationMinutes: 43200,
-    description: 'Long-term analysis'
+    durationSeconds: 2592000,
+    apiFormat: '1M',
+    recommendedLimit: 120,
+    maxGapHours: 744
   }
 };
 
-// Sets predefinidos para análisis multi-temporal
-export const MULTI_TEMPORAL_SETS = {
-  // Set completo para análisis exhaustivo
-  'complete': ['1M', '1w', '1d', '4h', '1h', '15m', '5m'],
-  
-  // Set para swing trading
-  'swing': ['1d', '4h', '1h', '15m'],
-  
-  // Set para day trading
-  'day_trading': ['1h', '15m', '5m', '1m'],
-  
-  // Set para position trading
-  'position': ['1M', '1w', '1d', '4h'],
-  
-  // Set para scalping
-  'scalping': ['5m', '1m'],
-  
-  // Set para análisis rápido (solo timeframes principales)
-  'quick': ['1d', '1h', '15m']
+const CATEGORIES = {
+  'short_term': {
+    name: 'Short-term analysis',
+    description: 'Análisis de corto plazo',
+    timeframes: ['1m', '5m', '15m']
+  },
+  'medium_term': {
+    name: 'Medium-term trends',
+    description: 'Tendencias de mediano plazo',
+    timeframes: ['30m', '1h', '4h']
+  },
+  'long_term': {
+    name: 'Long-term analysis',
+    description: 'Análisis de largo plazo',
+    timeframes: ['1d', '1w', '1M']
+  }
 };
 
-// Categorías de timeframes
-export const CATEGORIES = {
-  'short': { label: 'Short-term', description: 'Intraday analysis' },
-  'medium': { label: 'Medium-term', description: 'Swing trading' },
-  'long': { label: 'Long-term', description: 'Position trading' }
+const MULTI_TEMPORAL_SETS = {
+  comprehensive: ['1m', '5m', '15m', '1h', '4h', '1d', '1w'],
+  standard: ['5m', '15m', '1h', '4h', '1d'],
+  minimal: ['1h', '4h', '1d'],
+  trading: ['1m', '5m', '15m', '1h'],
+  investment: ['1d', '1w', '1M']
 };
 
-// Clase helper para manejar timeframes
-export class TimeframeHelper {
-  static getConfig(timeframe) {
-    return TIMEFRAME_CONFIG[timeframe] || TIMEFRAME_CONFIG['1h'];
+const DEFAULT_TIMEFRAME = '1h';
+
+// TimeframeService equivalente en JavaScript
+class TimeframeService {
+  static config() {
+    return {
+      timeframes: this.timeframesWithFormattedCategories(),
+      categories: CATEGORIES,
+      multiTemporalSets: MULTI_TEMPORAL_SETS,
+      defaultTimeframe: DEFAULT_TIMEFRAME,
+      cacheConfig: {
+        keyFormat: 'data:{symbol}:{api_timeframe}',
+        prefix: 'timeframe_data'
+      }
+    };
   }
 
-  static mapToApi(timeframe) {
-    const config = this.getConfig(timeframe);
-    return config.apiValue;
+  static validTimeframe(timeframe) {
+    return timeframe in TIMEFRAMES;
   }
 
-  static mapFromApi(apiTimeframe) {
-    const entry = Object.entries(TIMEFRAME_CONFIG).find(([_, config]) => config.apiValue === apiTimeframe);
-    return entry ? entry[0] : '1h';
+  static timeframeConfig(timeframe) {
+    return TIMEFRAMES[timeframe] || null;
   }
 
-  static isValid(timeframe) {
-    return TIMEFRAME_CONFIG.hasOwnProperty(timeframe);
+  static normalizeTimeframe(timeframe, defaultTf = DEFAULT_TIMEFRAME) {
+    if (this.validTimeframe(timeframe)) {
+      return timeframe;
+    }
+    
+    console.warn(`Invalid timeframe '${timeframe}', using default '${defaultTf}'`);
+    return defaultTf;
   }
 
-  static getAvailableTimeframes() {
-    return Object.entries(TIMEFRAME_CONFIG).map(([key, config]) => ({
-      value: key,
-      label: config.label,
-      category: config.category,
-      weight: config.weight,
-      description: config.description
-    })).sort((a, b) => b.weight - a.weight);
+  static allTimeframes() {
+    return Object.keys(TIMEFRAMES);
   }
 
-  static getTimeframesByCategory(category) {
-    return Object.entries(TIMEFRAME_CONFIG)
-      .filter(([_, config]) => config.category === category)
-      .map(([key, config]) => ({
-        value: key,
-        label: config.label,
-        weight: config.weight,
-        description: config.description
-      }))
-      .sort((a, b) => b.weight - a.weight);
+  static timeframesByCategory(category) {
+    return CATEGORIES[category]?.timeframes || [];
   }
 
-  static getMultiTemporalSet(setName) {
-    return MULTI_TEMPORAL_SETS[setName] || MULTI_TEMPORAL_SETS['complete'];
-  }
-
-  static getRecommendedTimeframes(tradingType) {
-    switch (tradingType) {
-      case 'scalping':
-        return ['1m', '5m'];
-      case 'day_trading':
-        return ['5m', '15m', '1h'];
-      case 'swing_trading':
-        return ['1h', '4h', '1d'];
-      case 'position_trading':
-        return ['1d', '1w', '1M'];
+  static apiFormat(timeframe) {
+    const config = this.timeframeConfig(timeframe);
+    if (!config) return timeframe;
+    
+    // Mapear a los formatos que espera Rust
+    switch (timeframe) {
+      case '1m':
+        return 'minute1';
+      case '5m':
+        return 'minute5';
+      case '15m':
+        return 'minute15';
+      case '30m':
+        return 'minute30';
+      case '1h':
+        return 'hour1';
+      case '4h':
+        return 'hour4';
+      case '1d':
+        return 'daily';
+      case '1w':
+        return 'weekly';
+      case '1M':
+        return 'monthly';
       default:
-        return ['1d', '1h', '15m'];
+        return timeframe;
     }
   }
 
-  static calculateTotalWeight(timeframes) {
-    return timeframes.reduce((total, tf) => total + this.getConfig(tf).weight, 0);
+  static weight(timeframe) {
+    const config = this.timeframeConfig(timeframe);
+    return config?.weight || 1.0;
   }
 
-  static getDefaultTimeframe() {
-    return '1h';
+  static recommendedLimit(timeframe) {
+    const config = this.timeframeConfig(timeframe);
+    return config?.recommendedLimit || 100;
   }
 
-  static generateCacheKey(symbol, timeframe, prefix = 'data') {
-    const apiTimeframe = this.mapToApi(timeframe);
-    return `${prefix}:${symbol.toUpperCase()}:${apiTimeframe}`;
+  static cacheKey(symbol, timeframe) {
+    const normalizedTf = this.normalizeTimeframe(timeframe);
+    const apiTf = this.apiFormat(normalizedTf);
+    return `data:${symbol}:${apiTf}`;
   }
 
-  // Función para cargar configuración desde el servidor
-  static async loadFromServer() {
+  static optionsForSelect() {
+    return Object.values(TIMEFRAMES).map(config => ({
+      label: config.label,
+      value: config.value
+    }));
+  }
+
+  static groupedOptionsForSelect() {
+    const result = {};
+    Object.entries(CATEGORIES).forEach(([category, config]) => {
+      result[config.name] = config.timeframes.map(tf => ({
+        label: TIMEFRAMES[tf].label,
+        value: tf
+      }));
+    });
+    return result;
+  }
+
+  // Helpers para React components
+  static getTimeframeLabel(timeframe) {
+    const config = this.timeframeConfig(timeframe);
+    return config?.label || timeframe;
+  }
+
+  static getTimeframeDisplayName(timeframe) {
+    const config = this.timeframeConfig(timeframe);
+    return config?.displayName || config?.label || timeframe;
+  }
+
+  static getCategoryDisplayName(category) {
+    return CATEGORIES[category]?.name || category;
+  }
+
+  static timeframesWithFormattedCategories() {
+    return Object.values(TIMEFRAMES).map(config => ({
+      ...config,
+      category: this.categoryShortName(config.category)
+    }));
+  }
+
+  static categoryShortName(category) {
+    switch (category) {
+      case 'short_term': return 'short';
+      case 'medium_term': return 'medium';
+      case 'long_term': return 'long';
+      default: return category;
+    }
+  }
+
+  // Async method para obtener configuración del servidor
+  static async fetchConfigFromServer() {
     try {
       const response = await fetch('/api/v1/timeframes/config');
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          // Actualizar configuración local con datos del servidor
-          Object.assign(TIMEFRAME_CONFIG, data.timeframes);
-          Object.assign(MULTI_TEMPORAL_SETS, data.multi_temporal_sets);
-          Object.assign(CATEGORIES, data.categories);
-          return true;
-        }
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      if (data.success) {
+        return data.data;
+      } else {
+        throw new Error('Server returned error response');
       }
     } catch (error) {
-      console.warn('Failed to load timeframes config from server:', error);
+      console.error('Failed to fetch timeframe config from server:', error);
+      // Fallback a configuración local
+      return this.config();
     }
-    return false;
-  }
-
-  // Función para validar timeframe en el servidor
-  static async validateTimeframe(timeframe) {
-    try {
-      const response = await fetch(`/api/v1/timeframes/validate?timeframe=${encodeURIComponent(timeframe)}`);
-      if (response.ok) {
-        const data = await response.json();
-        return data.success && data.valid;
-      }
-    } catch (error) {
-      console.warn('Failed to validate timeframe:', error);
-    }
-    return this.isValid(timeframe); // Fallback a validación local
   }
 }
 
-// Exportar configuración por defecto
-export const DEFAULT_TIMEFRAME = '1h';
-export const DEFAULT_MULTI_TEMPORAL_SET = 'complete';
+export {
+  TIMEFRAMES,
+  CATEGORIES,
+  MULTI_TEMPORAL_SETS,
+  DEFAULT_TIMEFRAME,
+  TimeframeService
+};
 
-// Función para inicializar la configuración
-export async function initializeTimeframes() {
-  // Intentar cargar configuración desde el servidor
-  const loaded = await TimeframeHelper.loadFromServer();
-  if (loaded) {
-    console.log('Timeframes configuration loaded from server');
-  } else {
-    console.log('Using local timeframes configuration');
-  }
-}
-
-// Auto-inicializar cuando se importa el módulo
-if (typeof window !== 'undefined') {
-  initializeTimeframes();
-} 
+export default TimeframeService;
