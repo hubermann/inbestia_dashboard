@@ -46,6 +46,35 @@ const AssetAnalysis = ({ initialData }) => {
   const [timeframe, setTimeframe] = useState(DEFAULT_TIMEFRAME);
   const [analysisData, setAnalysisData] = useState(null);
   const [indicatorsData, setIndicatorsData] = useState(null);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [apiStatus, setApiStatus] = useState(null);
+
+  // Verificar el estado del API al cargar el componente
+  useEffect(() => {
+    checkApiStatus();
+  }, []);
+
+  const checkApiStatus = async () => {
+    try {
+      const response = await fetch('/api/v1/info');
+      const apiInfo = await response.json();
+      
+      console.log('API Status:', apiInfo);
+      
+      // Determinar si estamos en modo demo
+      const isDemo = apiInfo.data_mode === 'mock' || 
+                    apiInfo.status === 'offline' || 
+                    apiInfo.error;
+      
+      setIsDemoMode(isDemo);
+      setApiStatus(apiInfo);
+      
+      console.log('Demo mode:', isDemo);
+    } catch (error) {
+      console.error('Error checking API status:', error);
+      setIsDemoMode(true); // Si no podemos conectar, asumir demo mode
+    }
+  };
 
   // Featured assets columns
   const featuredColumns = [
@@ -195,6 +224,13 @@ const AssetAnalysis = ({ initialData }) => {
         });
         
         console.log('Indicators loaded successfully:', Object.keys(indicators));
+        
+        // Actualizar estado demo basado en la fuente de datos
+        if (result.source === 'fallback') {
+          setIsDemoMode(true);
+        } else if (result.source === 'api') {
+          setIsDemoMode(false);
+        }
         
         // Mostrar mensaje informativo sobre la fuente de datos
         if (result.source === 'fallback') {
@@ -954,16 +990,31 @@ const AssetAnalysis = ({ initialData }) => {
 
   return (
     <div className="asset-analysis-content">
-      {/* Banner informativo */}
-      <Alert
-        message="Modo de Demostración"
-        description="Los datos mostrados son simulados para propósitos de demostración. En producción se conectaría con fuentes de datos reales."
-        type="info"
-        showIcon
-        closable
-        style={{ marginBottom: 24 }}
-        icon={<InfoCircleOutlined />}
-      />
+      {/* Banner informativo - Solo se muestra en modo demo */}
+      {isDemoMode && (
+        <Alert
+          message="Modo de Demostración"
+          description="Los datos mostrados son simulados para propósitos de demostración. En producción se conectaría con fuentes de datos reales."
+          type="info"
+          showIcon
+          closable
+          style={{ marginBottom: 24 }}
+          icon={<InfoCircleOutlined />}
+        />
+      )}
+      
+      {/* Banner de modo real - Solo se muestra cuando no está en demo */}
+      {!isDemoMode && apiStatus && (
+        <Alert
+          message="Modo de Producción"
+          description="Conectado a fuentes de datos reales. Los análisis y indicadores provienen del API de inBestia."
+          type="success"
+          showIcon
+          closable
+          style={{ marginBottom: 24 }}
+          icon={<InfoCircleOutlined />}
+        />
+      )}
       
       {/* Formulario de Búsqueda */}
       <Card title="Análisis de Activos" style={{ marginBottom: 24 }}>
