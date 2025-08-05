@@ -543,7 +543,1337 @@ const AssetAnalysis = ({ initialData }) => {
     );
   };
   
-  // Función para mostrar todos los indicadores disponibles
+  // Función para renderizar cards de indicadores faltantes
+  const renderIndicatorCards = () => {
+    const indicators = indicatorsData?.indicators || indicatorsData;
+    const availableIndicators = Object.keys(indicators || {});
+    
+    if (availableIndicators.length === 0) {
+      return null;
+    }
+    
+    // Definir los iconos y títulos para cada indicador
+    const indicatorConfig = {
+      macd: { icon: '📊', title: 'MACD - Moving Average Convergence Divergence' },
+      rsi: { icon: '📈', title: 'RSI - Relative Strength Index' },
+      bollinger: { icon: '📉', title: 'Bandas de Bollinger' },
+      adx: { icon: '🎯', title: 'ADX - Average Directional Index' },
+      stochastic: { icon: '🔄', title: 'Estocástico' },
+      atr: { icon: '📏', title: 'ATR - Average True Range' },
+      obv: { icon: '💰', title: 'OBV - On Balance Volume' },
+      cci: { icon: '📊', title: 'CCI - Commodity Channel Index' },
+      acc_dist: { icon: '📊', title: 'Accumulation/Distribution' },
+      ema: { icon: '📈', title: 'EMA - Exponential Moving Average' },
+      sma: { icon: '📈', title: 'SMA - Simple Moving Average' }
+    };
+    
+    return availableIndicators.map(indicator => {
+      const config = indicatorConfig[indicator] || { icon: '📊', title: indicator.toUpperCase() };
+      const isImplemented = indicator === 'adx' || indicator === 'rsi' || indicator === 'macd' || indicator === 'bollinger' || indicator === 'stochastic' || indicator === 'atr' || indicator === 'sma' || indicator === 'ema';
+      
+      return (
+        <Card 
+          key={indicator}
+          title={
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <span style={{ marginRight: 8, fontSize: '18px' }}>{config.icon}</span>
+              <span>{config.title}</span>
+            </div>
+          }
+          size="small"
+          style={{ marginBottom: 16 }}
+          extra={
+            <Tag color={isImplemented ? 'green' : 'default'}>
+              {isImplemented ? 'Implementado' : 'Próximamente'}
+            </Tag>
+          }
+        >
+          {isImplemented ? (
+            // Para indicadores implementados, mostrar el contenido específico
+            indicator === 'adx' ? (
+              <div>
+                <Row gutter={16}>
+                  <Col span={8}>
+                    <Statistic
+                      title="ADX"
+                      value={indicators.adx?.adx?.[indicators.adx.adx.length - 1]?.toFixed(2) || '0.00'}
+                      valueStyle={{ color: '#1677ff', fontSize: '20px' }}
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <Statistic
+                      title="+DI"
+                      value={indicators.adx?.plus_di?.[indicators.adx.plus_di.length - 1]?.toFixed(2) || '0.00'}
+                      valueStyle={{ color: '#52c41a', fontSize: '16px' }}
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <Statistic
+                      title="-DI"
+                      value={indicators.adx?.minus_di?.[indicators.adx.minus_di.length - 1]?.toFixed(2) || '0.00'}
+                      valueStyle={{ color: '#ff4d4f', fontSize: '16px' }}
+                    />
+                  </Col>
+                </Row>
+              </div>
+            ) : 
+            indicator === 'rsi' ? (
+              <div>
+                <Row gutter={16} align="middle">
+                  <Col xs={24} sm={8}>
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ 
+                        fontSize: '32px', 
+                        fontWeight: 'bold', 
+                        color: '#1677ff',
+                        marginBottom: 4
+                      }}>
+                        {indicators.rsi?.[indicators.rsi.length - 1]?.toFixed(2) || '0.00'}
+                      </div>
+                      <div style={{ color: '#666', fontSize: '12px' }}>Valor actual</div>
+                    </div>
+                  </Col>
+                  <Col xs={24} sm={16}>
+                    <div style={{ fontSize: '12px', color: '#999' }}>
+                      El RSI mide la velocidad y magnitud de los cambios de precio.
+                    </div>
+                  </Col>
+                </Row>
+              </div>
+            ) : 
+            indicator === 'macd' ? (
+              <div>
+                {(() => {
+                  const macdData = indicators.macd;
+                  if (!macdData) return <div>No hay datos de MACD disponibles</div>;
+                  
+                  const currentMACD = macdData.macd_line?.[macdData.macd_line.length - 1] || 0;
+                  const currentSignal = macdData.signal_line?.[macdData.signal_line.length - 1] || 0;
+                  const currentHistogram = macdData.histogram?.[macdData.histogram.length - 1] || 0;
+                  
+                  // Determinar señal
+                  let signal = 'neutral';
+                  let signalColor = '#1677ff';
+                  let signalText = 'Neutral';
+                  
+                  if (currentMACD > currentSignal && currentHistogram > 0) {
+                    signal = 'bullish';
+                    signalColor = '#52c41a';
+                    signalText = 'Compra';
+                  } else if (currentMACD < currentSignal && currentHistogram < 0) {
+                    signal = 'bearish';
+                    signalColor = '#ff4d4f';
+                    signalText = 'Venta';
+                  }
+                  
+                  return (
+                    <Row gutter={16}>
+                      <Col xs={24} sm={8}>
+                        <Statistic
+                          title="MACD Line"
+                          value={currentMACD.toFixed(4)}
+                          valueStyle={{ 
+                            color: currentMACD > 0 ? '#52c41a' : '#ff4d4f',
+                            fontSize: '16px'
+                          }}
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic
+                          title="Signal Line"
+                          value={currentSignal.toFixed(4)}
+                          valueStyle={{ 
+                            color: currentSignal > 0 ? '#52c41a' : '#ff4d4f',
+                            fontSize: '16px'
+                          }}
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic
+                          title="Histogram"
+                          value={currentHistogram.toFixed(4)}
+                          valueStyle={{ 
+                            color: currentHistogram > 0 ? '#52c41a' : '#ff4d4f',
+                            fontSize: '16px'
+                          }}
+                        />
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 16 }}>
+                        <div style={{ 
+                          textAlign: 'center',
+                          padding: '12px',
+                          background: signalColor === '#52c41a' ? '#f6ffed' : 
+                                     signalColor === '#ff4d4f' ? '#fff2f0' : '#f0f9ff',
+                          border: `1px solid ${signalColor}`,
+                          borderRadius: '8px'
+                        }}>
+                          <div style={{ 
+                            fontSize: '18px', 
+                            fontWeight: 'bold',
+                            color: signalColor,
+                            marginBottom: 4
+                          }}>
+                            Señal: {signalText}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#666' }}>
+                            {signal === 'bullish' ? 'MACD por encima de Signal Line' :
+                             signal === 'bearish' ? 'MACD por debajo de Signal Line' :
+                             'MACD y Signal Line se cruzan'}
+                          </div>
+                        </div>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ fontSize: '12px', color: '#999' }}>
+                          MACD mide la diferencia entre dos medias móviles exponenciales. 
+                          Cuando MACD cruza por encima de Signal Line es señal de compra, 
+                          cuando cruza por debajo es señal de venta.
+                        </div>
+                      </Col>
+                    </Row>
+                  );
+                })()}
+              </div>
+            ) : 
+            indicator === 'bollinger' ? (
+              <div>
+                {(() => {
+                  const bollingerData = indicators.bollinger;
+                  if (!bollingerData) return <div>No hay datos de Bandas de Bollinger disponibles</div>;
+                  
+                  const currentUpper = bollingerData.upper?.[bollingerData.upper.length - 1] || 0;
+                  const currentMiddle = bollingerData.middle?.[bollingerData.middle.length - 1] || 0;
+                  const currentLower = bollingerData.lower?.[bollingerData.lower.length - 1] || 0;
+                  
+                  // Calcular el ancho de las bandas
+                  const bandwidth = ((currentUpper - currentLower) / currentMiddle * 100).toFixed(2);
+                  
+                  // Determinar posición relativa (para simular precio actual)
+                  // Usamos el valor medio como referencia del precio actual
+                  const pricePosition = ((currentMiddle - currentLower) / (currentUpper - currentLower) * 100).toFixed(1);
+                  
+                  // Determinar señal
+                  let signal = 'neutral';
+                  let signalColor = '#1677ff';
+                  let signalText = 'Neutral';
+                  let signalDescription = 'Precio en el medio de las bandas';
+                  
+                  if (currentMiddle >= currentUpper * 0.98) {
+                    signal = 'overbought';
+                    signalColor = '#ff4d4f';
+                    signalText = 'Sobrecomprado';
+                    signalDescription = 'Precio cerca de la banda superior';
+                  } else if (currentMiddle <= currentLower * 1.02) {
+                    signal = 'oversold';
+                    signalColor = '#52c41a';
+                    signalText = 'Sobreventa';
+                    signalDescription = 'Precio cerca de la banda inferior';
+                  }
+                  
+                  return (
+                    <Row gutter={16}>
+                      <Col xs={24} sm={8}>
+                        <Statistic
+                          title="Banda Superior"
+                          value={currentUpper.toFixed(2)}
+                          valueStyle={{ 
+                            color: '#ff4d4f',
+                            fontSize: '16px'
+                          }}
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic
+                          title="Banda Media"
+                          value={currentMiddle.toFixed(2)}
+                          valueStyle={{ 
+                            color: '#1677ff',
+                            fontSize: '16px'
+                          }}
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic
+                          title="Banda Inferior"
+                          value={currentLower.toFixed(2)}
+                          valueStyle={{ 
+                            color: '#52c41a',
+                            fontSize: '16px'
+                          }}
+                        />
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 16 }}>
+                        <Row gutter={16}>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center',
+                              padding: '12px',
+                              background: '#f0f9ff',
+                              border: '1px solid #1677ff',
+                              borderRadius: '8px'
+                            }}>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: 'bold',
+                                color: '#1677ff',
+                                marginBottom: 4
+                              }}>
+                                Ancho de Bandas: {bandwidth}%
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#666' }}>
+                                {parseFloat(bandwidth) > 5 ? 'Alta volatilidad' : 'Baja volatilidad'}
+                              </div>
+                            </div>
+                          </Col>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center',
+                              padding: '12px',
+                              background: signalColor === '#52c41a' ? '#f6ffed' : 
+                                         signalColor === '#ff4d4f' ? '#fff2f0' : '#f0f9ff',
+                              border: `1px solid ${signalColor}`,
+                              borderRadius: '8px'
+                            }}>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: 'bold',
+                                color: signalColor,
+                                marginBottom: 4
+                              }}>
+                                Señal: {signalText}
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#666' }}>
+                                {signalDescription}
+                              </div>
+                            </div>
+                          </Col>
+                        </Row>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ 
+                          background: '#fafafa',
+                          padding: '12px',
+                          borderRadius: '8px',
+                          border: '1px solid #d9d9d9'
+                        }}>
+                          <div style={{ fontSize: '12px', color: '#666', marginBottom: 8 }}>
+                            <strong>Visualización de Bandas:</strong>
+                          </div>
+                          <div style={{ 
+                            position: 'relative',
+                            height: '60px',
+                            background: 'linear-gradient(to bottom, #ff4d4f 0%, #1677ff 50%, #52c41a 100%)',
+                            borderRadius: '4px',
+                            border: '1px solid #d9d9d9'
+                          }}>
+                            <div style={{
+                              position: 'absolute',
+                              left: `${pricePosition}%`,
+                              top: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              width: '8px',
+                              height: '8px',
+                              background: '#fff',
+                              border: '2px solid #000',
+                              borderRadius: '50%',
+                              zIndex: 2
+                            }} />
+                            <div style={{
+                              position: 'absolute',
+                              left: '0',
+                              right: '0',
+                              top: '33%',
+                              height: '1px',
+                              background: '#fff',
+                              opacity: 0.7
+                            }} />
+                            <div style={{
+                              position: 'absolute',
+                              left: '0',
+                              right: '0',
+                              top: '66%',
+                              height: '1px',
+                              background: '#fff',
+                              opacity: 0.7
+                            }} />
+                          </div>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            fontSize: '10px', 
+                            color: '#666',
+                            marginTop: 4
+                          }}>
+                            <span>Superior</span>
+                            <span>Media</span>
+                            <span>Inferior</span>
+                          </div>
+                        </div>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ fontSize: '12px', color: '#999' }}>
+                          Las Bandas de Bollinger miden la volatilidad del precio. Cuando las bandas se estrechan, 
+                          indica baja volatilidad y posible breakout. Cuando se expanden, indica alta volatilidad.
+                        </div>
+                      </Col>
+                    </Row>
+                  );
+                })()}
+              </div>
+            ) : 
+            indicator === 'stochastic' ? (
+              <div>
+                {(() => {
+                  const stochasticData = indicators.stochastic;
+                  if (!stochasticData) return <div>No hay datos de Estocástico disponibles</div>;
+                  
+                  const currentK = stochasticData.k?.[stochasticData.k.length - 1] || 0;
+                  const currentD = stochasticData.d?.[stochasticData.d.length - 1] || 0;
+                  
+                  // Determinar señal
+                  let signal = 'neutral';
+                  let signalColor = '#1677ff';
+                  let signalText = 'Neutral';
+                  let signalDescription = 'Valores en rango normal';
+                  
+                  if (currentK >= 80 && currentD >= 80) {
+                    signal = 'overbought';
+                    signalColor = '#ff4d4f';
+                    signalText = 'Sobrecomprado';
+                    signalDescription = 'Ambas líneas por encima de 80';
+                  } else if (currentK <= 20 && currentD <= 20) {
+                    signal = 'oversold';
+                    signalColor = '#52c41a';
+                    signalText = 'Sobreventa';
+                    signalDescription = 'Ambas líneas por debajo de 20';
+                  } else if (currentK > currentD && currentK > 50) {
+                    signal = 'bullish';
+                    signalColor = '#52c41a';
+                    signalText = 'Tendencia Alcista';
+                    signalDescription = 'Línea %K por encima de %D';
+                  } else if (currentK < currentD && currentK < 50) {
+                    signal = 'bearish';
+                    signalColor = '#ff4d4f';
+                    signalText = 'Tendencia Bajista';
+                    signalDescription = 'Línea %K por debajo de %D';
+                  }
+                  
+                  // Calcular divergencia
+                  const kTrend = stochasticData.k?.[stochasticData.k.length - 1] > stochasticData.k?.[stochasticData.k.length - 2];
+                  const dTrend = stochasticData.d?.[stochasticData.d.length - 1] > stochasticData.d?.[stochasticData.d.length - 2];
+                  
+                  return (
+                    <Row gutter={16}>
+                      <Col xs={24} sm={12}>
+                        <Statistic
+                          title="%K (Línea Principal)"
+                          value={currentK.toFixed(2)}
+                          valueStyle={{ 
+                            color: currentK > 80 ? '#ff4d4f' : currentK < 20 ? '#52c41a' : '#1677ff',
+                            fontSize: '18px'
+                          }}
+                        />
+                      </Col>
+                      <Col xs={24} sm={12}>
+                        <Statistic
+                          title="%D (Línea de Señal)"
+                          value={currentD.toFixed(2)}
+                          valueStyle={{ 
+                            color: currentD > 80 ? '#ff4d4f' : currentD < 20 ? '#52c41a' : '#1677ff',
+                            fontSize: '18px'
+                          }}
+                        />
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 16 }}>
+                        <div style={{ 
+                          textAlign: 'center',
+                          padding: '12px',
+                          background: signalColor === '#52c41a' ? '#f6ffed' : 
+                                     signalColor === '#ff4d4f' ? '#fff2f0' : '#f0f9ff',
+                          border: `1px solid ${signalColor}`,
+                          borderRadius: '8px'
+                        }}>
+                          <div style={{ 
+                            fontSize: '18px', 
+                            fontWeight: 'bold',
+                            color: signalColor,
+                            marginBottom: 4
+                          }}>
+                            Señal: {signalText}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#666' }}>
+                            {signalDescription}
+                          </div>
+                        </div>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <Row gutter={16}>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center',
+                              padding: '12px',
+                              background: '#fafafa',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '8px'
+                            }}>
+                              <div style={{ 
+                                fontSize: '14px', 
+                                fontWeight: 'bold',
+                                color: '#666',
+                                marginBottom: 4
+                              }}>
+                                Zonas de Trading
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#999' }}>
+                                <div style={{ color: '#ff4d4f' }}>80-100: Sobrecompra</div>
+                                <div style={{ color: '#1677ff' }}>20-80: Neutral</div>
+                                <div style={{ color: '#52c41a' }}>0-20: Sobreventa</div>
+                              </div>
+                            </div>
+                          </Col>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center',
+                              padding: '12px',
+                              background: '#fafafa',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '8px'
+                            }}>
+                              <div style={{ 
+                                fontSize: '14px', 
+                                fontWeight: 'bold',
+                                color: '#666',
+                                marginBottom: 4
+                              }}>
+                                Divergencia
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#999' }}>
+                                <div>%K: {kTrend ? '↗️ Subiendo' : '↘️ Bajando'}</div>
+                                <div>%D: {dTrend ? '↗️ Subiendo' : '↘️ Bajando'}</div>
+                              </div>
+                            </div>
+                          </Col>
+                        </Row>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ 
+                          background: '#fafafa',
+                          padding: '12px',
+                          borderRadius: '8px',
+                          border: '1px solid #d9d9d9'
+                        }}>
+                          <div style={{ fontSize: '12px', color: '#666', marginBottom: 8 }}>
+                            <strong>Visualización de Niveles:</strong>
+                          </div>
+                          <div style={{ 
+                            position: 'relative',
+                            height: '80px',
+                            background: 'linear-gradient(to bottom, #ff4d4f 0%, #1677ff 50%, #52c41a 100%)',
+                            borderRadius: '4px',
+                            border: '1px solid #d9d9d9'
+                          }}>
+                            {/* Línea %K */}
+                            <div style={{
+                              position: 'absolute',
+                              left: '20%',
+                              top: `${100 - currentK}%`,
+                              width: '60%',
+                              height: '2px',
+                              background: '#fff',
+                              border: '1px solid #000',
+                              zIndex: 2
+                            }} />
+                            {/* Línea %D */}
+                            <div style={{
+                              position: 'absolute',
+                              left: '20%',
+                              top: `${100 - currentD}%`,
+                              width: '60%',
+                              height: '2px',
+                              background: '#ffd700',
+                              border: '1px solid #000',
+                              zIndex: 2
+                            }} />
+                            {/* Marcadores de nivel */}
+                            <div style={{
+                              position: 'absolute',
+                              left: '0',
+                              right: '0',
+                              top: '20%',
+                              height: '1px',
+                              background: '#fff',
+                              opacity: 0.7
+                            }} />
+                            <div style={{
+                              position: 'absolute',
+                              left: '0',
+                              right: '0',
+                              top: '80%',
+                              height: '1px',
+                              background: '#fff',
+                              opacity: 0.7
+                            }} />
+                          </div>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            fontSize: '10px', 
+                            color: '#666',
+                            marginTop: 4
+                          }}>
+                            <span>100</span>
+                            <span style={{ color: '#fff' }}>%K</span>
+                            <span style={{ color: '#ffd700' }}>%D</span>
+                            <span>0</span>
+                          </div>
+                        </div>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ fontSize: '12px', color: '#999' }}>
+                          El Estocástico mide la posición del precio de cierre en relación al rango de precios. 
+                          Valores por encima de 80 indican sobrecompra, por debajo de 20 sobreventa. 
+                          El cruce de %K y %D genera señales de trading.
+                        </div>
+                      </Col>
+                    </Row>
+                  );
+                })()}
+              </div>
+            ) : 
+            indicator === 'atr' ? (
+              <div>
+                {(() => {
+                  const atrData = indicators.atr;
+                  if (!atrData) return <div>No hay datos de ATR disponibles</div>;
+                  
+                  const currentATR = atrData[atrData.length - 1] || 0;
+                  const previousATR = atrData[atrData.length - 2] || currentATR;
+                  const atrChange = ((currentATR - previousATR) / previousATR * 100).toFixed(2);
+                  const atrChangeAbs = Math.abs(atrChange);
+                  
+                  // Calcular estadísticas
+                  const maxATR = Math.max(...atrData);
+                  const minATR = Math.min(...atrData);
+                  const avgATR = (atrData.reduce((sum, val) => sum + val, 0) / atrData.length).toFixed(2);
+                  
+                  // Determinar nivel de volatilidad
+                  let volatilityLevel = 'baja';
+                  let volatilityColor = '#52c41a';
+                  let volatilityDescription = 'Mercado estable';
+                  
+                  if (currentATR > 5) {
+                    volatilityLevel = 'muy alta';
+                    volatilityColor = '#ff4d4f';
+                    volatilityDescription = 'Mercado muy volátil';
+                  } else if (currentATR > 3) {
+                    volatilityLevel = 'alta';
+                    volatilityColor = '#fa8c16';
+                    volatilityDescription = 'Mercado volátil';
+                  } else if (currentATR > 2) {
+                    volatilityLevel = 'moderada';
+                    volatilityColor = '#faad14';
+                    volatilityDescription = 'Volatilidad moderada';
+                  }
+                  
+                  // Determinar tendencia del ATR
+                  let atrTrend = 'estable';
+                  let trendColor = '#1677ff';
+                  let trendIcon = '➡️';
+                  
+                  if (atrChange > 5) {
+                    atrTrend = 'aumentando';
+                    trendColor = '#ff4d4f';
+                    trendIcon = '📈';
+                  } else if (atrChange < -5) {
+                    atrTrend = 'disminuyendo';
+                    trendColor = '#52c41a';
+                    trendIcon = '📉';
+                  }
+                  
+                  return (
+                    <Row gutter={16}>
+                      <Col xs={24} sm={8}>
+                        <Statistic
+                          title="ATR Actual"
+                          value={currentATR.toFixed(2)}
+                          valueStyle={{ 
+                            color: volatilityColor,
+                            fontSize: '20px'
+                          }}
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic
+                          title="Cambio %"
+                          value={`${atrChange > 0 ? '+' : ''}${atrChange}%`}
+                          valueStyle={{ 
+                            color: atrChange > 0 ? '#ff4d4f' : atrChange < 0 ? '#52c41a' : '#1677ff',
+                            fontSize: '16px'
+                          }}
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic
+                          title="Promedio"
+                          value={avgATR}
+                          valueStyle={{ 
+                            color: '#1677ff',
+                            fontSize: '16px'
+                          }}
+                        />
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 16 }}>
+                        <Row gutter={16}>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center',
+                              padding: '12px',
+                              background: volatilityColor === '#52c41a' ? '#f6ffed' : 
+                                         volatilityColor === '#ff4d4f' ? '#fff2f0' : 
+                                         volatilityColor === '#fa8c16' ? '#fff7e6' : '#fffbe6',
+                              border: `1px solid ${volatilityColor}`,
+                              borderRadius: '8px'
+                            }}>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: 'bold',
+                                color: volatilityColor,
+                                marginBottom: 4
+                              }}>
+                                Volatilidad: {volatilityLevel.toUpperCase()}
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#666' }}>
+                                {volatilityDescription}
+                              </div>
+                            </div>
+                          </Col>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center',
+                              padding: '12px',
+                              background: trendColor === '#52c41a' ? '#f6ffed' : 
+                                         trendColor === '#ff4d4f' ? '#fff2f0' : '#f0f9ff',
+                              border: `1px solid ${trendColor}`,
+                              borderRadius: '8px'
+                            }}>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: 'bold',
+                                color: trendColor,
+                                marginBottom: 4
+                              }}>
+                                {trendIcon} ATR {atrTrend}
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#666' }}>
+                                {atrChangeAbs > 5 ? 'Cambio significativo' : 'Cambio mínimo'}
+                              </div>
+                            </div>
+                          </Col>
+                        </Row>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <Row gutter={16}>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center',
+                              padding: '12px',
+                              background: '#fafafa',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '8px'
+                            }}>
+                              <div style={{ 
+                                fontSize: '14px', 
+                                fontWeight: 'bold',
+                                color: '#666',
+                                marginBottom: 4
+                              }}>
+                                Rango ATR
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#999' }}>
+                                <div>Máximo: {maxATR.toFixed(2)}</div>
+                                <div>Mínimo: {minATR.toFixed(2)}</div>
+                              </div>
+                            </div>
+                          </Col>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center',
+                              padding: '12px',
+                              background: '#fafafa',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '8px'
+                            }}>
+                              <div style={{ 
+                                fontSize: '14px', 
+                                fontWeight: 'bold',
+                                color: '#666',
+                                marginBottom: 4
+                              }}>
+                                Interpretación
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#999' }}>
+                                <div>ATR alto = Mayor volatilidad</div>
+                                <div>ATR bajo = Menor volatilidad</div>
+                              </div>
+                            </div>
+                          </Col>
+                        </Row>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ 
+                          background: '#fafafa',
+                          padding: '12px',
+                          borderRadius: '8px',
+                          border: '1px solid #d9d9d9'
+                        }}>
+                          <div style={{ fontSize: '12px', color: '#666', marginBottom: 8 }}>
+                            <strong>Visualización de Volatilidad:</strong>
+                          </div>
+                          <div style={{ 
+                            position: 'relative',
+                            height: '60px',
+                            background: 'linear-gradient(to right, #52c41a 0%, #faad14 50%, #ff4d4f 100%)',
+                            borderRadius: '4px',
+                            border: '1px solid #d9d9d9'
+                          }}>
+                            <div style={{
+                              position: 'absolute',
+                              left: `${Math.min((currentATR / 6) * 100, 100)}%`,
+                              top: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              width: '8px',
+                              height: '8px',
+                              background: '#fff',
+                              border: '2px solid #000',
+                              borderRadius: '50%',
+                              zIndex: 2
+                            }} />
+                            <div style={{
+                              position: 'absolute',
+                              left: '0',
+                              right: '0',
+                              top: '50%',
+                              height: '1px',
+                              background: '#fff',
+                              opacity: 0.7
+                            }} />
+                          </div>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            fontSize: '10px', 
+                            color: '#666',
+                            marginTop: 4
+                          }}>
+                            <span>Baja</span>
+                            <span>Moderada</span>
+                            <span>Alta</span>
+                          </div>
+                        </div>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ fontSize: '12px', color: '#999' }}>
+                          El ATR (Average True Range) mide la volatilidad del mercado. Un ATR alto indica mayor volatilidad 
+                          y posibles oportunidades de trading, mientras que un ATR bajo sugiere un mercado más estable.
+                        </div>
+                      </Col>
+                    </Row>
+                  );
+                })()}
+              </div>
+            ) : 
+            indicator === 'sma' ? (
+              <div>
+                {(() => {
+                  const smaData = indicators.sma;
+                  if (!smaData) return <div>No hay datos de SMA disponibles</div>;
+                  
+                  // Obtener diferentes períodos de SMA si están disponibles
+                  const sma20 = smaData.sma20?.[smaData.sma20.length - 1] || smaData[smaData.length - 1] || 0;
+                  const sma50 = smaData.sma50?.[smaData.sma50.length - 1] || 0;
+                  const sma200 = smaData.sma200?.[smaData.sma200.length - 1] || 0;
+                  
+                  // Calcular tendencia basada en SMA
+                  let trend = 'neutral';
+                  let trendColor = '#1677ff';
+                  let trendText = 'Lateral';
+                  let trendDescription = 'Mercado sin tendencia clara';
+                  
+                  if (sma20 > sma50 && sma50 > sma200) {
+                    trend = 'bullish';
+                    trendColor = '#52c41a';
+                    trendText = 'Alcista';
+                    trendDescription = 'Tendencia alcista fuerte';
+                  } else if (sma20 < sma50 && sma50 < sma200) {
+                    trend = 'bearish';
+                    trendColor = '#ff4d4f';
+                    trendText = 'Bajista';
+                    trendDescription = 'Tendencia bajista fuerte';
+                  } else if (sma20 > sma50) {
+                    trend = 'weak_bullish';
+                    trendColor = '#faad14';
+                    trendText = 'Débil Alcista';
+                    trendDescription = 'Tendencia alcista débil';
+                  } else if (sma20 < sma50) {
+                    trend = 'weak_bearish';
+                    trendColor = '#fa8c16';
+                    trendText = 'Débil Bajista';
+                    trendDescription = 'Tendencia bajista débil';
+                  }
+                  
+                  // Calcular distancia entre SMAs
+                  const sma20_50_distance = sma50 > 0 ? ((sma20 - sma50) / sma50 * 100).toFixed(2) : 0;
+                  const sma50_200_distance = sma200 > 0 ? ((sma50 - sma200) / sma200 * 100).toFixed(2) : 0;
+                  
+                  return (
+                    <Row gutter={16}>
+                      <Col xs={24} sm={8}>
+                        <Statistic 
+                          title="SMA 20" 
+                          value={sma20.toFixed(2)} 
+                          valueStyle={{ color: '#1677ff', fontSize: '18px' }} 
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic 
+                          title="SMA 50" 
+                          value={sma50.toFixed(2)} 
+                          valueStyle={{ color: '#52c41a', fontSize: '16px' }} 
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic 
+                          title="SMA 200" 
+                          value={sma200.toFixed(2)} 
+                          valueStyle={{ color: '#faad14', fontSize: '16px' }} 
+                        />
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 16 }}>
+                        <div style={{ 
+                          textAlign: 'center', 
+                          padding: '12px', 
+                          background: trendColor === '#52c41a' ? '#f6ffed' : 
+                                     trendColor === '#ff4d4f' ? '#fff2f0' : 
+                                     trendColor === '#faad14' ? '#fffbe6' : 
+                                     trendColor === '#fa8c16' ? '#fff7e6' : '#f0f9ff', 
+                          border: `1px solid ${trendColor}`, 
+                          borderRadius: '8px' 
+                        }}>
+                          <div style={{ fontSize: '18px', fontWeight: 'bold', color: trendColor, marginBottom: 4 }}>
+                            Tendencia: {trendText}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#666' }}>
+                            {trendDescription}
+                          </div>
+                        </div>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <Row gutter={16}>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center', 
+                              padding: '12px', 
+                              background: '#fafafa', 
+                              border: '1px solid #d9d9d9', 
+                              borderRadius: '8px' 
+                            }}>
+                              <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#666', marginBottom: 4 }}>
+                                Distancia SMA 20-50
+                              </div>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: 'bold', 
+                                color: parseFloat(sma20_50_distance) > 0 ? '#52c41a' : '#ff4d4f' 
+                              }}>
+                                {sma20_50_distance > 0 ? '+' : ''}{sma20_50_distance}%
+                              </div>
+                            </div>
+                          </Col>
+                          <Col xs={24} sm={12}>
+                            <div style={{ 
+                              textAlign: 'center', 
+                              padding: '12px', 
+                              background: '#fafafa', 
+                              border: '1px solid #d9d9d9', 
+                              borderRadius: '8px' 
+                            }}>
+                              <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#666', marginBottom: 4 }}>
+                                Distancia SMA 50-200
+                              </div>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: 'bold', 
+                                color: parseFloat(sma50_200_distance) > 0 ? '#52c41a' : '#ff4d4f' 
+                              }}>
+                                {sma50_200_distance > 0 ? '+' : ''}{sma50_200_distance}%
+                              </div>
+                            </div>
+                          </Col>
+                        </Row>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ 
+                          position: 'relative', 
+                          height: '80px', 
+                          background: 'linear-gradient(to bottom, #ff4d4f 0%, #faad14 50%, #52c41a 100%)', 
+                          borderRadius: '4px', 
+                          border: '1px solid #d9d9d9' 
+                        }}>
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '20%', 
+                            top: `${100 - (sma20 / (sma200 || 1) * 100)}%`, 
+                            width: '60%', 
+                            height: '2px', 
+                            background: '#1677ff', 
+                            border: '1px solid #000', 
+                            zIndex: 2 
+                          }} />
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '20%', 
+                            top: `${100 - (sma50 / (sma200 || 1) * 100)}%`, 
+                            width: '60%', 
+                            height: '2px', 
+                            background: '#52c41a', 
+                            border: '1px solid #000', 
+                            zIndex: 2 
+                          }} />
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '20%', 
+                            top: `${100 - (sma200 / (sma200 || 1) * 100)}%`, 
+                            width: '60%', 
+                            height: '2px', 
+                            background: '#faad14', 
+                            border: '1px solid #000', 
+                            zIndex: 2 
+                          }} />
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '0', 
+                            right: '0', 
+                            top: '33%', 
+                            height: '1px', 
+                            background: '#fff', 
+                            opacity: 0.7 
+                          }} />
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '0', 
+                            right: '0', 
+                            top: '66%', 
+                            height: '1px', 
+                            background: '#fff', 
+                            opacity: 0.7 
+                          }} />
+                        </div>
+                        <div style={{ 
+                          display: 'flex', 
+                          justifyContent: 'space-between', 
+                          fontSize: '10px', 
+                          color: '#666', 
+                          marginTop: 4 
+                        }}>
+                          <span style={{ color: '#1677ff' }}>SMA 20</span>
+                          <span style={{ color: '#52c41a' }}>SMA 50</span>
+                          <span style={{ color: '#faad14' }}>SMA 200</span>
+                        </div>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ fontSize: '12px', color: '#999' }}>
+                          El SMA (Simple Moving Average) es un indicador de tendencia que suaviza los precios. 
+                          Cuando SMA 20 > SMA 50 > SMA 200, indica tendencia alcista. 
+                          Cuando SMA 20 < SMA 50 < SMA 200, indica tendencia bajista.
+                        </div>
+                      </Col>
+                    </Row>
+                  );
+                })()}
+              </div>
+            ) : 
+            indicator === 'ema' ? (
+              <div>
+                {(() => {
+                  const emaData = indicators.ema;
+                  if (!emaData) return <div>No hay datos de EMA disponibles</div>;
+                  
+                  // Obtener diferentes períodos de EMA si están disponibles
+                  const ema12 = emaData.ema12?.[emaData.ema12.length - 1] || emaData[emaData.length - 1] || 0;
+                  const ema26 = emaData.ema26?.[emaData.ema26.length - 1] || 0;
+                  const ema50 = emaData.ema50?.[emaData.ema50.length - 1] || 0;
+                  
+                  // Calcular tendencia basada en EMA
+                  let trend = 'neutral';
+                  let trendColor = '#1677ff';
+                  let trendText = 'Lateral';
+                  let trendDescription = 'Mercado sin tendencia clara';
+                  
+                  if (ema12 > ema26 && ema26 > ema50) {
+                    trend = 'bullish';
+                    trendColor = '#52c41a';
+                    trendText = 'Alcista';
+                    trendDescription = 'Tendencia alcista fuerte';
+                  } else if (ema12 < ema26 && ema26 < ema50) {
+                    trend = 'bearish';
+                    trendColor = '#ff4d4f';
+                    trendText = 'Bajista';
+                    trendDescription = 'Tendencia bajista fuerte';
+                  } else if (ema12 > ema26) {
+                    trend = 'weak_bullish';
+                    trendColor = '#faad14';
+                    trendText = 'Débil Alcista';
+                    trendDescription = 'Tendencia alcista débil';
+                  } else if (ema12 < ema26) {
+                    trend = 'weak_bearish';
+                    trendColor = '#fa8c16';
+                    trendText = 'Débil Bajista';
+                    trendDescription = 'Tendencia bajista débil';
+                  }
+                  
+                  // Calcular distancia entre EMAs
+                  const ema12_26_distance = ema26 > 0 ? ((ema12 - ema26) / ema26 * 100).toFixed(2) : 0;
+                  const ema26_50_distance = ema50 > 0 ? ((ema26 - ema50) / ema50 * 100).toFixed(2) : 0;
+                  
+                  // Determinar velocidad de cambio (momentum)
+                  const ema12_previous = emaData.ema12?.[emaData.ema12.length - 2] || emaData[emaData.length - 2] || ema12;
+                  const ema12_momentum = ((ema12 - ema12_previous) / ema12_previous * 100).toFixed(2);
+                  
+                  return (
+                    <Row gutter={16}>
+                      <Col xs={24} sm={8}>
+                        <Statistic 
+                          title="EMA 12" 
+                          value={ema12.toFixed(2)} 
+                          valueStyle={{ color: '#1677ff', fontSize: '18px' }} 
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic 
+                          title="EMA 26" 
+                          value={ema26.toFixed(2)} 
+                          valueStyle={{ color: '#52c41a', fontSize: '16px' }} 
+                        />
+                      </Col>
+                      <Col xs={24} sm={8}>
+                        <Statistic 
+                          title="EMA 50" 
+                          value={ema50.toFixed(2)} 
+                          valueStyle={{ color: '#faad14', fontSize: '16px' }} 
+                        />
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 16 }}>
+                        <div style={{ 
+                          textAlign: 'center', 
+                          padding: '12px', 
+                          background: trendColor === '#52c41a' ? '#f6ffed' : 
+                                     trendColor === '#ff4d4f' ? '#fff2f0' : 
+                                     trendColor === '#faad14' ? '#fffbe6' : 
+                                     trendColor === '#fa8c16' ? '#fff7e6' : '#f0f9ff', 
+                          border: `1px solid ${trendColor}`, 
+                          borderRadius: '8px' 
+                        }}>
+                          <div style={{ fontSize: '18px', fontWeight: 'bold', color: trendColor, marginBottom: 4 }}>
+                            Tendencia: {trendText}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#666' }}>
+                            {trendDescription}
+                          </div>
+                        </div>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <Row gutter={16}>
+                          <Col xs={24} sm={8}>
+                            <div style={{ 
+                              textAlign: 'center', 
+                              padding: '12px', 
+                              background: '#fafafa', 
+                              border: '1px solid #d9d9d9', 
+                              borderRadius: '8px' 
+                            }}>
+                              <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#666', marginBottom: 4 }}>
+                                Momentum EMA 12
+                              </div>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: 'bold', 
+                                color: parseFloat(ema12_momentum) > 0 ? '#52c41a' : '#ff4d4f' 
+                              }}>
+                                {ema12_momentum > 0 ? '+' : ''}{ema12_momentum}%
+                              </div>
+                            </div>
+                          </Col>
+                          <Col xs={24} sm={8}>
+                            <div style={{ 
+                              textAlign: 'center', 
+                              padding: '12px', 
+                              background: '#fafafa', 
+                              border: '1px solid #d9d9d9', 
+                              borderRadius: '8px' 
+                            }}>
+                              <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#666', marginBottom: 4 }}>
+                                Distancia EMA 12-26
+                              </div>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: 'bold', 
+                                color: parseFloat(ema12_26_distance) > 0 ? '#52c41a' : '#ff4d4f' 
+                              }}>
+                                {ema12_26_distance > 0 ? '+' : ''}{ema12_26_distance}%
+                              </div>
+                            </div>
+                          </Col>
+                          <Col xs={24} sm={8}>
+                            <div style={{ 
+                              textAlign: 'center', 
+                              padding: '12px', 
+                              background: '#fafafa', 
+                              border: '1px solid #d9d9d9', 
+                              borderRadius: '8px' 
+                            }}>
+                              <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#666', marginBottom: 4 }}>
+                                Distancia EMA 26-50
+                              </div>
+                              <div style={{ 
+                                fontSize: '16px', 
+                                fontWeight: 'bold', 
+                                color: parseFloat(ema26_50_distance) > 0 ? '#52c41a' : '#ff4d4f' 
+                              }}>
+                                {ema26_50_distance > 0 ? '+' : ''}{ema26_50_distance}%
+                              </div>
+                            </div>
+                          </Col>
+                        </Row>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ 
+                          position: 'relative', 
+                          height: '80px', 
+                          background: 'linear-gradient(to bottom, #ff4d4f 0%, #faad14 50%, #52c41a 100%)', 
+                          borderRadius: '4px', 
+                          border: '1px solid #d9d9d9' 
+                        }}>
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '20%', 
+                            top: `${100 - (ema12 / (ema50 || 1) * 100)}%`, 
+                            width: '60%', 
+                            height: '2px', 
+                            background: '#1677ff', 
+                            border: '1px solid #000', 
+                            zIndex: 2 
+                          }} />
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '20%', 
+                            top: `${100 - (ema26 / (ema50 || 1) * 100)}%`, 
+                            width: '60%', 
+                            height: '2px', 
+                            background: '#52c41a', 
+                            border: '1px solid #000', 
+                            zIndex: 2 
+                          }} />
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '20%', 
+                            top: `${100 - (ema50 / (ema50 || 1) * 100)}%`, 
+                            width: '60%', 
+                            height: '2px', 
+                            background: '#faad14', 
+                            border: '1px solid #000', 
+                            zIndex: 2 
+                          }} />
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '0', 
+                            right: '0', 
+                            top: '33%', 
+                            height: '1px', 
+                            background: '#fff', 
+                            opacity: 0.7 
+                          }} />
+                          <div style={{ 
+                            position: 'absolute', 
+                            left: '0', 
+                            right: '0', 
+                            top: '66%', 
+                            height: '1px', 
+                            background: '#fff', 
+                            opacity: 0.7 
+                          }} />
+                        </div>
+                        <div style={{ 
+                          display: 'flex', 
+                          justifyContent: 'space-between', 
+                          fontSize: '10px', 
+                          color: '#666', 
+                          marginTop: 4 
+                        }}>
+                          <span style={{ color: '#1677ff' }}>EMA 12</span>
+                          <span style={{ color: '#52c41a' }}>EMA 26</span>
+                          <span style={{ color: '#faad14' }}>EMA 50</span>
+                        </div>
+                      </Col>
+                      
+                      <Col span={24} style={{ marginTop: 12 }}>
+                        <div style={{ fontSize: '12px', color: '#999' }}>
+                          El EMA (Exponential Moving Average) es un indicador de tendencia que da más peso a los precios recientes. 
+                          Es más sensible que el SMA y responde más rápido a los cambios de precio. 
+                          Cuando EMA 12 > EMA 26 > EMA 50, indica tendencia alcista.
+                        </div>
+                      </Col>
+                    </Row>
+                  );
+                })()}
+              </div>
+            ) : 
+            <div>Contenido del indicador {indicator}</div>
+          ) : (
+            // Para indicadores no implementados, mostrar card vacía
+            <div style={{ 
+              textAlign: 'center', 
+              color: '#999', 
+              padding: '40px 20px',
+              background: '#fafafa',
+              borderRadius: '8px',
+              border: '2px dashed #d9d9d9'
+            }}>
+              <div style={{ fontSize: '48px', marginBottom: 16, opacity: 0.5 }}>
+                {config.icon}
+              </div>
+              <div style={{ fontSize: '16px', marginBottom: 8, color: '#666' }}>
+                Indicador en desarrollo
+              </div>
+              <div style={{ fontSize: '12px', color: '#999' }}>
+                Este indicador estará disponible próximamente
+              </div>
+            </div>
+          )}
+        </Card>
+      );
+    });
+  };
+
+  // Función para mostrar todos los indicadores disponibles (card informativa)
   const renderAvailableIndicatorsCard = () => {
     const indicators = indicatorsData?.indicators || indicatorsData;
     const availableIndicators = Object.keys(indicators || {});
@@ -552,24 +1882,43 @@ const AssetAnalysis = ({ initialData }) => {
       return null;
     }
     
+    const implementedIndicators = ['adx', 'rsi', 'macd', 'bollinger', 'stochastic', 'atr', 'sma', 'ema'];
+    const implementedCount = availableIndicators.filter(ind => implementedIndicators.includes(ind)).length;
+    
     return (
-      <Card title="📊 Indicadores Disponibles" size="small" style={{ marginBottom: 16 }}>
+      <Card title="📊 Resumen de Indicadores" size="small" style={{ marginBottom: 16 }}>
         <div style={{ marginBottom: 12 }}>
-          <Text strong>Indicadores recibidos de la API:</Text>
+          <Text strong>Estado de implementación:</Text>
+        </div>
+        
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+          <div>
+            <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#1677ff' }}>
+              {implementedCount}/{availableIndicators.length}
+            </div>
+            <div style={{ fontSize: '12px', color: '#666' }}>Indicadores implementados</div>
+          </div>
+          
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#52c41a' }}>
+              {Math.round((implementedCount / availableIndicators.length) * 100)}%
+            </div>
+            <div style={{ fontSize: '12px', color: '#666' }}>Completado</div>
+          </div>
         </div>
         
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {availableIndicators.map(indicator => {
-            const hasImplementation = indicator === 'adx'; // Solo ADX implementado por ahora
+            const isImplemented = implementedIndicators.includes(indicator);
             
             return (
               <Tag 
                 key={indicator} 
-                color={hasImplementation ? 'green' : 'default'}
+                color={isImplemented ? 'green' : 'default'}
                 style={{ marginBottom: 4 }}
               >
                 {indicator.toUpperCase()}
-                {hasImplementation && ' ✓'}
+                {isImplemented && ' ✓'}
               </Tag>
             );
           })}
@@ -578,21 +1927,6 @@ const AssetAnalysis = ({ initialData }) => {
         <div style={{ fontSize: '12px', color: '#999', marginTop: 12 }}>
           ✓ = Implementado | Los demás indicadores estarán disponibles próximamente
         </div>
-        
-        {!availableIndicators.includes('rsi') && (
-          <div style={{ 
-            marginTop: 12, 
-            padding: 8, 
-            background: '#fff7e6', 
-            border: '1px solid #ffd591',
-            borderRadius: 4
-          }}>
-            <Text strong style={{ color: '#d48806' }}>Nota:</Text>
-            <div style={{ fontSize: '12px', color: '#d48806', marginTop: 2 }}>
-              El RSI no está incluido en la respuesta de la API. Verifica la configuración del backend.
-            </div>
-          </div>
-        )}
       </Card>
     );
   };
@@ -1076,11 +2410,11 @@ const AssetAnalysis = ({ initialData }) => {
           <div style={{ marginTop: 24 }}>
             <Title level={4} style={{ marginBottom: 16 }}>Indicadores Técnicos</Title>
             
-
-            
-            {renderRSICard()}
-            {renderADXCard()}
+            {/* Card de resumen */}
             {renderAvailableIndicatorsCard()}
+            
+            {/* Cards individuales de indicadores */}
+            {renderIndicatorCards()}
           </div>
         )}
       </Spin>

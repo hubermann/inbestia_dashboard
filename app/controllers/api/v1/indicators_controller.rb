@@ -162,38 +162,114 @@ module Api
             }
             
           when 'ema'
-            # EMA con tendencia direccional
+            # EMA con múltiples períodos (12, 26, 50)
             base_price = rand(100..150)
-            ema_values = []
+            
+            # Generar EMA 12 (más sensible a cambios recientes)
+            ema12_values = []
+            ema12_base = base_price
             30.times do |i|
               case base_trend
               when 'bullish'
-                base_price += rand(-0.5..1.2)
+                ema12_base += rand(-0.3..1.0)
               when 'bearish'
-                base_price += rand(-1.2..0.5)
+                ema12_base += rand(-1.0..0.3)
               else
-                base_price += rand(-0.6..0.6)
+                ema12_base += rand(-0.5..0.5)
               end
-              ema_values << base_price.round(2)
+              ema12_values << ema12_base.round(2)
             end
-            result[:ema] = ema_values
+            
+            # Generar EMA 26 (menos sensible)
+            ema26_values = []
+            ema26_base = base_price - rand(-3..3)
+            30.times do |i|
+              case base_trend
+              when 'bullish'
+                ema26_base += rand(-0.2..0.8)
+              when 'bearish'
+                ema26_base += rand(-0.8..0.2)
+              else
+                ema26_base += rand(-0.4..0.4)
+              end
+              ema26_values << ema26_base.round(2)
+            end
+            
+            # Generar EMA 50 (muy estable)
+            ema50_values = []
+            ema50_base = base_price - rand(-8..8)
+            30.times do |i|
+              case base_trend
+              when 'bullish'
+                ema50_base += rand(-0.1..0.6)
+              when 'bearish'
+                ema50_base += rand(-0.6..0.1)
+              else
+                ema50_base += rand(-0.3..0.3)
+              end
+              ema50_values << ema50_base.round(2)
+            end
+            
+            result[:ema] = {
+              ema12: ema12_values,
+              ema26: ema26_values,
+              ema50: ema50_values
+            }
             
           when 'sma'
-            # SMA similar a EMA pero menos suave
+            # SMA con múltiples períodos (20, 50, 200)
             base_price = rand(100..150)
-            sma_values = []
+            
+            # Generar SMA 20 (más sensible a cambios recientes)
+            sma20_values = []
+            sma20_base = base_price
             30.times do |i|
               case base_trend
               when 'bullish'
-                base_price += rand(-0.3..1.0)
+                sma20_base += rand(-0.2..0.8)
               when 'bearish'
-                base_price += rand(-1.0..0.3)
+                sma20_base += rand(-0.8..0.2)
               else
-                base_price += rand(-0.5..0.5)
+                sma20_base += rand(-0.4..0.4)
               end
-              sma_values << base_price.round(2)
+              sma20_values << sma20_base.round(2)
             end
-            result[:sma] = sma_values
+            
+            # Generar SMA 50 (menos sensible)
+            sma50_values = []
+            sma50_base = base_price - rand(-5..5)
+            30.times do |i|
+              case base_trend
+              when 'bullish'
+                sma50_base += rand(-0.1..0.6)
+              when 'bearish'
+                sma50_base += rand(-0.6..0.1)
+              else
+                sma50_base += rand(-0.3..0.3)
+              end
+              sma50_values << sma50_base.round(2)
+            end
+            
+            # Generar SMA 200 (muy estable)
+            sma200_values = []
+            sma200_base = base_price - rand(-10..10)
+            30.times do |i|
+              case base_trend
+              when 'bullish'
+                sma200_base += rand(-0.05..0.4)
+              when 'bearish'
+                sma200_base += rand(-0.4..0.05)
+              else
+                sma200_base += rand(-0.2..0.2)
+              end
+              sma200_values << sma200_base.round(2)
+            end
+            
+            result[:sma] = {
+              sma20: sma20_values,
+              sma50: sma50_values,
+              sma200: sma200_values
+            }
             
           when 'macd'
             result[:macd] = {
@@ -217,6 +293,26 @@ module Api
               k: generate_realistic_array(30, 20, 80),
               d: generate_realistic_array(30, 20, 80)
             }
+            
+          when 'atr'
+            # ATR basado en la volatilidad del mercado
+            base_atr = case base_trend
+            when 'bullish'
+              rand(2.0..4.0) # Volatilidad moderada en tendencia alcista
+            when 'bearish'
+              rand(3.0..6.0) # Mayor volatilidad en tendencia bajista
+            else
+              rand(1.5..3.0) # Baja volatilidad en mercado lateral
+            end
+            
+            atr_values = []
+            30.times do |i|
+              # Simular variaciones en el ATR
+              variation = rand(-0.5..0.5)
+              atr_values << (base_atr + variation).round(2)
+            end
+            
+            result[:atr] = atr_values
           end
         end
         

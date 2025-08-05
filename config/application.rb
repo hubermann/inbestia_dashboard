@@ -18,8 +18,8 @@ module App
     config.inbestia_api_key = ENV['INBESTIA_API_KEY'] || 'inbestia2025key'
     config.use_mock_api = false  # Usar API real cuando esté disponible
 
-    # Add middleware directory to autoload paths
-    config.autoload_paths << Rails.root.join('app', 'middleware')
+    # Add middleware directory to autoload paths - COMMENTED OUT TO FIX ZEITWERK ISSUE
+    # config.autoload_paths << Rails.root.join('app', 'middleware')
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

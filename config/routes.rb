@@ -1,4 +1,9 @@
 Rails.application.routes.draw do
+  # Authentication routes
+  get '/login', to: 'sessions#new', as: :login
+  post '/login', to: 'sessions#create'
+  delete '/logout', to: 'sessions#destroy', as: :logout
+  
   # Root route to dashboard
   root "dashboard#index"
   
