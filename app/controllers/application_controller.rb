@@ -1,32 +1,20 @@
 class ApplicationController < ActionController::Base
-  include ApiErrorHandler
-  
-  # Set the default layout for all controllers
-  layout 'inbestia_dashboard'
-  
-  # Authentication
-  before_action :require_login
-  
-  # Helper methods available to all controllers
-  helper_method :api_client, :current_user, :logged_in?
-  
+  # Prevent CSRF attacks by raising an exception.
+  # For APIs, you may want to use :null_session instead.
+  protect_from_forgery with: :exception
+
+  # Add any common functionality here
+  before_action :set_default_headers
+
   private
-  
-  def api_client
-    @api_client ||= ApiClient.new
+
+  def set_default_headers
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
   end
-  
-  def require_login
-    unless logged_in?
-      redirect_to login_path, alert: 'Debes iniciar sesión para acceder'
-    end
+
+  def render_error(status, message)
+    render json: { error: message }, status: status
   end
-  
-  def logged_in?
-    session[:user_id].present?
-  end
-  
-  def current_user
-    @current_user ||= { id: session[:user_id], username: session[:username] } if logged_in?
-  end
-end
+end 

@@ -1,4 +1,6 @@
 class AssetAnalysisController < ApplicationController
+  protect_from_forgery except: [:analyze]
+  
   def index
     Rails.logger.info "=== ASSET ANALYSIS INDEX REQUEST ==="
     Rails.logger.info "Request path: #{request.path}"
