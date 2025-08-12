@@ -451,6 +451,190 @@ const AssetAnalysis = ({ initialData }) => {
                   </Col>
                 </Row>
               </TabPane>
+              
+              <TabPane tab="🔮 Análisis Avanzado" key="advanced_analysis">
+                <Row gutter={16} style={{ marginBottom: '16px' }}>
+                  {/* Fibonacci Retracements */}
+                  <Col xs={24} md={12}>
+                    <Card size="small" title="🔄 Fibonacci Retracements">
+                      <div style={{ fontSize: '12px' }}>
+                        <div style={{ marginBottom: '8px', padding: '8px', backgroundColor: '#f0f0f0', borderRadius: '4px' }}>
+                          <Text type="secondary">Swing Range: </Text>
+                          <Text strong>{analysisData.advanced_analysis?.fibonacci_retracements?.swing_low || 'N/A'} → {analysisData.advanced_analysis?.fibonacci_retracements?.swing_high || 'N/A'}</Text>
+                        </div>
+                        {['78_6', '61_8', '50_0', '38_2', '23_6'].map(level => (
+                          <div key={level} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                            <Text type="secondary">{level.replace('_', '.')}%:</Text>
+                            <Text strong style={{ 
+                              color: (analysisData.advanced_analysis?.fibonacci_retracements?.nearest_level === level) ? '#1890ff' : '#000'
+                            }}>
+                              {analysisData.advanced_analysis?.fibonacci_retracements?.levels?.[level] || 'N/A'}
+                            </Text>
+                          </div>
+                        ))}
+                        <div style={{ textAlign: 'center', marginTop: '8px' }}>
+                          <Tag color={(analysisData.advanced_analysis?.fibonacci_retracements?.trend_direction || 'neutral') === 'bullish' ? 'green' : 'red'}>
+                            {(analysisData.advanced_analysis?.fibonacci_retracements?.trend_direction || 'neutral') === 'bullish' ? 'RETROCESO ALCISTA' : 'RETROCESO BAJISTA'}
+                          </Tag>
+                        </div>
+                      </div>
+                    </Card>
+                  </Col>
+                  
+                  {/* Fair Value Gaps */}
+                  <Col xs={24} md={12}>
+                    <Card size="small" title="📈 Fair Value Gaps (ICT)">
+                      <div style={{ fontSize: '12px' }}>
+                        {/* Bullish FVG */}
+                        <div style={{ marginBottom: '8px', padding: '6px', border: '1px solid #52c41a', borderRadius: '4px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                            <Text strong style={{ color: '#52c41a' }}>Bullish FVG:</Text>
+                            <Tag size="small" color={analysisData.advanced_analysis?.fair_value_gaps?.bullish_fvg?.active ? 'green' : 'default'}>
+                              {analysisData.advanced_analysis?.fair_value_gaps?.bullish_fvg?.active ? 'ACTIVO' : 'INACTIVO'}
+                            </Tag>
+                          </div>
+                          <Text type="secondary">Range: {analysisData.advanced_analysis?.fair_value_gaps?.bullish_fvg?.low || 'N/A'} - {analysisData.advanced_analysis?.fair_value_gaps?.bullish_fvg?.high || 'N/A'}</Text>
+                          <div style={{ marginTop: '4px' }}>
+                            <Tag size="small" color={
+                              (analysisData.advanced_analysis?.fair_value_gaps?.bullish_fvg?.status || 'filled') === 'unfilled' ? 'blue' : 'orange'
+                            }>
+                              {(analysisData.advanced_analysis?.fair_value_gaps?.bullish_fvg?.status || 'filled') === 'unfilled' ? 'SIN LLENAR' : 'PARCIAL'}
+                            </Tag>
+                          </div>
+                        </div>
+                        
+                        {/* Bearish FVG */}
+                        <div style={{ marginBottom: '8px', padding: '6px', border: '1px solid #cf1322', borderRadius: '4px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                            <Text strong style={{ color: '#cf1322' }}>Bearish FVG:</Text>
+                            <Tag size="small" color={analysisData.advanced_analysis?.fair_value_gaps?.bearish_fvg?.active ? 'red' : 'default'}>
+                              {analysisData.advanced_analysis?.fair_value_gaps?.bearish_fvg?.active ? 'ACTIVO' : 'INACTIVO'}
+                            </Tag>
+                          </div>
+                          <Text type="secondary">Range: {analysisData.advanced_analysis?.fair_value_gaps?.bearish_fvg?.low || 'N/A'} - {analysisData.advanced_analysis?.fair_value_gaps?.bearish_fvg?.high || 'N/A'}</Text>
+                          <div style={{ marginTop: '4px' }}>
+                            <Tag size="small" color={
+                              (analysisData.advanced_analysis?.fair_value_gaps?.bearish_fvg?.status || 'filled') === 'unfilled' ? 'blue' : 'orange'
+                            }>
+                              {(analysisData.advanced_analysis?.fair_value_gaps?.bearish_fvg?.status || 'filled') === 'unfilled' ? 'SIN LLENAR' : 'PARCIAL'}
+                            </Tag>
+                          </div>
+                        </div>
+                        
+                        {/* ICT First Presented */}
+                        <div style={{ padding: '6px', backgroundColor: '#f6ffed', borderRadius: '4px' }}>
+                          <Text strong>ICT 1st Presented ({analysisData.advanced_analysis?.fair_value_gaps?.ict_first_presented?.time || 'N/A'}):</Text>
+                          <div style={{ marginTop: '4px' }}>
+                            <Tag color={(analysisData.advanced_analysis?.fair_value_gaps?.ict_first_presented?.type || 'neutral') === 'bullish' ? 'green' : 'red'}>
+                              {(analysisData.advanced_analysis?.fair_value_gaps?.ict_first_presented?.type || 'neutral') === 'bullish' ? 'BULLISH' : 'BEARISH'}
+                            </Tag>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </Col>
+                </Row>
+                
+                <Row gutter={16}>
+                  {/* Order Blocks */}
+                  <Col xs={24} md={8}>
+                    <Card size="small" title="📊 Order Blocks (ICT)">
+                      <div style={{ fontSize: '12px' }}>
+                        {/* Bullish OB */}
+                        <div style={{ marginBottom: '8px', padding: '6px', backgroundColor: '#f6ffed', borderRadius: '4px' }}>
+                          <Text strong style={{ color: '#52c41a' }}>Bullish OB:</Text>
+                          <div style={{ marginTop: '4px' }}>
+                            <Text type="secondary">Range: {analysisData.advanced_analysis?.order_blocks?.bullish_ob?.low || 'N/A'} - {analysisData.advanced_analysis?.order_blocks?.bullish_ob?.high || 'N/A'}</Text>
+                          </div>
+                          <div style={{ marginTop: '4px' }}>
+                            <Tag size="small" color={
+                              (analysisData.advanced_analysis?.order_blocks?.bullish_ob?.strength || 'broken') === 'fresh' ? 'green' : 
+                              (analysisData.advanced_analysis?.order_blocks?.bullish_ob?.strength || 'broken') === 'tested' ? 'orange' : 'red'
+                            }>
+                              {(analysisData.advanced_analysis?.order_blocks?.bullish_ob?.strength || 'broken').toUpperCase()}
+                            </Tag>
+                          </div>
+                        </div>
+                        
+                        {/* Bearish OB */}
+                        <div style={{ padding: '6px', backgroundColor: '#fff2f0', borderRadius: '4px' }}>
+                          <Text strong style={{ color: '#cf1322' }}>Bearish OB:</Text>
+                          <div style={{ marginTop: '4px' }}>
+                            <Text type="secondary">Range: {analysisData.advanced_analysis?.order_blocks?.bearish_ob?.low || 'N/A'} - {analysisData.advanced_analysis?.order_blocks?.bearish_ob?.high || 'N/A'}</Text>
+                          </div>
+                          <div style={{ marginTop: '4px' }}>
+                            <Tag size="small" color={
+                              (analysisData.advanced_analysis?.order_blocks?.bearish_ob?.strength || 'broken') === 'fresh' ? 'green' : 
+                              (analysisData.advanced_analysis?.order_blocks?.bearish_ob?.strength || 'broken') === 'tested' ? 'orange' : 'red'
+                            }>
+                              {(analysisData.advanced_analysis?.order_blocks?.bearish_ob?.strength || 'broken').toUpperCase()}
+                            </Tag>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </Col>
+                  
+                  {/* Pivot Points */}
+                  <Col xs={24} md={8}>
+                    <Card size="small" title="🎯 Pivot Points">
+                      <div style={{ fontSize: '12px' }}>
+                        {['r3', 'r2', 'r1', 'pivot', 's1', 's2', 's3'].map(level => (
+                          <div key={level} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                            <Text type="secondary" style={{ 
+                              color: level.startsWith('r') ? '#cf1322' : level === 'pivot' ? '#1890ff' : '#52c41a'
+                            }}>
+                              {level.toUpperCase()}:
+                            </Text>
+                            <Text strong>
+                              {analysisData.advanced_analysis?.pivot_points?.[level] || 'N/A'}
+                            </Text>
+                          </div>
+                        ))}
+                      </div>
+                    </Card>
+                  </Col>
+                  
+                  {/* Support/Resistance */}
+                  <Col xs={24} md={8}>
+                    <Card size="small" title="🔗 Soporte & Resistencia">
+                      <div style={{ fontSize: '12px' }}>
+                        {/* Dynamic Resistance */}
+                        <div style={{ marginBottom: '8px' }}>
+                          <Text strong style={{ color: '#cf1322' }}>Resistencias:</Text>
+                          {(analysisData.advanced_analysis?.support_resistance?.dynamic_resistance || []).map((level, index) => (
+                            <div key={index} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
+                              <Text type="secondary">{level.level}:</Text>
+                              <div>
+                                <Text strong style={{ marginRight: '4px' }}>{level.touches} toques</Text>
+                                <Tag size="small" color={level.strength > 6 ? 'red' : level.strength > 4 ? 'orange' : 'blue'}>
+                                  {level.strength > 6 ? 'FUERTE' : level.strength > 4 ? 'MEDIO' : 'DÉBIL'}
+                                </Tag>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        
+                        {/* Dynamic Support */}
+                        <div>
+                          <Text strong style={{ color: '#52c41a' }}>Soportes:</Text>
+                          {(analysisData.advanced_analysis?.support_resistance?.dynamic_support || []).map((level, index) => (
+                            <div key={index} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
+                              <Text type="secondary">{level.level}:</Text>
+                              <div>
+                                <Text strong style={{ marginRight: '4px' }}>{level.touches} toques</Text>
+                                <Tag size="small" color={level.strength > 6 ? 'green' : level.strength > 4 ? 'orange' : 'blue'}>
+                                  {level.strength > 6 ? 'FUERTE' : level.strength > 4 ? 'MEDIO' : 'DÉBIL'}
+                                </Tag>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </Card>
+                  </Col>
+                </Row>
+              </TabPane>
             </Tabs>
           </Card>
         </Col>
