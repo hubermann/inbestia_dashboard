@@ -1,5 +1,5 @@
 // ML Configuration Management Interface
-// React component for managing Macarena and inbestia_ml configurations
+// React component for managing Macarena and manuel configurations
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { Tabs, Card, Row, Col, Spin, Alert, Button, Space, Typography, Divider } from 'antd';
@@ -85,7 +85,7 @@ const MLConfigurationPage = () => {
     if (!health) return { status: 'unknown', color: 'default' };
     
     const macarenaHealthy = health.macarena === 'healthy';
-    const inbestiaMlHealthy = health.inbestia_ml === 'healthy';
+    const inbestiaMlHealthy = health.manuel === 'healthy';
     
     if (macarenaHealthy && inbestiaMlHealthy) {
       return { status: 'healthy', color: 'success', icon: <CheckCircleOutlined /> };
@@ -134,7 +134,7 @@ const MLConfigurationPage = () => {
             <RobotOutlined /> Configuración de Machine Learning
           </Title>
           <Text type="secondary">
-            Gestión de configuraciones para Macarena y inbestia_ml
+            Gestión de configuraciones para Macarena y Manuel
           </Text>
         </Col>
         <Col>
@@ -235,7 +235,7 @@ const MLConfigurationPage = () => {
             />
           </TabPane>
 
-          {/* inbestia_ml Configuration Tabs */}
+          {/* manuel Configuration Tabs */}
           <TabPane
             tab={
               <span>
@@ -246,7 +246,7 @@ const MLConfigurationPage = () => {
             key="inbestia-rules"
           >
             <TradingRulesPanel
-              config={config?.inbestia_ml?.rules_config}
+              config={config?.manuel?.rules_config}
               onUpdate={updateRulesConfig}
               loading={loading}
               actionLoading={actionLoading.rules}
@@ -263,7 +263,7 @@ const MLConfigurationPage = () => {
             key="inbestia-hybrid"
           >
             <HybridConfigPanel
-              config={config?.inbestia_ml?.hybrid_config}
+              config={config?.manuel?.hybrid_config}
               onUpdate={updateHybridConfig}
               loading={loading}
               actionLoading={actionLoading.hybrid}
@@ -280,7 +280,7 @@ const MLConfigurationPage = () => {
             key="inbestia-regime"
           >
             <MarketRegimePanel
-              config={config?.inbestia_ml?.market_regime}
+              config={config?.manuel?.market_regime}
               loading={loading}
             />
           </TabPane>
@@ -314,7 +314,7 @@ const MLConfigurationPage = () => {
             </span>
           </Text>
           <Text type="secondary">
-            Macarena: {health?.macarena || 'unknown'} | inbestia_ml: {health?.inbestia_ml || 'unknown'}
+            Macarena: {health?.macarena || 'unknown'} | Manuel: {health?.manuel || 'unknown'}
           </Text>
         </Space>
       </div>

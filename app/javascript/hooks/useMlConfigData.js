@@ -8,7 +8,7 @@ export const useMlConfigData = (refreshKey = 0) => {
       ensemble_config: { lstm: 0.35, cnn: 0.25, transformer: 0.30 },
       timeframe_weights: { '1h': 0.25, '4h': 0.30, '1d': 0.15 }
     },
-    inbestia_ml: {
+    manuel: {
       rules_config: { enabled_rules: 5, total_weight: 1.0 },
       hybrid_config: { rules_weight: 0.6, ml_weight: 0.4 },
       market_regime: { current: 'ranging', confidence: 0.75 }
@@ -16,7 +16,7 @@ export const useMlConfigData = (refreshKey = 0) => {
   });
   const [health, setHealth] = useState({
     macarena: 'healthy',
-    inbestia_ml: 'healthy',
+    manuel: 'healthy',
     last_updated: new Date().toISOString()
   });
   const [loading, setLoading] = useState(false);
