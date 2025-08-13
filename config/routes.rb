@@ -27,6 +27,9 @@ Rails.application.routes.draw do
   # Configuration routes
   get 'configuration', to: 'system#index'
   
+  # ML Configuration routes
+  get 'ml-configuration', to: 'ml_configuration#index'
+  
   # API routes
   namespace :api do
     get 'health', to: 'health#index'

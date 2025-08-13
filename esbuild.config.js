@@ -39,13 +39,14 @@ const entryPoints = {
   'technical_indicators': 'app/javascript/pages/technical_indicators.js',
   'system_monitoring': 'app/javascript/pages/system_monitoring.js',
   'configuration': 'app/javascript/pages/configuration.js',
+  'ml_configuration': 'app/javascript/ml_configuration.js',
 };
 
 async function build() {
   try {
     // Create page-specific JS files if they don't exist
     Object.entries(entryPoints).forEach(([name, entryPath]) => {
-      if (name.startsWith('page_') || ['dashboard', 'asset_analysis', 'asset_comparison', 'historical_data', 'technical_indicators', 'system_monitoring', 'configuration'].includes(name)) {
+      if (name.startsWith('page_') || ['dashboard', 'asset_analysis', 'asset_comparison', 'historical_data', 'technical_indicators', 'system_monitoring', 'configuration', 'ml_configuration'].includes(name)) {
         const dirPath = path.dirname(entryPath);
         if (!fs.existsSync(dirPath)) {
           fs.mkdirSync(dirPath, { recursive: true });

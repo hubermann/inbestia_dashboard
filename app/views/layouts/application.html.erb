@@ -16,7 +16,9 @@
   
   <!-- JavaScript principal como módulo ESM -->
   <script type="module" src="/assets/application.js"></script>
-  <%= yield :page_bundle %>
+  <% if content_for?(:page_bundle) %>
+    <script type="module" src="/assets/<%= content_for(:page_bundle) %>.js"></script>
+  <% end %>
   <!-- Montaje del layout (sidebar + header) -->
   <script type="module" src="/assets/layout_bundle.js"></script>
 

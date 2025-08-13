@@ -33,7 +33,8 @@ import {
   CheckCircleOutlined,
   WarningOutlined,
   SwapOutlined,
-  ApiOutlined
+  ApiOutlined,
+  RobotOutlined
 } from '@ant-design/icons';
 import themeManager from './utils/theme_manager';
 import ApiStatusIndicator from './components/common/ApiStatusIndicator';
@@ -309,6 +310,11 @@ const LayoutComponent = () => {
       icon: <SettingOutlined />,
       label: <a href="/configuration">Configuration</a>,
     },
+    {
+      key: 'ml_configuration',
+      icon: <RobotOutlined />,
+      label: <a href="/ml-configuration">ML Configuration</a>,
+    },
   ];
 
   // Función para obtener el título del contenido basado en la ruta actual
@@ -320,6 +326,7 @@ const LayoutComponent = () => {
     if (currentPath.includes('/historical_data')) return 'Historical Data';
     if (currentPath.includes('/technical_indicators')) return 'Technical Indicators';
     if (currentPath.includes('/system_monitoring')) return 'System Monitoring';
+    if (currentPath.includes('/ml-configuration')) return 'ML Configuration';
     if (currentPath.includes('/configuration')) return 'Configuration';
     return 'Dashboard'; // Por defecto dashboard
   };
