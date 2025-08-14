@@ -23,6 +23,7 @@ import HybridConfigPanel from './HybridConfigPanel';
 import MarketRegimePanel from './MarketRegimePanel';
 import ConfigHistoryPanel from './ConfigHistoryPanel';
 import SystemHealthPanel from './SystemHealthPanel';
+import WeightsConfiguration from './WeightsConfiguration';
 
 // Import custom hooks
 import { useMlConfigData } from '../../hooks/useMlConfigData';
@@ -283,6 +284,18 @@ const MLConfigurationPage = () => {
               config={config?.manuel?.market_regime}
               loading={loading}
             />
+          </TabPane>
+
+          <TabPane
+            tab={
+              <span>
+                <ThunderboltOutlined />
+                Pesos Dinámicos
+              </span>
+            }
+            key="dynamic-weights"
+          >
+            <WeightsConfiguration />
           </TabPane>
 
           {/* System Management Tabs */}

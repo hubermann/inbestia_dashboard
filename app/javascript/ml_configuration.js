@@ -5,7 +5,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 
 // Import all ML configuration components
-import MLConfigurationPage from './pages/ml_configuration.jsx';
+import MLConfigurationPage from './components/ml_config/MLConfigurationPage.jsx';
 
 // Import Ant Design styles (if not already imported globally)
 import 'antd/dist/reset.css';
