@@ -233,7 +233,7 @@ Observa la actividad reciente y alertas del sistema en `/monitoring`.
 ### Análisis financiero
 Analiza puntuaciones y comparativas de activos en `/financial`.
 
-### 📊 Análisis de Activos (Asset Analysis)
+### Análisis de Activos (Asset Analysis)
 **Ruta**: `/asset_analysis`
 
 Esta es la funcionalidad más avanzada del dashboard, que incluye:
@@ -244,7 +244,7 @@ Esta es la funcionalidad más avanzada del dashboard, que incluye:
 - Recomendaciones de operación (Compra/Venta/Mantener)
 - Métricas de momentum, volatilidad y volumen
 
-#### 📊 Indicadores Técnicos
+#### Indicadores Técnicos
 - **RSI (Relative Strength Index)**: Detecta sobrecompra/sobreventa
 - **ADX (Average Directional Index)**: Mide fuerza y dirección de tendencia
 - Visualización intuitiva con barras de progreso y códigos de color
@@ -491,7 +491,7 @@ docker-compose exec rails ruby /app/scripts/test_connectivity.rb
 - **Indicador de posición**: Punto negro que muestra valor actual
 - **Recomendaciones**: Mensajes claros según el valor
 
-#### 🎯 ADX (Average Directional Index)  
+#### ADX (Average Directional Index)  
 - **Fuerza de tendencia**: Débil (<25), Fuerte (25-50), Muy Fuerte (>50)
 - **Dirección**: +DI vs -DI para determinar alcista/bajista
 - **Visualización**: Estadísticas con colores dinámicos
