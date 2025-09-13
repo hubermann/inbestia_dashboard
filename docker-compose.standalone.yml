@@ -1,0 +1,56 @@
+services:
+  rails:
+    image: ruby:3.2.7-slim
+    command: >
+      bash -c "apt-get update -qq &&
+      apt-get install -y build-essential libpq-dev nodejs npm git curl iputils-ping net-tools libyaml-dev libffi-dev libssl-dev zlib1g-dev &&
+      npm install -g yarn &&
+      rm -f tmp/pids/server.pid &&
+      bundle install &&
+      yarn install &&
+      NODE_ENV=development node ./scripts/build.js &&
+      bin/rails db:prepare &&
+      bin/rails server -b 0.0.0.0"
+    volumes:
+      - .:/app
+    working_dir: /app
+    ports:
+      - "3001:3000"  # Puerto alternativo (3001 instead of 3000)
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/inbestia_dashboard_development
+      # Configuración específica para acceder a la API
+      - INBESTIA_API_URL=http://host.docker.internal:8080
+      - INBESTIA_API_KEY=inbestia2025key
+      - INBESTIA_API_TIMEOUT=30
+      - USE_MOCK_API=false
+      # Variables para desarrollo de React/Ant Design
+      - NODE_ENV=development
+      - REACT_APP_API_URL=http://localhost:3001
+    depends_on:
+      - db
+    networks:
+      - dashboard-standalone
+    # Configurar un host local para el servicio de API
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      - "localhost:127.0.0.1"
+
+  db:
+    image: timescale/timescaledb:latest-pg14
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=inbestia_dashboard_development
+    volumes:
+      - postgres_data_standalone:/var/lib/postgresql/data
+    ports:
+      - "5435:5432"  # Puerto alternativo (5435 instead of 5433)
+    networks:
+      - dashboard-standalone
+
+volumes:
+  postgres_data_standalone:
+
+networks:
+  dashboard-standalone:
+    driver: bridge
