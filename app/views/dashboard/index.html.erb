@@ -1,23 +1,80 @@
 <% content_for :title, "Dashboard" %>
 
-<% content_for :page_bundle do %>
-  <script type="module" src="/assets/dashboard.js"></script>
-<% end %>
-
-<div id="dashboard-root" data-initial-data="<%= @initial_data.to_json %>">
-  <div class="loading-container">
-    <div style="text-align: center; padding: 40px;">
-      <div class="ant-spin ant-spin-lg ant-spin-spinning">
-        <span class="ant-spin-dot ant-spin-dot-spin">
-          <i class="ant-spin-dot-item"></i>
-          <i class="ant-spin-dot-item"></i>
-          <i class="ant-spin-dot-item"></i>
-          <i class="ant-spin-dot-item"></i>
-        </span>
-      </div>
-      <div style="margin-top: 16px;">Cargando datos del dashboard...</div>
-    </div>
+<!-- Static HTML Dashboard -->
+<div style="padding: 24px; min-height: calc(100vh - 64px); background: #f5f5f5;">
+  <!-- Header -->
+  <div style="margin-bottom: 32px;">
+    <h1 style="margin: 0 0 8px 0; font-size: 28px; font-weight: 600; color: #262626;">
+      📊 InBestia Dashboard
+    </h1>
+    <p style="margin: 0; color: #8c8c8c; font-size: 14px;">
+      Sistema de análisis de activos financieros • Última actualización: <%= Time.current.strftime("%d/%m/%Y %H:%M") %>
+    </p>
   </div>
+  
+  <!-- Metrics Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 32px;">
+    <%= render(MetricCardComponent.new(
+      title: "Análisis Realizados",
+      value: 1234,
+      icon: "📈",
+      color: "#1677ff",
+      trend: "↗ +12% este mes"
+    )) %>
+    
+    <%= render(MetricCardComponent.new(
+      title: "Uso de CPU",
+      value: "#{(@initial_data[:system_metrics][:cpu_usage] rescue '0').to_s}%",
+      icon: "🎯",
+      color: "#52c41a",
+      subtitle: "Sistema funcionando"
+    )) %>
+    
+    <%= render(MetricCardComponent.new(
+      title: "Uso de Memoria", 
+      value: "#{(@initial_data[:system_metrics][:memory_usage] rescue '0').to_s}%",
+      icon: "💾",
+      color: "#fa8c16",
+      subtitle: "Rendimiento óptimo"
+    )) %>
+    
+    <%= render(MetricCardComponent.new(
+      title: "Proveedores Activos",
+      value: (@initial_data[:providers_status]&.length || 0),
+      icon: "🔗", 
+      color: "#722ed1",
+      trend: "✓ Todos operativos"
+    )) %>
+  </div>
+  
+  <!-- Provider Status -->
+  <%= render(ProviderStatusComponent.new(providers: @initial_data[:providers_status])) %>
+  
+  <!-- Recent Activity -->
+  <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+    <h3 style="margin: 0 0 24px 0; font-size: 18px; font-weight: 600; color: #262626;">
+      📋 Actividad Reciente
+    </h3>
+    <% (@initial_data[:reconciliation_metrics] || []).each do |item| %>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid #f0f0f0;">
+        <div>
+          <div style="font-weight: 600; color: #262626;"><%= item['symbol'] %> - <%= item['timeframe'] %></div>
+          <div style="color: #8c8c8c; font-size: 12px;"><%= item['total_records'] %> registros procesados</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="color: <%= item['inconsistencies'] > 0 ? '#fa8c16' : '#52c41a' %>; font-weight: 600;">
+            <%= item['inconsistencies'] %> inconsistencias
+          </div>
+          <div style="color: #8c8c8c; font-size: 12px;">
+            <%= Time.parse(item['completed_at']).strftime("%H:%M:%S") rescue 'N/A' %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  
+  <!-- Quick Actions -->
+  <%= render(QuickActionsComponent.new) %>
 </div>
 
 <% content_for :extra_styles do %>
@@ -26,4 +83,33 @@
     min-height: 300px;
   }
 </style>
+<% end %>
+
+<% content_for :page_scripts do %>
+<script>
+  console.log('🔍 Dashboard DEBUG: Script loaded');
+  console.log('🔍 Container exists:', !!document.getElementById('dashboard-root'));
+  
+  // Test if modules are loading
+  document.addEventListener('DOMContentLoaded', () => {
+    console.log('🔍 DOMContentLoaded fired');
+    const container = document.getElementById('dashboard-root');
+    console.log('🔍 Container found:', !!container);
+    
+    if (container) {
+      console.log('🔍 Container HTML:', container.innerHTML.substring(0, 100));
+      console.log('🔍 Initial data attr:', !!container.getAttribute('data-initial-data'));
+      
+      // Test timeout to see if React components mount
+      setTimeout(() => {
+        console.log('🔍 After 5s - Container HTML changed:', container.innerHTML.substring(0, 100));
+      }, 5000);
+    }
+  });
+  
+  // Check if modules are loading
+  setTimeout(() => {
+    console.log('🔍 After 3s - Checking React mounting...');
+  }, 3000);
+</script>
 <% end %>

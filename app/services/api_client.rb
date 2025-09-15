@@ -1,5 +1,7 @@
 class ApiClient
   # Definir errores específicos para la API
+  class ApiConnectionError < StandardError; end
+  class ApiResponseError < StandardError; end
   class ConnectionError < ApiConnectionError; end
   class ResponseError < ApiResponseError; end
   

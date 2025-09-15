@@ -11,11 +11,8 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[7.1].define(version: 2025_04_23_175917) do
-  # These are extensions that must be enabled in order to support this database
-  enable_extension "plpgsql"
-
   create_table "provider_metrics", force: :cascade do |t|
-    t.bigint "provider_id", null: false
+    t.integer "provider_id", null: false
     t.integer "request_count"
     t.float "success_rate"
     t.float "average_response_time"
@@ -30,7 +27,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_04_23_175917) do
     t.integer "provider_type"
     t.integer "status"
     t.boolean "active"
-    t.jsonb "configuration"
+    t.json "configuration"
     t.integer "rate_limit_remaining"
     t.datetime "rate_limit_reset_at"
     t.integer "response_time_ms"

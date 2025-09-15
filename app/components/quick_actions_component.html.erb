@@ -1,0 +1,17 @@
+<div style="margin-top: 32px; padding: 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; text-align: center;">
+  <h3 style="color: white; margin: 0 0 16px 0; font-size: 20px; font-weight: 600;">
+    🚀 Acciones Rápidas
+  </h3>
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;"
+       x-data="{ hoveredAction: null }">
+    <% actions.each_with_index do |action, index| %>
+      <a href="<%= action[:path] %>" 
+         style="display: inline-block; padding: 12px 24px; background: rgba(255,255,255,0.2); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; transform: scale(1);"
+         @mouseenter="hoveredAction = <%= index %>"
+         @mouseleave="hoveredAction = null"
+         :style="hoveredAction === <%= index %> ? 'background: rgba(255,255,255,0.3); transform: scale(1.05)' : ''">
+        <%= action[:icon] %> <%= action[:title] %>
+      </a>
+    <% end %>
+  </div>
+</div>

@@ -12,15 +12,21 @@
   <!-- Chart.js para gráficos -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
   
+  <!-- Alpine.js for lightweight interactivity -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   
-  <!-- JavaScript principal como módulo ESM -->
-  <script type="module" src="/assets/application.js"></script>
-  <% if content_for?(:page_bundle) %>
+  <!-- Simple Dashboard (fallback while fixing ES modules) -->
+  <script src="/simple_dashboard.js"></script>
+  
+  <!-- JavaScript principal como módulo ESM (disabled temporarily) -->
+  <!-- <script type="module" src="/assets/application.js"></script> -->
+  <% if false && content_for?(:page_bundle) %>
     <script type="module" src="/assets/<%= content_for(:page_bundle) %>.js"></script>
   <% end %>
-  <!-- Montaje del layout (sidebar + header) -->
-  <script type="module" src="/assets/layout_bundle.js"></script>
+  <!-- Montaje del layout (sidebar + header) (disabled temporarily) -->
+  <!-- <script type="module" src="/assets/layout_bundle.js"></script> -->
 
   <script>
     // Configuración global para el dashboard
@@ -50,6 +56,13 @@
     }
     #main-content.collapsed {
       margin-left: 80px;
+    }
+    
+    /* Override for static layout */
+    body .dashboard-content,
+    body > div:last-child > div:first-child {
+      padding: 24px !important;
+      margin: 0 !important;
     }
 
     /* Transición suave para tema oscuro/claro */
@@ -97,11 +110,71 @@
 </head>
 
 <body <% if request.path == '/analysis' %>data-page="analysis"<% end %>>
-  <!-- Contenedor para el layout (sidebar + header) -->
-  <div id="app"></div>
+  <!-- Static Sidebar Navigation -->
+  <div style="position: fixed; left: 0; top: 0; width: 256px; height: 100vh; background: #001529; z-index: 1000; overflow-y: auto;">
+    <!-- Logo -->
+    <div style="padding: 20px; text-align: center; border-bottom: 1px solid #1f1f1f;">
+      <h2 style="color: white; margin: 0; font-size: 20px; font-weight: 600;">📊 InBestia</h2>
+      <p style="color: #8c8c8c; margin: 4px 0 0 0; font-size: 12px;">Dashboard</p>
+    </div>
+    
+    <!-- Navigation Menu -->
+    <div style="padding: 20px 0;">
+      <% 
+        current_path = request.path
+        menu_items = [
+          { path: '/dashboard', icon: '🏠', title: 'Dashboard', desc: 'Visión general del sistema' },
+          { path: '/asset_analysis', icon: '📊', title: 'Análisis de Activos', desc: 'Evaluación detallada' },
+          { path: '/technical_indicators', icon: '📈', title: 'Indicadores Técnicos', desc: 'Análisis técnico avanzado' },
+          { path: '/historical_data', icon: '🕒', title: 'Datos Históricos', desc: 'Historial de precios' },
+          { path: '/asset_comparison', icon: '🔄', title: 'Comparación', desc: 'Análisis comparativo' },
+          { path: '/system_monitoring', icon: '🖥️', title: 'Monitoreo', desc: 'Estado del sistema' },
+          { path: '/configuration', icon: '⚙️', title: 'Configuración', desc: 'Ajustes del sistema' },
+          { path: '/ml-configuration', icon: '🤖', title: 'ML Config', desc: 'Configuración de ML' }
+        ]
+      %>
+      
+      <% menu_items.each do |item| %>
+        <% is_active = current_path == item[:path] || (current_path == '/' && item[:path] == '/dashboard') %>
+        <a href="<%= item[:path] %>" style="display: block; padding: 12px 20px; color: <%= is_active ? '#1677ff' : '#rgba(255,255,255,0.65)' %>; text-decoration: none; background: <%= is_active ? 'rgba(22, 119, 255, 0.1)' : 'transparent' %>; border-right: <%= is_active ? '3px solid #1677ff' : '3px solid transparent' %>; transition: all 0.3s ease;">
+          <div style="display: flex; align-items: center;">
+            <span style="font-size: 16px; margin-right: 12px; width: 20px; text-align: center;"><%= item[:icon] %></span>
+            <div>
+              <div style="font-weight: <%= is_active ? '600' : '400' %>; font-size: 14px;"><%= item[:title] %></div>
+              <div style="font-size: 11px; color: #8c8c8c; margin-top: 2px;"><%= item[:desc] %></div>
+            </div>
+          </div>
+        </a>
+      <% end %>
+    </div>
+    
+    <!-- Bottom info -->
+    <div style="position: absolute; bottom: 20px; left: 20px; right: 20px;">
+      <div style="padding: 16px; background: #1f1f1f; border-radius: 8px; text-align: center;">
+        <div style="color: #52c41a; font-size: 12px; font-weight: 600;">✓ Sistema Activo</div>
+        <div style="color: #8c8c8c; font-size: 10px; margin-top: 4px;"><%= Time.current.strftime("%H:%M") %></div>
+      </div>
+    </div>
+  </div>
   
-  <!-- Contenedor del contenido de cada vista -->
-  <div id="main-content">
+  <!-- Static Header -->
+  <div style="position: fixed; left: 256px; top: 0; right: 0; height: 64px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.06); z-index: 999; display: flex; align-items: center; justify-content: space-between; padding: 0 24px;">
+    <div>
+      <h1 style="margin: 0; font-size: 18px; font-weight: 600; color: #262626;">
+        <%= content_for?(:title) ? content_for(:title) : 'InBestia Dashboard' %>
+      </h1>
+      <p style="margin: 0; color: #8c8c8c; font-size: 12px;">
+        <%= Time.current.strftime("%d/%m/%Y") %>
+      </p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="padding: 6px 12px; background: #f6ffed; color: #52c41a; border-radius: 12px; font-size: 12px; font-weight: 600;">🟢 Online</span>
+      <span style="color: #8c8c8c; font-size: 14px;">Admin</span>
+    </div>
+  </div>
+  
+  <!-- Main Content -->
+  <div style="margin-left: 256px; margin-top: 64px; min-height: calc(100vh - 64px);">
     <%= yield %>
   </div>
 

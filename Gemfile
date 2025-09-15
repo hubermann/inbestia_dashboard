@@ -90,3 +90,5 @@ group :development, :test do
     gem "factory_bot_rails"
     gem "faker"
   end
+
+# gem "sqlite3", "~> 1.4"

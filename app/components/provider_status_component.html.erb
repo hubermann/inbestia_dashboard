@@ -1,0 +1,55 @@
+<div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 32px;">
+  <h3 style="margin: 0 0 24px 0; font-size: 18px; font-weight: 600; color: #262626;">
+    🔗 Estado de Proveedores
+  </h3>
+  
+  <div x-data="{ expandedProvider: null }">
+    <% providers.each_with_index do |provider, index| %>
+      <% style = status_style(provider['available']) %>
+      <div style="margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px; background: #fafafa; border-radius: 6px; border-left: 4px solid <%= style[:border_color] %>; cursor: pointer;"
+             @click="expandedProvider = expandedProvider === <%= index %> ? null : <%= index %>">
+          <div>
+            <div style="font-weight: 600; color: #262626;"><%= provider['name'] %></div>
+            <div style="color: #8c8c8c; font-size: 12px;">
+              Tiempo de respuesta: <%= provider['response_time_ms'] %>ms
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="padding: 4px 12px; background: <%= style[:bg_color] %>; color: <%= style[:text_color] %>; border-radius: 16px; font-size: 12px; font-weight: 600;">
+              <%= style[:status_text] %>
+            </div>
+            <div style="transition: transform 0.2s;" :style="expandedProvider === <%= index %> ? 'transform: rotate(180deg)' : ''">
+              ▼
+            </div>
+          </div>
+        </div>
+        
+        <!-- Expanded Details -->
+        <div x-show="expandedProvider === <%= index %>" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 transform scale-95"
+             x-transition:enter-end="opacity-100 transform scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 transform scale-100"
+             x-transition:leave-end="opacity-0 transform scale-95"
+             style="padding: 16px; margin-top: 8px; background: #f9f9f9; border-radius: 6px; border: 1px solid #e8e8e8;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;">
+            <div>
+              <div style="font-size: 12px; color: #8c8c8c; font-weight: 600;">REQUESTS REALIZADOS</div>
+              <div style="font-size: 16px; font-weight: 600; color: #262626;"><%= provider['requests_made'] || 'N/A' %></div>
+            </div>
+            <div>
+              <div style="font-size: 12px; color: #8c8c8c; font-weight: 600;">TASA DE ÉXITO</div>
+              <div style="font-size: 16px; font-weight: 600; color: #52c41a;"><%= provider['success_rate'] || 'N/A' %>%</div>
+            </div>
+            <div>
+              <div style="font-size: 12px; color: #8c8c8c; font-weight: 600;">LÍMITE DIARIO</div>
+              <div style="font-size: 16px; font-weight: 600; color: #262626;"><%= provider['daily_limit'] || 'N/A' %></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -5,7 +5,7 @@ class CreateProviders < ActiveRecord::Migration[7.1]
       t.integer :provider_type
       t.integer :status
       t.boolean :active
-      t.jsonb :configuration
+      t.json :configuration
       t.integer :rate_limit_remaining
       t.datetime :rate_limit_reset_at
       t.integer :response_time_ms

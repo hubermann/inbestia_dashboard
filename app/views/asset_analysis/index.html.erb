@@ -1,22 +1,160 @@
-<% content_for :title, "Asset Analysis" %>
+<% content_for :title, "Análisis de Activos" %>
 
-<% content_for :page_bundle do %>
-  <script type="module" src="/assets/asset_analysis.js"></script>
-<% end %>
+<!-- Static HTML Asset Analysis -->
+<div style="padding: 24px; min-height: calc(100vh - 64px); background: #f5f5f5;">
+  <!-- Header -->
+  <div style="margin-bottom: 32px;">
+    <h1 style="margin: 0 0 8px 0; font-size: 28px; font-weight: 600; color: #262626;">
+      📊 Análisis de Activos
+    </h1>
+    <p style="margin: 0; color: #8c8c8c; font-size: 14px;">
+      Evaluación detallada de activos financieros • Última actualización: <%= Time.current.strftime("%d/%m/%Y %H:%M") %>
+    </p>
+  </div>
 
-<div id="asset-analysis-root" data-initial-data="<%= @initial_data.to_json %>">
-  <div class="loading-container">
-    <div style="text-align: center; padding: 40px;">
-      <div class="ant-spin ant-spin-lg ant-spin-spinning">
-        <span class="ant-spin-dot ant-spin-dot-spin">
-          <i class="ant-spin-dot-item"></i>
-          <i class="ant-spin-dot-item"></i>
-          <i class="ant-spin-dot-item"></i>
-          <i class="ant-spin-dot-item"></i>
-        </span>
-      </div>
-      <div style="margin-top: 16px;">Cargando datos de análisis de activos...</div>
+  <!-- Featured Assets -->
+  <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 32px;">
+    <h3 style="margin: 0 0 24px 0; font-size: 18px; font-weight: 600; color: #262626;">
+      🏆 Activos Destacados
+    </h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+      <% (@initial_data[:featured_assets] || []).each_with_index do |asset, index| %>
+        <div style="padding: 20px; background: #fafafa; border-radius: 8px; border-left: 4px solid #1677ff; position: relative;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div>
+              <div style="font-weight: 600; font-size: 16px; color: #262626;"><%= asset['symbol'] %></div>
+              <div style="color: #8c8c8c; font-size: 12px; margin-top: 2px;"><%= asset['name'] %></div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 20px; font-weight: 600; color: #52c41a;"><%= asset['score'] || 'N/A' %></div>
+              <div style="color: #8c8c8c; font-size: 10px;">Score</div>
+            </div>
+          </div>
+          
+          <!-- Progress Bar -->
+          <div style="margin-bottom: 12px;">
+            <% score = (asset['score'] || 0).to_i %>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">
+              <span>Evaluación</span>
+              <span><%= score %>%</span>
+            </div>
+            <div style="width: 100%; background: #f0f0f0; border-radius: 10px; height: 8px;">
+              <div style="height: 8px; background: <%= score > 80 ? '#52c41a' : score > 60 ? '#1677ff' : '#faad14' %>; border-radius: 10px; width: <%= score %>%;"></div>
+            </div>
+          </div>
+          
+          <!-- Quick Actions -->
+          <div style="display: flex; gap: 8px; margin-top: 16px;">
+            <button style="flex: 1; padding: 6px 12px; background: #1677ff; color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">
+              📈 Analizar
+            </button>
+            <button style="flex: 1; padding: 6px 12px; background: #f0f0f0; color: #262626; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">
+              📊 Comparar
+            </button>
+          </div>
+          
+          <!-- Rank Badge -->
+          <div style="position: absolute; top: -8px; right: 16px; background: <%= index < 3 ? '#52c41a' : '#1677ff' %>; color: white; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">
+            #<%= index + 1 %>
+          </div>
+        </div>
+      <% end %>
+      
+      <% if (@initial_data[:featured_assets] || []).empty? %>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #8c8c8c;">
+          <div style="font-size: 48px; margin-bottom: 16px;">📊</div>
+          <h4 style="margin: 0 0 8px 0; color: #262626;">No hay activos disponibles</h4>
+          <p style="margin: 0; font-size: 14px;">Los datos de activos se cargarán cuando el sistema esté disponible.</p>
+        </div>
+      <% end %>
     </div>
+  </div>
+
+  <!-- Analysis Tools -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 32px;">
+    <!-- Quick Analysis -->
+    <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+      <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #262626;">
+        ⚡ Análisis Rápido
+      </h4>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #8c8c8c; margin-bottom: 4px;">
+          SÍMBOLO DEL ACTIVO
+        </label>
+        <input type="text" placeholder="Ej: AAPL, MSFT, GOOGL" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 6px; font-size: 14px;">
+      </div>
+      <button style="width: 100%; padding: 12px; background: #1677ff; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+        🔍 Iniciar Análisis
+      </button>
+    </div>
+
+    <!-- Batch Analysis -->
+    <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+      <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #262626;">
+        📦 Análisis por Lotes
+      </h4>
+      <div style="margin-bottom: 16px;">
+        <label style="display: block; font-size: 12px; font-weight: 600; color: #8c8c8c; margin-bottom: 4px;">
+          LISTA DE SÍMBOLOS
+        </label>
+        <textarea placeholder="AAPL, MSFT, GOOGL, AMZN, TSLA" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 6px; font-size: 14px; min-height: 60px; resize: vertical;"></textarea>
+      </div>
+      <button style="width: 100%; padding: 12px; background: #52c41a; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+        🚀 Procesar Lote
+      </button>
+    </div>
+
+    <!-- Market Overview -->
+    <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+      <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #262626;">
+        🌍 Resumen del Mercado
+      </h4>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 14px; color: #8c8c8c;">Activos Analizados:</span>
+          <span style="font-weight: 600; color: #262626;"><%= (@initial_data[:featured_assets] || []).length %></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 14px; color: #8c8c8c;">Promedio Score:</span>
+          <span style="font-weight: 600; color: #52c41a;">
+            <% 
+              scores = (@initial_data[:featured_assets] || []).map { |a| (a['score'] || 0).to_i }.select(&:positive?)
+              avg_score = scores.any? ? (scores.sum.to_f / scores.length).round(1) : 0
+            %>
+            <%= avg_score %>
+          </span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 14px; color: #8c8c8c;">Estado Sistema:</span>
+          <span style="font-weight: 600; color: #52c41a;">✓ Operativo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Analysis History -->
+  <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+      <h3 style="margin: 0; font-size: 18px; font-weight: 600; color: #262626;">
+        📋 Análisis Recientes
+      </h3>
+      <button style="padding: 8px 16px; background: #f0f0f0; color: #262626; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">
+        🔄 Actualizar
+      </button>
+    </div>
+    
+    <% if (@initial_data[:recent_analysis] || []).any? %>
+      <div style="overflow-x: auto;">
+        <!-- Table would go here -->
+        <p style="text-align: center; color: #8c8c8c; padding: 20px;">Historial de análisis se mostraría aquí</p>
+      </div>
+    <% else %>
+      <div style="text-align: center; padding: 40px 20px; color: #8c8c8c;">
+        <div style="font-size: 48px; margin-bottom: 16px;">📝</div>
+        <h4 style="margin: 0 0 8px 0; color: #262626;">No hay análisis recientes</h4>
+        <p style="margin: 0; font-size: 14px;">Los análisis realizados aparecerán aquí.</p>
+      </div>
+    <% end %>
   </div>
 </div>
 

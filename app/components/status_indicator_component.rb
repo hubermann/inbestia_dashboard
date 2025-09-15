@@ -1,33 +1,38 @@
-class StatusIndicatorComponent < ViewComponent::Base
-    def initialize(status:, label:, size: :medium)
-      @status = status.to_s.downcase
-      @label = label
-      @size = size
-    end
-    
-    def status_class
-      base_classes = case @status
-                     when 'success', 'online', 'active', 'true'
-                       'bg-green-100 text-green-800'
-                     when 'warning', 'pending'
-                       'bg-yellow-100 text-yellow-800'
-                     when 'error', 'offline', 'inactive', 'false'
-                       'bg-red-100 text-red-800'
-                     else
-                       'bg-gray-100 text-gray-800'
-                     end
-                     
-      size_classes = case @size
-                     when :small
-                       'text-xs px-1.5 py-0.5'
-                     when :medium
-                       'text-xs px-2 py-1'
-                     when :large
-                       'text-sm px-3 py-1.5'
-                     else
-                       'text-xs px-2 py-1'
-                     end
-                     
-      "#{base_classes} rounded-full font-semibold inline-flex items-center #{size_classes}"
+# frozen_string_literal: true
+
+class StatusIndicatorComponent < ApplicationComponent
+  def initialize(title:, value:, icon: nil, color: '#1677ff', trend: nil, subtitle: nil, **options)
+    @title = title
+    @value = value
+    @icon = icon
+    @color = color
+    @trend = trend
+    @subtitle = subtitle
+    @options = options
+  end
+
+  private
+
+  attr_reader :title, :value, :icon, :color, :trend, :subtitle, :options
+
+  def formatted_value
+    case value
+    when Numeric
+      format_number(value)
+    else
+      value.to_s
     end
   end
+
+  def trend_color
+    return '#8c8c8c' unless trend
+    
+    if trend.to_s.start_with?('+', '↗')
+      '#52c41a'
+    elsif trend.to_s.start_with?('-', '↘')
+      '#ff4d4f'
+    else
+      '#8c8c8c'
+    end
+  end
+end

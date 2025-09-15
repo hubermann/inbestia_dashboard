@@ -1,0 +1,414 @@
+{
+  "components": [
+    {
+      "name": "Chart",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/chart_component.rb",
+      "complexity": "simple",
+      "dependencies": [],
+      "methods": [
+        "initialize",
+        "set_default_options"
+      ],
+      "lines_of_code": 16
+    },
+    {
+      "name": "ComparisonChart",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/comparison_chart_component.rb",
+      "complexity": "simple",
+      "dependencies": [],
+      "methods": [
+        "initialize",
+        "chart_options"
+      ],
+      "lines_of_code": 57
+    },
+    {
+      "name": "ProviderCard",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/dashboard/provider_card_component.rb",
+      "complexity": "complex",
+      "dependencies": [],
+      "methods": [
+        "initialize",
+        "render",
+        "provider_data",
+        "provider_logo_path",
+        "get_metric_value",
+        "provider_status",
+        "to_json"
+      ],
+      "lines_of_code": 72
+    },
+    {
+      "name": "ReconciliationChart",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/dashboard/reconciliation_chart_component.rb",
+      "complexity": "simple",
+      "dependencies": [],
+      "methods": [],
+      "lines_of_code": 4
+    },
+    {
+      "name": "SystemStatus",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/dashboard/system_status_component.rb",
+      "complexity": "simple",
+      "dependencies": [],
+      "methods": [],
+      "lines_of_code": 4
+    },
+    {
+      "name": "DataTable",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/data_table_component.rb",
+      "complexity": "simple",
+      "dependencies": [],
+      "methods": [
+        "initialize",
+        "paginated_data",
+        "calculate_total_pages"
+      ],
+      "lines_of_code": 31
+    },
+    {
+      "name": "MetricCard",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/metric_card_component.rb",
+      "complexity": "medium",
+      "dependencies": [],
+      "methods": [
+        "initialize",
+        "trend_color",
+        "formatted_value"
+      ],
+      "lines_of_code": 36
+    },
+    {
+      "name": "ProviderStatus",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/provider_status_component.rb",
+      "complexity": "simple",
+      "dependencies": [],
+      "methods": [
+        "initialize",
+        "status_style"
+      ],
+      "lines_of_code": 29
+    },
+    {
+      "name": "QuickActions",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/quick_actions_component.rb",
+      "complexity": "simple",
+      "dependencies": [],
+      "methods": [
+        "initialize",
+        "default_actions"
+      ],
+      "lines_of_code": 20
+    },
+    {
+      "name": "StatusIndicator",
+      "file": "/Users/gabrielhubermann/Development/inbestia_dashboard/app/components/status_indicator_component.rb",
+      "complexity": "medium",
+      "dependencies": [],
+      "methods": [
+        "initialize",
+        "status_class"
+      ],
+      "lines_of_code": 33
+    }
+  ],
+  "dependencies": [
+    "rails",
+    "rails",
+    "sprockets-rails",
+    "pg",
+    "puma",
+    "jsbundling-rails",
+    "turbo-rails",
+    "stimulus-rails",
+    "cssbundling-rails",
+    "tailwindcss-rails",
+    "jbuilder",
+    "redis",
+    "kredis",
+    "bcrypt",
+    "tzinfo-data",
+    "bootsnap",
+    "image_processing",
+    "rack-cors",
+    "debug",
+    "dotenv-rails",
+    "web-console",
+    "rack-mini-profiler",
+    "spring",
+    "capybara",
+    "selenium-webdriver",
+    "chartkick",
+    "groupdate",
+    "faraday",
+    "sidekiq",
+    "whenever",
+    "view_component",
+    "timescaledb",
+    "rspec-rails",
+    "factory_bot_rails",
+    "faker"
+  ],
+  "migration_tasks": [
+    {
+      "title": "Migrar Chart a nueva arquitectura",
+      "description": "Refactorizar Chart para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 2,
+      "component": "Chart",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para Chart migrado",
+      "description": "Generar tests RSpec para Chart con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "Chart",
+      "priority": "medium"
+    },
+    {
+      "title": "Migrar ComparisonChart a nueva arquitectura",
+      "description": "Refactorizar ComparisonChart para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 2,
+      "component": "ComparisonChart",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para ComparisonChart migrado",
+      "description": "Generar tests RSpec para ComparisonChart con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "ComparisonChart",
+      "priority": "medium"
+    },
+    {
+      "title": "Migrar ProviderCard a nueva arquitectura",
+      "description": "Refactorizar ProviderCard para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 3,
+      "component": "ProviderCard",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para ProviderCard migrado",
+      "description": "Generar tests RSpec para ProviderCard con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "ProviderCard",
+      "priority": "medium"
+    },
+    {
+      "title": "Optimizar ProviderCard con sistema de cache",
+      "description": "Implementar cache Redis para ProviderCard y mejorar performance",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "optimization"
+      ],
+      "story_points": 2,
+      "component": "ProviderCard",
+      "priority": "low"
+    },
+    {
+      "title": "Migrar ReconciliationChart a nueva arquitectura",
+      "description": "Refactorizar ReconciliationChart para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 2,
+      "component": "ReconciliationChart",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para ReconciliationChart migrado",
+      "description": "Generar tests RSpec para ReconciliationChart con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "ReconciliationChart",
+      "priority": "medium"
+    },
+    {
+      "title": "Migrar SystemStatus a nueva arquitectura",
+      "description": "Refactorizar SystemStatus para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 2,
+      "component": "SystemStatus",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para SystemStatus migrado",
+      "description": "Generar tests RSpec para SystemStatus con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "SystemStatus",
+      "priority": "medium"
+    },
+    {
+      "title": "Migrar DataTable a nueva arquitectura",
+      "description": "Refactorizar DataTable para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 2,
+      "component": "DataTable",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para DataTable migrado",
+      "description": "Generar tests RSpec para DataTable con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "DataTable",
+      "priority": "medium"
+    },
+    {
+      "title": "Migrar MetricCard a nueva arquitectura",
+      "description": "Refactorizar MetricCard para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 2,
+      "component": "MetricCard",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para MetricCard migrado",
+      "description": "Generar tests RSpec para MetricCard con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "MetricCard",
+      "priority": "medium"
+    },
+    {
+      "title": "Migrar ProviderStatus a nueva arquitectura",
+      "description": "Refactorizar ProviderStatus para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 2,
+      "component": "ProviderStatus",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para ProviderStatus migrado",
+      "description": "Generar tests RSpec para ProviderStatus con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "ProviderStatus",
+      "priority": "medium"
+    },
+    {
+      "title": "Migrar QuickActions a nueva arquitectura",
+      "description": "Refactorizar QuickActions para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 2,
+      "component": "QuickActions",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para QuickActions migrado",
+      "description": "Generar tests RSpec para QuickActions con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "QuickActions",
+      "priority": "medium"
+    },
+    {
+      "title": "Migrar StatusIndicator a nueva arquitectura",
+      "description": "Refactorizar StatusIndicator para usar Alpine.js y nueva estructura de ViewComponents",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "component"
+      ],
+      "story_points": 2,
+      "component": "StatusIndicator",
+      "priority": "medium"
+    },
+    {
+      "title": "Crear tests para StatusIndicator migrado",
+      "description": "Generar tests RSpec para StatusIndicator con cobertura completa",
+      "labels": [
+        "dashboard-migration",
+        "auto-dev-ready",
+        "testing"
+      ],
+      "story_points": 1,
+      "component": "StatusIndicator",
+      "priority": "medium"
+    }
+  ],
+  "estimated_effort": {
+    "total_tasks": 21,
+    "total_story_points": 33,
+    "estimated_days": 7,
+    "high_priority_tasks": 0,
+    "medium_priority_tasks": 20,
+    "low_priority_tasks": 1
+  }
+}

@@ -1,4 +1,8 @@
 class AnalyticsController < ApplicationController
+  def index
+    fetch_analysis_data
+  end
+  
   def show
     fetch_analysis_data
   end
