@@ -1,7 +1,7 @@
 <% content_for :title, "Análisis de Activos" %>
 
-<!-- Static HTML Asset Analysis -->
-<div style="padding: 24px; min-height: calc(100vh - 64px); background: #f5f5f5;">
+<!-- Asset Analysis with Alpine.js -->
+<div x-data="assetAnalysis()" style="padding: 24px; min-height: calc(100vh - 64px); background: #f5f5f5;">
   <!-- Header -->
   <div style="margin-bottom: 32px;">
     <h1 style="margin: 0 0 8px 0; font-size: 28px; font-weight: 600; color: #262626;">
@@ -10,158 +10,421 @@
     <p style="margin: 0; color: #8c8c8c; font-size: 14px;">
       Evaluación detallada de activos financieros • Última actualización: <%= Time.current.strftime("%d/%m/%Y %H:%M") %>
     </p>
-  </div>
-
-  <!-- Featured Assets -->
-  <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 32px;">
-    <h3 style="margin: 0 0 24px 0; font-size: 18px; font-weight: 600; color: #262626;">
-      🏆 Activos Destacados
-    </h3>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-      <% (@initial_data[:featured_assets] || []).each_with_index do |asset, index| %>
-        <div style="padding: 20px; background: #fafafa; border-radius: 8px; border-left: 4px solid #1677ff; position: relative;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <div>
-              <div style="font-weight: 600; font-size: 16px; color: #262626;"><%= asset['symbol'] %></div>
-              <div style="color: #8c8c8c; font-size: 12px; margin-top: 2px;"><%= asset['name'] %></div>
-            </div>
-            <div style="text-align: right;">
-              <div style="font-size: 20px; font-weight: 600; color: #52c41a;"><%= asset['score'] || 'N/A' %></div>
-              <div style="color: #8c8c8c; font-size: 10px;">Score</div>
-            </div>
-          </div>
-          
-          <!-- Progress Bar -->
-          <div style="margin-bottom: 12px;">
-            <% score = (asset['score'] || 0).to_i %>
-            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">
-              <span>Evaluación</span>
-              <span><%= score %>%</span>
-            </div>
-            <div style="width: 100%; background: #f0f0f0; border-radius: 10px; height: 8px;">
-              <div style="height: 8px; background: <%= score > 80 ? '#52c41a' : score > 60 ? '#1677ff' : '#faad14' %>; border-radius: 10px; width: <%= score %>%;"></div>
-            </div>
-          </div>
-          
-          <!-- Quick Actions -->
-          <div style="display: flex; gap: 8px; margin-top: 16px;">
-            <button style="flex: 1; padding: 6px 12px; background: #1677ff; color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">
-              📈 Analizar
-            </button>
-            <button style="flex: 1; padding: 6px 12px; background: #f0f0f0; color: #262626; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">
-              📊 Comparar
-            </button>
-          </div>
-          
-          <!-- Rank Badge -->
-          <div style="position: absolute; top: -8px; right: 16px; background: <%= index < 3 ? '#52c41a' : '#1677ff' %>; color: white; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">
-            #<%= index + 1 %>
-          </div>
-        </div>
-      <% end %>
-      
-      <% if (@initial_data[:featured_assets] || []).empty? %>
-        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #8c8c8c;">
-          <div style="font-size: 48px; margin-bottom: 16px;">📊</div>
-          <h4 style="margin: 0 0 8px 0; color: #262626;">No hay activos disponibles</h4>
-          <p style="margin: 0; font-size: 14px;">Los datos de activos se cargarán cuando el sistema esté disponible.</p>
-        </div>
-      <% end %>
+    
+    <!-- API Status Indicator -->
+    <div style="margin-top: 12px; padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;"
+         :style="apiStatus === 'connected' ? 'background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f;' : 
+                 apiStatus === 'disconnected' ? 'background: #fff2e8; color: #fa8c16; border: 1px solid #ffd591;' : 
+                 'background: #f0f0f0; color: #8c8c8c; border: 1px solid #d9d9d9;'">
+      <span x-show="apiStatus === 'checking'">⏳</span>
+      <span x-show="apiStatus === 'connected'">✅</span>
+      <span x-show="apiStatus === 'disconnected'">⚠️</span>
+      <span x-text="apiMessage"></span>
     </div>
   </div>
 
-  <!-- Analysis Tools -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 32px;">
-    <!-- Quick Analysis -->
-    <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
-      <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #262626;">
-        ⚡ Análisis Rápido
-      </h4>
-      <div style="margin-bottom: 16px;">
+  <!-- Search Form -->
+  <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 32px;">
+    <h3 style="margin: 0 0 24px 0; font-size: 18px; font-weight: 600; color: #262626;">
+      🔍 Buscar Activo
+    </h3>
+    
+    <div style="display: grid; grid-template-columns: 1fr 200px auto; gap: 16px; align-items: end;">
+      <!-- Symbol Input -->
+      <div>
         <label style="display: block; font-size: 12px; font-weight: 600; color: #8c8c8c; margin-bottom: 4px;">
           SÍMBOLO DEL ACTIVO
         </label>
-        <input type="text" placeholder="Ej: AAPL, MSFT, GOOGL" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 6px; font-size: 14px;">
+        <input 
+          x-model="searchForm.symbol" 
+          type="text" 
+          placeholder="Ej: AAPL, MSFT, GOOGL" 
+          style="width: 100%; padding: 12px; border: 1px solid #d9d9d9; border-radius: 6px; font-size: 14px;"
+          @keyup.enter="analyzeAsset()"
+        >
       </div>
-      <button style="width: 100%; padding: 12px; background: #1677ff; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
-        🔍 Iniciar Análisis
-      </button>
-    </div>
-
-    <!-- Batch Analysis -->
-    <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
-      <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #262626;">
-        📦 Análisis por Lotes
-      </h4>
-      <div style="margin-bottom: 16px;">
+      
+      <!-- Timeframe Select -->
+      <div>
         <label style="display: block; font-size: 12px; font-weight: 600; color: #8c8c8c; margin-bottom: 4px;">
-          LISTA DE SÍMBOLOS
+          TEMPORALIDAD
         </label>
-        <textarea placeholder="AAPL, MSFT, GOOGL, AMZN, TSLA" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 6px; font-size: 14px; min-height: 60px; resize: vertical;"></textarea>
+        <select 
+          x-model="searchForm.timeframe" 
+          style="width: 100%; padding: 12px; border: 1px solid #d9d9d9; border-radius: 6px; font-size: 14px;"
+        >
+          <option value="1m">1 Minuto</option>
+          <option value="5m">5 Minutos</option>
+          <option value="15m">15 Minutos</option>
+          <option value="30m">30 Minutos</option>
+          <option value="1h" selected>1 Hora</option>
+          <option value="4h">4 Horas</option>
+          <option value="1d">1 Día</option>
+          <option value="1w">1 Semana</option>
+          <option value="1M">1 Mes</option>
+        </select>
       </div>
-      <button style="width: 100%; padding: 12px; background: #52c41a; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
-        🚀 Procesar Lote
-      </button>
-    </div>
-
-    <!-- Market Overview -->
-    <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
-      <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #262626;">
-        🌍 Resumen del Mercado
-      </h4>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 14px; color: #8c8c8c;">Activos Analizados:</span>
-          <span style="font-weight: 600; color: #262626;"><%= (@initial_data[:featured_assets] || []).length %></span>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 14px; color: #8c8c8c;">Promedio Score:</span>
-          <span style="font-weight: 600; color: #52c41a;">
-            <% 
-              scores = (@initial_data[:featured_assets] || []).map { |a| (a['score'] || 0).to_i }.select(&:positive?)
-              avg_score = scores.any? ? (scores.sum.to_f / scores.length).round(1) : 0
-            %>
-            <%= avg_score %>
-          </span>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 14px; color: #8c8c8c;">Estado Sistema:</span>
-          <span style="font-weight: 600; color: #52c41a;">✓ Operativo</span>
-        </div>
+      
+      <!-- Submit Button -->
+      <div>
+        <button 
+          @click="analyzeAsset()" 
+          :disabled="loading || !searchForm.symbol.trim()"
+          style="padding: 12px 24px; background: #1677ff; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; opacity: 1;"
+          :style="loading || !searchForm.symbol.trim() ? 'opacity: 0.6; cursor: not-allowed;' : ''"
+        >
+          <span x-show="!loading">🔍 Analizar</span>
+          <span x-show="loading">⏳ Analizando...</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Recent Analysis History -->
-  <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-      <h3 style="margin: 0; font-size: 18px; font-weight: 600; color: #262626;">
-        📋 Análisis Recientes
-      </h3>
-      <button style="padding: 8px 16px; background: #f0f0f0; color: #262626; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">
-        🔄 Actualizar
-      </button>
-    </div>
+  <!-- Analysis Results -->
+  <div x-show="analyses.length > 0" style="margin-bottom: 32px;">
+    <h3 style="margin: 0 0 24px 0; font-size: 18px; font-weight: 600; color: #262626;">
+      📈 Resultados del Análisis
+    </h3>
     
-    <% if (@initial_data[:recent_analysis] || []).any? %>
-      <div style="overflow-x: auto;">
-        <!-- Table would go here -->
-        <p style="text-align: center; color: #8c8c8c; padding: 20px;">Historial de análisis se mostraría aquí</p>
-      </div>
-    <% else %>
-      <div style="text-align: center; padding: 40px 20px; color: #8c8c8c;">
-        <div style="font-size: 48px; margin-bottom: 16px;">📝</div>
-        <h4 style="margin: 0 0 8px 0; color: #262626;">No hay análisis recientes</h4>
-        <p style="margin: 0; font-size: 14px;">Los análisis realizados aparecerán aquí.</p>
-      </div>
-    <% end %>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <template x-for="(analysis, index) in analyses" :key="index">
+        <div style="background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+          <!-- Analysis Header -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <h4 style="margin: 0; font-size: 20px; font-weight: 600; color: #262626;" x-text="analysis.symbol"></h4>
+                <span x-show="analysis.isRealData" style="background: #52c41a; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600;">REAL</span>
+                <span x-show="!analysis.isRealData" style="background: #fa8c16; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600;">SIMULADO</span>
+              </div>
+              <p style="margin: 4px 0 0 0; color: #8c8c8c; font-size: 14px;" x-text="`Temporalidad: ${analysis.timeframe}`"></p>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 24px; font-weight: 600; color: #52c41a;" x-text="`${analysis.score || 'N/A'}%`"></div>
+              <div style="color: #8c8c8c; font-size: 12px;">Score</div>
+            </div>
+          </div>
+          
+          <!-- Price Information -->
+          <div x-show="analysis.current_price" style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">PRECIO ACTUAL</div>
+                <div style="font-size: 28px; font-weight: 700; color: #262626;" x-text="`$${analysis.current_price}`"></div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">CAMBIO</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div style="font-size: 18px; font-weight: 600;" 
+                       :style="analysis.price_change && parseFloat(analysis.price_change) >= 0 ? 'color: #52c41a;' : 'color: #ff4d4f;'"
+                       x-text="analysis.price_change ? `${parseFloat(analysis.price_change) >= 0 ? '+' : ''}$${analysis.price_change}` : 'N/A'"></div>
+                  <div style="font-size: 14px; font-weight: 600; padding: 2px 6px; border-radius: 4px;"
+                       :style="analysis.price_change_percent && parseFloat(analysis.price_change_percent) >= 0 ? 'background: #f6ffed; color: #52c41a;' : 'background: #fff2f0; color: #ff4d4f;'"
+                       x-text="analysis.price_change_percent ? `${parseFloat(analysis.price_change_percent) >= 0 ? '+' : ''}${analysis.price_change_percent}%` : 'N/A'"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Analysis Details -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+            <div>
+              <div style="font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">Score Técnico</div>
+              <div style="font-size: 16px; font-weight: 600; color: #1677ff;" x-text="`${analysis.technical_score || 'N/A'}/10`"></div>
+            </div>
+            <div>
+              <div style="font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">Score Fundamental</div>
+              <div style="font-size: 16px; font-weight: 600; color: #52c41a;" x-text="analysis.fundamental_score ? `${analysis.fundamental_score}/10` : 'N/A'"></div>
+            </div>
+            <div>
+              <div style="font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">Score Tendencia</div>
+              <div style="font-size: 16px; font-weight: 600; color: #fa8c16;" x-text="`${analysis.trend_score || 'N/A'}/10`"></div>
+            </div>
+            <div>
+              <div style="font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">Operación Sugerida</div>
+              <div style="font-size: 16px; font-weight: 600; color: #262626;" x-text="analysis.suggested_operation || 'N/A'"></div>
+            </div>
+          </div>
+          
+          <!-- Detailed Scores -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px;">
+            <div>
+              <div style="font-size: 11px; color: #8c8c8c; margin-bottom: 2px;">Momentum</div>
+              <div style="font-size: 14px; font-weight: 600; color: #262626;" x-text="`${analysis.momentum_score || 'N/A'}/10`"></div>
+            </div>
+            <div>
+              <div style="font-size: 11px; color: #8c8c8c; margin-bottom: 2px;">Volatilidad</div>
+              <div style="font-size: 14px; font-weight: 600; color: #262626;" x-text="`${analysis.volatility_score || 'N/A'}/10`"></div>
+            </div>
+            <div>
+              <div style="font-size: 11px; color: #8c8c8c; margin-bottom: 2px;">Volumen</div>
+              <div style="font-size: 14px; font-weight: 600; color: #262626;" x-text="`${analysis.volume_score || 'N/A'}/10`"></div>
+            </div>
+            <div>
+              <div style="font-size: 11px; color: #8c8c8c; margin-bottom: 2px;">Timestamp</div>
+              <div style="font-size: 14px; font-weight: 600; color: #262626;" x-text="analysis.timestamp"></div>
+            </div>
+          </div>
+          
+          <!-- Explanation -->
+          <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+            <div style="font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">Explicación del Análisis</div>
+            <div style="font-size: 14px; color: #262626; line-height: 1.4;" x-text="analysis.explanation || 'Sin explicación disponible'"></div>
+          </div>
+          
+          <!-- Progress Bar -->
+          <div style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #8c8c8c; margin-bottom: 4px;">
+              <span>Evaluación General</span>
+              <span x-text="`${analysis.score || 0}%`"></span>
+            </div>
+            <div style="width: 100%; background: #f0f0f0; border-radius: 10px; height: 8px;">
+              <div 
+                style="height: 8px; border-radius: 10px; transition: width 0.3s ease;"
+                :style="`width: ${analysis.score || 0}%; background: ${(analysis.score || 0) > 80 ? '#52c41a' : (analysis.score || 0) > 60 ? '#1677ff' : '#faad14'};`"
+              ></div>
+            </div>
+          </div>
+          
+          <!-- Actions -->
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button 
+              @click="removeAnalysis(index)"
+              style="padding: 6px 12px; background: #ff4d4f; color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;"
+            >
+              🗑️ Eliminar
+            </button>
+            <button 
+              @click="analyzeAsset(analysis.symbol, analysis.timeframe)"
+              style="padding: 6px 12px; background: #1677ff; color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;"
+            >
+              🔄 Re-analizar
+            </button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div x-show="analyses.length === 0" style="text-align: center; padding: 60px 20px; color: #8c8c8c;">
+    <div style="font-size: 64px; margin-bottom: 16px;">📊</div>
+    <h4 style="margin: 0 0 8px 0; color: #262626; font-size: 18px;">No hay análisis realizados</h4>
+    <p style="margin: 0; font-size: 14px;">Ingresa un símbolo de activo para comenzar el análisis.</p>
   </div>
 </div>
 
+<!-- Alpine.js Component Script -->
+<script>
+function assetAnalysis() {
+  return {
+    searchForm: {
+      symbol: '',
+      timeframe: '1h'
+    },
+    analyses: [],
+    loading: false,
+    apiStatus: 'checking', // 'checking', 'connected', 'disconnected'
+    apiMessage: 'Verificando conexión con la API...',
+
+    init() {
+      // Verificar el estado de la API al inicializar
+      this.checkApiStatus();
+    },
+
+    async checkApiStatus() {
+      try {
+        const response = await fetch('http://localhost:8080/api/v1/info', {
+          method: 'GET',
+          mode: 'cors',
+          headers: {
+            'Authorization': 'Bearer inbestia2025key'
+          }
+        });
+        
+        // Check if response is successful (status 200-299)
+        if (response.ok) {
+          const data = await response.json();
+          this.apiStatus = 'connected';
+          this.apiMessage = 'API conectada - Datos en tiempo real';
+        } else {
+          console.warn(`API responded with status: ${response.status}`);
+          this.apiStatus = 'disconnected';
+          this.apiMessage = `API desconectada (${response.status}) - Usando datos simulados`;
+        }
+      } catch (error) {
+        console.error('Error checking API status:', error);
+        this.apiStatus = 'disconnected';
+        this.apiMessage = 'API desconectada - Usando datos simulados';
+      }
+    },
+
+    async analyzeAsset(symbol = null, timeframe = null) {
+      const searchSymbol = symbol || this.searchForm.symbol.trim().toUpperCase();
+      const searchTimeframe = timeframe || this.searchForm.timeframe;
+      
+      if (!searchSymbol) {
+        alert('Por favor ingresa un símbolo de activo');
+        return;
+      }
+
+      this.loading = true;
+      
+      try {
+        const analysis = await this.fetchAnalysis(searchSymbol, searchTimeframe);
+        
+        // Agregar el análisis a la lista
+        this.analyses.unshift(analysis);
+        
+        // Limpiar el formulario si no es una re-análisis
+        if (!symbol) {
+          this.searchForm.symbol = '';
+        }
+        
+      } catch (error) {
+        console.error('Error al analizar activo:', error);
+        alert('Error al analizar el activo. Intenta nuevamente.');
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async fetchAnalysis(symbol, timeframe) {
+      // Si la API no está conectada, usar datos mock
+      if (this.apiStatus !== 'connected') {
+        return this.generateMockAnalysis(symbol, timeframe);
+      }
+
+      try {
+        // Obtener análisis y precio histórico en paralelo
+        const [analysisResponse, priceResponse] = await Promise.all([
+          fetch('http://localhost:8080/api/v1/analyze', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            mode: 'cors',
+            body: JSON.stringify({
+              symbol: symbol,
+              timeframe: timeframe,
+              include_fundamental: true
+            })
+          }),
+          fetch(`http://localhost:8080/api/v1/historical?symbol=${symbol}&timeframe=${timeframe}&limit=1`, {
+            method: 'GET',
+            mode: 'cors'
+          })
+        ]);
+
+        if (!analysisResponse.ok) {
+          throw new Error(`HTTP error! status: ${analysisResponse.status}`);
+        }
+
+        const analysisData = await analysisResponse.json();
+        let priceData = null;
+        
+        // Intentar obtener el precio histórico
+        try {
+          if (priceResponse.ok) {
+            priceData = await priceResponse.json();
+          }
+        } catch (priceError) {
+          console.warn('Error fetching price data:', priceError);
+        }
+        
+        // Formatear los datos de la API para mostrar en el card
+        return {
+          symbol: analysisData.symbol,
+          timeframe: analysisData.timeframe,
+          score: Math.round((analysisData.score || 0) * 10) / 10, // Redondear a 1 decimal
+          technical_score: Math.round((analysisData.technical_score || 0) * 10) / 10,
+          fundamental_score: analysisData.fundamental_score ? Math.round(analysisData.fundamental_score * 10) / 10 : null,
+          trend_score: Math.round((analysisData.trend_score || 0) * 10) / 10,
+          momentum_score: Math.round((analysisData.momentum_score || 0) * 10) / 10,
+          volatility_score: Math.round((analysisData.volatility_score || 0) * 10) / 10,
+          volume_score: Math.round((analysisData.volume_score || 0) * 10) / 10,
+          suggested_operation: analysisData.suggested_operation || 'N/A',
+          explanation: analysisData.explanation || 'Sin explicación disponible',
+          timestamp: new Date().toLocaleString('es-ES'),
+          isRealData: true,
+          // Agregar datos de precio real
+          current_price: priceData && priceData.data && priceData.data.length > 0 ? 
+            parseFloat(priceData.data[0].close).toFixed(2) : null,
+          price_change: priceData && priceData.data && priceData.data.length > 0 ? 
+            parseFloat(priceData.data[0].close - priceData.data[0].open).toFixed(2) : null,
+          price_change_percent: priceData && priceData.data && priceData.data.length > 0 ? 
+            ((priceData.data[0].close - priceData.data[0].open) / priceData.data[0].open * 100).toFixed(2) : null
+        };
+      } catch (error) {
+        console.error('Error fetching analysis:', error);
+        // Actualizar estado de la API si falla
+        this.apiStatus = 'disconnected';
+        this.apiMessage = 'API desconectada - Usando datos simulados';
+        return this.generateMockAnalysis(symbol, timeframe);
+      }
+    },
+
+    generateMockAnalysis(symbol, timeframe) {
+      // Generar precio base simulado basado en el símbolo
+      const basePrice = symbol === 'AAPL' ? 150 : symbol === 'MSFT' ? 300 : symbol === 'GOOGL' ? 2500 : 100;
+      const priceVariation = (Math.random() - 0.5) * 0.1; // ±5% variación
+      const currentPrice = basePrice * (1 + priceVariation);
+      const priceChange = (Math.random() - 0.5) * 10; // Cambio de ±$5
+      const priceChangePercent = (priceChange / currentPrice) * 100;
+      
+      return {
+        symbol: symbol,
+        timeframe: timeframe,
+        score: Math.floor(Math.random() * 40) + 60,
+        technical_score: Math.floor(Math.random() * 40) + 60,
+        fundamental_score: null,
+        trend_score: Math.floor(Math.random() * 40) + 60,
+        momentum_score: Math.floor(Math.random() * 40) + 60,
+        volatility_score: Math.floor(Math.random() * 40) + 60,
+        volume_score: Math.floor(Math.random() * 40) + 60,
+        suggested_operation: 'Mantener',
+        explanation: 'Datos simulados - API no disponible',
+        timestamp: new Date().toLocaleString('es-ES'),
+        isRealData: false,
+        // Agregar datos de precio simulados
+        current_price: currentPrice.toFixed(2),
+        price_change: priceChange.toFixed(2),
+        price_change_percent: priceChangePercent.toFixed(2)
+      };
+    },
+
+    removeAnalysis(index) {
+      this.analyses.splice(index, 1);
+    }
+  }
+}
+</script>
+
 <% content_for :extra_styles do %>
 <style>
-  #asset-analysis-root {
-    min-height: 300px;
+  /* Estilos adicionales para la vista de análisis de activos */
+  .analysis-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .analysis-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  
+  .progress-bar {
+    transition: width 0.3s ease;
+  }
+  
+  input:focus, select:focus {
+    outline: none;
+    border-color: #1677ff;
+    box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.2);
+  }
+  
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 </style>
 <% end %>
